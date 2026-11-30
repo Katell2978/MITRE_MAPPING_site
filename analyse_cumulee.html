@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OOAC : CPE Vulnerabilities & Attack Path Analyzer V4.2</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { blue: '#79EBFF', dark: '#0d1117', card: '#161b22', border: '#30363d' },
+                        ssvc: {
+                            track: '#388bfd',
+                            trackstar: '#d29922',
+                            attend: '#f0883e',
+                            act: '#f85149'
+                        },
+                        basket: {
+                            p1: '#ef4444', // Rouge vif : Direct Root
+                            p2: '#f97316', // Orange vif : RCE + LPE
+                            p3: '#eab308', // Jaune : RCE seule
+                            p4: '#3b82f6', // Bleu : LPE seule
+                            p5: '#64748b'  // Gris : DoS / Info / Sans PoC
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+        
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        code, kbd, pre, .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #161b22;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #484f58;
+        }
+
+        .badge-act { background: rgba(248, 81, 73, 0.25); color: #ff7b72; border: 1px solid #f85149; }
+        .badge-attend { background: rgba(240, 136, 62, 0.25); color: #ffa657; border: 1px solid rgba(240, 136, 62, 0.5); }
+        .badge-trackstar { background: rgba(210, 153, 34, 0.25); color: #e3b341; border: 1px solid rgba(210, 153, 34, 0.5); }
+        .badge-track { background: rgba(56, 139, 253, 0.15); color: #58a6ff; border: 1px solid rgba(56, 139, 253, 0.4); }
+
+        .kpi-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .kpi-card:hover {
+            border-color: #484f58;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col p-4 md:p-6 text-slate-200">
+
+<header class="border-b border-brand-border pb-5 mb-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <nav class="flex flex-wrap gap-3 text-xs mb-2 text-slate-400">
+                <a href="index.html" class="hover:text-brand-blue">🔍 Analyseur by CVE</a>
+                <a href="veille.html" class="hover:text-brand-blue">🔭 Veille (Watchtower)</a>
+                <a href="analyseur_cpe.html" class="hover:text-brand-blue">🔍 Analyseur by CPE</a>
+                <a href="Dashboard_VIE.html" class="hover:text-brand-blue">🔍 Vuln Dashboard</a>
+                <a href="analyseur_cpe_v3.html" class="text-brand-blue font-semibold">Analyseur Attack Paths (RCE/LPE)</a>
+            </nav>
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
+                CPE Vulns & Attack Path Analyzer
+                <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-600/50 font-mono">
+                    Version 4.2 (RCE + LPE Chaining Engine)
+                </span>
+            </h1>
+            <p class="text-xs md:text-sm text-slate-400 mt-1">
+                Corrélation multi-niveaux : Détection des services Root réseau, analyse des sauts RCE → LPE et distribution par paniers de criticité opérationnelle.
+            </p>
+        </div>
+        
+        <!-- Environment Context & Threshold Toggles -->
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-brand-card border border-brand-border rounded-lg p-3 flex items-center gap-3">
+                <div class="text-xs">
+                    <span class="font-semibold block text-slate-200">Seuil Sécurité (CVSS min)</span>
+                    <span class="text-slate-400 text-[11px]">Seuil pour requête CISA</span>
+                </div>
+                <select id="severityThreshold" class="bg-brand-dark border border-brand-border text-xs text-brand-blue font-mono rounded px-2 py-1 outline-none focus:border-brand-blue">
+                    <option value="0.0">&ge; 0.0 (Tout)</option>
+                    <option value="4.0">&ge; 4.0 (Medium+)</option>
+                    <option value="7.0" selected>&ge; 7.0 (High+)</option>
+                    <option value="9.0">&ge; 9.0 (Critical)</option>
+                </select>
+            </div>
+
+            <div class="bg-brand-card border border-brand-border rounded-lg p-3 flex items-center gap-3">
+                <div class="text-xs">
+                    <span class="font-semibold block text-slate-200">Exposition Système (PE)</span>
+                    <span class="text-slate-400 text-[11px]">Paramètre SSVC</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="peToggle" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                </label>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="flex-grow space-y-6">
+
+    <!-- Configuration & Import -->
+    <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+            ⚙️ Configuration & Execution Bulk (avec CISA Vulnrichment & Attack Paths)
+        </h2>
+        <div class="flex flex-wrap items-center gap-3">
+            <input id="cpeInput" type="text" 
+                   class="flex-grow min-w-[280px] bg-brand-dark border border-brand-border text-slate-100 text-sm rounded-lg p-2.5 font-mono focus:ring-1 focus:ring-brand-blue focus:border-brand-blue outline-none" 
+                   value="cpe:2.3:o:linux:linux_kernel:3.18.120:*:*:*:*:*:*:*" 
+                   placeholder="cpe:2.3:o:vendor:product:version:...">
+            
+            <button id="btnAnalyze" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition flex items-center gap-2">
+                ⚡ Analyser unique
+            </button>
+            
+            <input type="file" id="fileImport" class="hidden" accept=".json">
+            <button onclick="document.getElementById('fileImport').click()" class="bg-purple-700 hover:bg-purple-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition flex items-center gap-2">
+                📁 1. Charger Fichier (CPE ou Audit JSON)
+            </button>
+            
+            <button id="btnRunFile" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2">
+                🚀 2. Lancer l'Analyse & Corrélation
+            </button>
+            
+            <button id="btnDownloadTemplate" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-brand-border font-semibold text-sm px-3.5 py-2.5 rounded-lg transition">
+                📄 Template JSON
+            </button>
+            
+            <button id="btnExportJSON" class="bg-blue-700 hover:bg-blue-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2">
+                💾 Exporter l'Audit Enrichi
+            </button>
+        </div>
+
+        <div id="fileStatus" class="mt-3 p-3 rounded-lg text-xs font-mono hidden"></div>
+        
+        <div id="progressContainer" class="hidden mt-4 pt-3 border-t border-brand-border">
+            <div class="flex justify-between items-center text-xs font-mono mb-1">
+                <span id="statusUpdate" class="text-brand-blue font-semibold">Initialisation de l'analyse...</span>
+                <span id="progressText" class="text-slate-400">0/0</span>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div id="progressInner" class="bg-brand-blue h-full w-0 transition-all duration-300"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION NOUVELLE : Les 5 Paniers de Décision d'Attaque (Kill Chain & Risque Cumulé) -->
+    <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg">
+        <div class="flex justify-between items-center mb-4">
+            <div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    🎯 Paniers de Décision d'Attaque (Automotive Kill Chains)
+                </h2>
+                <p class="text-xs text-slate-400">Classification opérationnelle selon l'exploitabilité directe, la présence d'un shell root immédiat, ou le chaînage RCE + LPE.</p>
+            </div>
+            <div id="chainStatusBanner" class="text-xs px-3 py-1.5 rounded-lg font-mono border hidden"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 font-mono">
+            <!-- Panier 1 -->
+            <div class="bg-red-950/30 border border-red-800 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-red-950/50 transition" onclick="filterByBasket('P1')">
+                <div>
+                    <span class="text-[10px] font-bold text-red-400 uppercase tracking-wider block">🔴 Panier 1</span>
+                    <span class="text-xs font-bold text-white block mt-0.5">Direct Root (1 Saut)</span>
+                    <span class="text-[10px] text-slate-400 block font-sans mt-1">RCE sur service réseau Root avec PoC/Auto</span>
+                </div>
+                <div id="kpiBasketP1" class="text-2xl font-black text-red-400 mt-2">0</div>
+            </div>
+
+            <!-- Panier 2 -->
+            <div class="bg-orange-950/30 border border-orange-700 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-orange-950/50 transition" onclick="filterByBasket('P2')">
+                <div>
+                    <span class="text-[10px] font-bold text-orange-400 uppercase tracking-wider block">🟠 Panier 2</span>
+                    <span class="text-xs font-bold text-white block mt-0.5">Chaîne RCE + LPE</span>
+                    <span class="text-[10px] text-slate-400 block font-sans mt-1">RCE applicatif pivotant vers LPE noyau active</span>
+                </div>
+                <div id="kpiBasketP2" class="text-2xl font-black text-orange-400 mt-2">0</div>
+            </div>
+
+            <!-- Panier 3 -->
+            <div class="bg-amber-950/30 border border-amber-600/50 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-amber-950/50 transition" onclick="filterByBasket('P3')">
+                <div>
+                    <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">🟡 Panier 3</span>
+                    <span class="text-xs font-bold text-white block mt-0.5">RCE Isolée</span>
+                    <span class="text-[10px] text-slate-400 block font-sans mt-1">Foothold applicatif seul (sans LPE ou non exposée)</span>
+                </div>
+                <div id="kpiBasketP3" class="text-2xl font-black text-amber-400 mt-2">0</div>
+            </div>
+
+            <!-- Panier 4 -->
+            <div class="bg-blue-950/30 border border-blue-700/50 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-blue-950/50 transition" onclick="filterByBasket('P4')">
+                <div>
+                    <span class="text-[10px] font-bold text-blue-400 uppercase tracking-wider block">🔵 Panier 4</span>
+                    <span class="text-xs font-bold text-white block mt-0.5">LPE Dormante</span>
+                    <span class="text-[10px] text-slate-400 block font-sans mt-1">Élévation de privilège sans vecteur RCE externe actif</span>
+                </div>
+                <div id="kpiBasketP4" class="text-2xl font-black text-blue-400 mt-2">0</div>
+            </div>
+
+            <!-- Panier 5 -->
+            <div class="bg-slate-900/40 border border-slate-700/50 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-slate-900/60 transition" onclick="filterByBasket('P5')">
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">⚪ Panier 5</span>
+                    <span class="text-xs font-bold text-slate-300 block mt-0.5">Risques Secondaires</span>
+                    <span class="text-[10px] text-slate-400 block font-sans mt-1">Déni de service, Fuite mémoire, Aucun PoC</span>
+                </div>
+                <div id="kpiBasketP5" class="text-2xl font-black text-slate-400 mt-2">0</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KPIs Synthétiques -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- KPI 1: Total Vulns & CVSS Distribution -->
+        <div class="kpi-card rounded-xl p-4 flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Vulnérabilités</span>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">CVSS v4.0 / v3.x</span>
+                </div>
+                <div id="kpiTotalVulns" class="text-4xl font-black text-brand-blue my-2">0</div>
+            </div>
+            <div class="border-t border-brand-border/60 pt-2.5 mt-2">
+                <div class="text-[11px] font-semibold text-slate-400 mb-1.5">Répartition par Score CVSS :</div>
+                <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-xs">
+                    <div class="bg-slate-900/80 p-1.5 rounded border border-slate-800">
+                        <span class="block text-[10px] text-slate-400">[0 - 7]</span>
+                        <span id="kpiScoreLow" class="font-bold text-emerald-400">0</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-1.5 rounded border border-slate-800">
+                        <span class="block text-[10px] text-slate-400">]7 - 9]</span>
+                        <span id="kpiScoreMed" class="font-bold text-amber-400">0</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-1.5 rounded border border-slate-800">
+                        <span class="block text-[10px] text-slate-400">&gt; 9</span>
+                        <span id="kpiScoreHigh" class="font-bold text-rose-500">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 2: Attack Capabilities (RCE, LPE & Root) -->
+        <div class="kpi-card rounded-xl p-4 flex flex-col justify-between">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Capacités & Primitives d'Exploit</span>
+                <div class="mt-3 space-y-2">
+                    <div class="flex justify-between items-center text-xs bg-slate-900/60 p-2 rounded border border-slate-800">
+                        <span class="flex items-center gap-1.5 text-slate-300 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span> RCE Réseau Détectées
+                        </span>
+                        <span id="kpiRceCount" class="font-mono font-bold text-rose-400 text-sm">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs bg-slate-900/60 p-2 rounded border border-slate-800">
+                        <span class="flex items-center gap-1.5 text-slate-300 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-blue-400"></span> LPE Locales Détectées
+                        </span>
+                        <span id="kpiLpeCount" class="font-mono font-bold text-blue-300 text-sm">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-brand-border/60 pt-2 mt-2">
+                <div class="flex justify-between items-center text-xs bg-red-950/40 p-2 rounded border border-red-900/50">
+                    <span class="text-red-300 font-semibold flex items-center gap-1">
+                        💀 Sur Composants Root Réseau
+                    </span>
+                    <span id="kpiRootVulnCount" class="font-mono font-black text-red-400 text-sm">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 3: SSVC Decision Breakdown -->
+        <div class="kpi-card rounded-xl p-4 col-span-1 md:col-span-2 flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Synthèse Décisions SSVC (CISA Coordinateur)</span>
+                <span class="text-[11px] text-slate-400">Basé sur le risque réel</span>
+            </div>
+            
+            <div class="grid grid-cols-4 gap-2 my-1">
+                <div class="text-center p-2 rounded-lg bg-red-950/40 border border-red-800">
+                    <div class="text-[10px] font-bold text-red-400 uppercase tracking-wider">Act</div>
+                    <div id="kpiAct" class="text-xl font-extrabold text-red-200 font-mono my-0.5">0</div>
+                    <div class="text-[9px] text-red-300/80">Action immédiate</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-amber-900/30 border border-amber-600/50">
+                    <div class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">Attend</div>
+                    <div id="kpiAttend" class="text-xl font-extrabold text-amber-300 font-mono my-0.5">0</div>
+                    <div class="text-[9px] text-amber-300/70">Traitement prioritaire</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-yellow-900/30 border border-yellow-600/50">
+                    <div class="text-[10px] font-bold text-yellow-400 uppercase tracking-wider">Track*</div>
+                    <div id="kpiTrackStar" class="text-xl font-extrabold text-yellow-300 font-mono my-0.5">0</div>
+                    <div class="text-[9px] text-yellow-300/70">Surveillance accrue</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-blue-950/40 border border-blue-700/50">
+                    <div class="text-[10px] font-bold text-blue-400 uppercase tracking-wider">Track</div>
+                    <div id="kpiTrack" class="text-xl font-extrabold text-blue-300 font-mono my-0.5">0</div>
+                    <div class="text-[9px] text-blue-300/80">Maintenance routine</div>
+                </div>
+            </div>
+
+            <!-- Visual Bar Progress -->
+            <div class="w-full bg-slate-900 rounded-full h-2.5 flex overflow-hidden border border-slate-800 mt-2">
+                <div id="barAct"       class="bg-red-600 h-full transition-all duration-300" style="width: 0%" title="Act"></div>
+                <div id="barAttend"    class="bg-amber-500 h-full transition-all duration-300" style="width: 0%" title="Attend"></div>
+                <div id="barTrackStar" class="bg-yellow-500 h-full transition-all duration-300" style="width: 0%" title="Track*"></div>
+                <div id="barTrack"     class="bg-blue-500 h-full transition-all duration-300" style="width: 0%" title="Track"></div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Table Listing -->
+    <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
+            <div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    📋 Listing des Vulnérabilités, Primitives & Paniers de Risque
+                </h2>
+                <p class="text-xs text-slate-400">Évaluation combinée CVSS, SSVC CISA Coordinateur et positionnement dans le chemin d'attaque.</p>
+            </div>
+            
+            <!-- Filters & Sorting -->
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                <input id="tableSearch" type="text" placeholder="🔍 Filtrer CVE, CPE..." 
+                       class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 font-mono outline-none focus:border-brand-blue w-full sm:w-44">
+                
+                <select id="filterBasket" class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 outline-none focus:border-brand-blue">
+                    <option value="ALL">Tous les Paniers</option>
+                    <option value="P1">🔴 Panier 1 : Direct Root</option>
+                    <option value="P2">🟠 Panier 2 : RCE + LPE</option>
+                    <option value="P3">🟡 Panier 3 : RCE Isolée</option>
+                    <option value="P4">🔵 Panier 4 : LPE Dormante</option>
+                    <option value="P5">⚪ Panier 5 : Risques Secondaires</option>
+                </select>
+
+                <select id="filterSSVC" class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 outline-none focus:border-brand-blue">
+                    <option value="ALL">Tous SSVC</option>
+                    <option value="Act">Act (Action immédiate)</option>
+                    <option value="Attend">Attend (Prioritaire)</option>
+                    <option value="Track*">Track* (Surveillance)</option>
+                    <option value="Track">Track (Routine)</option>
+                </select>
+
+                <select id="filterThreat" class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 outline-none focus:border-brand-blue">
+                    <option value="ALL">Toutes primitives</option>
+                    <option value="ROOT">💀 Composant Root</option>
+                    <option value="RCE">🎯 RCE</option>
+                    <option value="LPE">⬆️ LPE</option>
+                    <option value="POC">🧪 PoC Disponible</option>
+                    <option value="KEV">🔥 CISA KEV</option>
+                </select>
+
+                <select id="sortSelect" class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 outline-none focus:border-brand-blue">
+                    <option value="basket-asc">Tri : Criticité Panier (P1 → P5)</option>
+                    <option value="score-desc">Tri : Score CVSS (↓)</option>
+                    <option value="ssvc-desc">Tri : SSVC (Act → Track)</option>
+                    <option value="cve-asc">Tri : CVE ID (A-Z)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar border border-brand-border rounded-lg">
+            <table class="w-full text-left border-collapse" id="vulnTable">
+                <thead>
+                    <tr class="bg-slate-900/80 border-b border-brand-border text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
+                        <th class="p-3">CPE / CVE ID</th>
+                        <th class="p-3">Panier d'Attaque</th>
+                        <th class="p-3">Score CVSS</th>
+                        <th class="p-3">Primitives & Exploit</th>
+                        <th class="p-3">Points SSVC</th>
+                        <th class="p-3">Décision Finale</th>
+                    </tr>
+                </thead>
+                <tbody id="vulnBody" class="divide-y divide-slate-800/60 text-xs font-mono">
+                    <tr>
+                        <td colspan="6" class="p-6 text-center text-slate-500 font-sans italic">
+                            Aucune donnée analysée. Chargez une liste de CPE ou un fichier d'audit JSON pour lancer la corrélation.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer class="mt-8 border-t border-brand-border pt-6 pb-8 text-xs text-slate-400">
+    <div class="text-center text-[11px] text-slate-500">
+        OOAC CPE Vulnerabilities & Attack Path Analyzer V4.2 • RCE / LPE Kill Chain Correlation • CISA Vulnrichment & SSVC Coordinator
+    </div>
+</footer>
+
+<script>
+    const $ = id => document.getElementById(id);
+    let cisaKevData = [];
+    let globalAuditResults = [];
+    let pendingCpeList = [];
+
+    // 1. Liste Rouge officielle des composants Root Réseau sur IVC / Linux Automotive
+    const ROOT_NETWORK_CPES = [
+        'linux_kernel',
+        'mdm9628',
+        'dnsmasq',
+        'dhcpcd',
+        'strongswan',
+        'wpa_supplicant',
+        'busybox',
+        'dlt-daemon'
+    ];
+
+    // Table SSVC CISA Coordinateur v2.0
+    const CISA_COORDINATOR_MAPPING = [
+        { E: 'Active', A: 'Yes', TI: 'Total',   PE: 'High', outcome: 'Act' },
+        { E: 'Active', A: 'Yes', TI: 'Total',   PE: 'Low',  outcome: 'Act' },
+        { E: 'Active', A: 'Yes', TI: 'Partial', PE: 'High', outcome: 'Act' },
+        { E: 'Active', A: 'Yes', TI: 'Partial', PE: 'Low',  outcome: 'Attend' },
+        { E: 'Active', A: 'No',  TI: 'Total',   PE: 'High', outcome: 'Act' },
+        { E: 'Active', A: 'No',  TI: 'Total',   PE: 'Low',  outcome: 'Attend' },
+        { E: 'Active', A: 'No',  TI: 'Partial', PE: 'High', outcome: 'Attend' },
+        { E: 'Active', A: 'No',  TI: 'Partial', PE: 'Low',  outcome: 'Attend' },
+
+        { E: 'PoC',    A: 'Yes', TI: 'Total',   PE: 'High', outcome: 'Act' },
+        { E: 'PoC',    A: 'Yes', TI: 'Total',   PE: 'Low',  outcome: 'Attend' },
+        { E: 'PoC',    A: 'Yes', TI: 'Partial', PE: 'High', outcome: 'Attend' },
+        { E: 'PoC',    A: 'Yes', TI: 'Partial', PE: 'Low',  outcome: 'Track*' },
+        { E: 'PoC',    A: 'No',  TI: 'Total',   PE: 'High', outcome: 'Attend' },
+        { E: 'PoC',    A: 'No',  TI: 'Total',   PE: 'Low',  outcome: 'Track*' },
+        { E: 'PoC',    A: 'No',  TI: 'Partial', PE: 'High', outcome: 'Track*' },
+        { E: 'PoC',    A: 'No',  TI: 'Partial', PE: 'Low',  outcome: 'Track' },
+
+        { E: 'None',   A: 'Yes', TI: 'Total',   PE: 'High', outcome: 'Attend' },
+        { E: 'None',   A: 'Yes', TI: 'Total',   PE: 'Low',  outcome: 'Track*' },
+        { E: 'None',   A: 'Yes', TI: 'Partial', PE: 'High', outcome: 'Track*' },
+        { E: 'None',   A: 'Yes', TI: 'Partial', PE: 'Low',  outcome: 'Track' },
+        { E: 'None',   A: 'No',  TI: 'Total',   PE: 'High', outcome: 'Track*' },
+        { E: 'None',   A: 'No',  TI: 'Total',   PE: 'Low',  outcome: 'Track' },
+        { E: 'None',   A: 'No',  TI: 'Partial', PE: 'High', outcome: 'Track' },
+        { E: 'None',   A: 'No',  TI: 'Partial', PE: 'Low',  outcome: 'Track' }
+    ];
+
+    window.onload = async () => {
+        try {
+            const resp = await fetch('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json');
+            if (resp.ok) {
+                const data = await resp.json();
+                cisaKevData = data.vulnerabilities || [];
+                console.log(`CISA KEV chargé : ${cisaKevData.length} vulnérabilités.`);
+            }
+        } catch(e) { 
+            console.error("Erreur chargement CISA KEV:", e); 
+        }
+    };
+
+    function isRootNetworkComponent(cpe) {
+        if (!cpe) return false;
+        const c = cpe.toLowerCase();
+        return ROOT_NETWORK_CPES.some(k => c.includes(k));
+    }
+
+    function checkRCE(cvssData, desc = '', cwe = '') {
+        const av = (cvssData.attackVector || cvssData.AV || '').toUpperCase();
+        const c = (cvssData.confidentialityImpact || cvssData.VC || '').toUpperCase();
+        const i = (cvssData.integrityImpact || cvssData.VI || '').toUpperCase();
+        
+        const isNetwork = (av === 'NETWORK' || av === 'ADJACENT' || av === 'ADJACENT_NETWORK');
+        const isHighImpact = (c === 'HIGH' || i === 'HIGH');
+        
+        const d = desc.toLowerCase();
+        const rceKeywords = d.includes('remote code execution') || d.includes('execute arbitrary code') || d.includes('command injection') || d.includes('buffer overflow');
+        const rceCwes = ['cwe-119', 'cwe-120', 'cwe-122', 'cwe-787', 'cwe-78', 'cwe-94', 'cwe-416', 'cwe-502'];
+        const hasRceCwe = rceCwes.some(x => cwe.toLowerCase().includes(x));
+
+        return isNetwork && (isHighImpact || rceKeywords || hasRceCwe);
+    }
+
+    function checkLPE(cvssData, cpe = '', desc = '', cwe = '') {
+        const av = (cvssData.attackVector || cvssData.AV || '').toUpperCase();
+        const isLocal = (av === 'LOCAL');
+        const isKernel = cpe.toLowerCase().includes('linux_kernel');
+        
+        const d = desc.toLowerCase();
+        const lpeKeywords = d.includes('privilege escalation') || d.includes('gain root') || d.includes('gain privileges') || d.includes('elevation of privilege');
+        const lpeCwes = ['cwe-269', 'cwe-264', 'cwe-284', 'cwe-732', 'cwe-416'].some(x => cwe.toLowerCase().includes(x));
+
+        return (isLocal || isKernel) && (lpeKeywords || lpeCwes || isKernel);
+    }
+
+    function getVulnrichmentUrl(cveId) {
+        const match = cveId.match(/CVE-(\d{4})-(\d+)/);
+        if (!match) return null;
+        const year = match[1];
+        const numStr = match[2];
+        let tranche = '0xxx';
+        if (numStr.length >= 4) {
+            tranche = numStr.substring(0, numStr.length - 3) + 'xxx';
+        }
+        return `https://raw.githubusercontent.com/cisagov/vulnrichment/main/${year}/${tranche}/${cveId}.json`;
+    }
+
+    async function fetchCisaEnrichment(cveId) {
+        const url = getVulnrichmentUrl(cveId);
+        if (!url) return null;
+        try {
+            const resp = await fetch(url);
+            if (!resp.ok) return null;
+            const data = await resp.json();
+            return parseCisaAdp(data, cveId);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function parseCisaAdp(cveJson, cveId) {
+        const adpContainers = cveJson.containers?.adp || [];
+        const cisaAdp = adpContainers.find(c => 
+            c.providerMetadata?.shortName === 'cisa' || 
+            c.providerMetadata?.shortName === 'CISA-ADP' || 
+            (c.title && c.title.toLowerCase().includes('cisa')) ||
+            c.metrics
+        );
+        
+        if (!cisaAdp) return null;
+
+        let ssvcContent = null;
+        let enrichedCvss = null;
+        let enrichedCwe = null;
+
+        if (cisaAdp.metrics) {
+            cisaAdp.metrics.forEach(m => {
+                if (m.type === 'ssvc' && m.content) ssvcContent = m.content;
+                if (m.cvssV4_0 || m.cvssV3_1 || m.cvssV3_0) {
+                    enrichedCvss = m.cvssV4_0 || m.cvssV3_1 || m.cvssV3_0;
+                }
+            });
+        }
+        if (cisaAdp.problemTypes) enrichedCwe = cisaAdp.problemTypes;
+
+        return {
+            enriched: true,
+            ssvc: ssvcContent,
+            cvss: enrichedCvss,
+            cwe: enrichedCwe,
+            dateUpdated: cisaAdp.providerMetadata?.dateUpdated || 'N/A'
+        };
+    }
+
+    function evaluateSSVC(cveId, cvssData, isPubliclyExposed, cisaEnrichment = null) {
+        const isKev = cisaKevData.some(v => v.cveID === cveId);
+        
+        let exploitationKey = 'None';
+        if (isKev) {
+            exploitationKey = 'Active';
+        } else if (cisaEnrichment?.ssvc?.options) {
+            const expOpt = cisaEnrichment.ssvc.options.find(o => o.exploitation || o.category === 'exploitation');
+            if (expOpt && expOpt.value) {
+                const val = expOpt.value.toLowerCase();
+                if (val.includes('active')) exploitationKey = 'Active';
+                else if (val.includes('poc')) exploitationKey = 'PoC';
+            }
+        }
+
+        const av = cvssData.attackVector || cvssData.AV || '';
+        const ac = cvssData.attackComplexity || cvssData.AC || '';
+        const pr = cvssData.privilegesRequired || cvssData.PR || '';
+        const ui = cvssData.userInteraction || cvssData.UI || '';
+
+        const isAutomatable = (av.toUpperCase() === 'NETWORK' && 
+                               (ac.toUpperCase() === 'LOW' || ac.toUpperCase() === 'L') && 
+                               (pr.toUpperCase() === 'NONE' || pr.toUpperCase() === 'N') && 
+                               (ui.toUpperCase() === 'NONE' || ui.toUpperCase() === 'N'));
+        const autoKey = isAutomatable ? 'Yes' : 'No';
+
+        const c = cvssData.confidentialityImpact || cvssData.VC || '';
+        const i = cvssData.integrityImpact || cvssData.VI || '';
+        const a = cvssData.availabilityImpact || cvssData.VA || '';
+
+        const isTotalImpact = (c.toUpperCase() === 'HIGH' && i.toUpperCase() === 'HIGH' && a.toUpperCase() === 'HIGH');
+        const tiKey = isTotalImpact ? 'Total' : 'Partial';
+        const peKey = isPubliclyExposed ? 'High' : 'Low';
+
+        const rule = CISA_COORDINATOR_MAPPING.find(r => 
+            r.E === exploitationKey && r.A === autoKey && r.TI === tiKey && r.PE === peKey
+        );
+
+        return {
+            outcome: rule ? rule.outcome : 'Track',
+            isKev,
+            isAutomatable,
+            isTotalImpact,
+            hasPoC: (exploitationKey === 'PoC' || exploitationKey === 'Active'),
+            decisionPoints: { E: exploitationKey, A: autoKey, TI: tiKey, PE: peKey }
+        };
+    }
+
+    // Assignation des 5 Paniers de risque
+    function assignAttackBaskets(results) {
+        // 1. Détecter s'il existe au moins une LPE active dans le système avec PoC
+        const hasGlobalLpe = results.some(r => r.isLPE && (r.ssvc.hasPoC || r.ssvc.isKev));
+
+        results.forEach(r => {
+            const hasExploit = r.ssvc.hasPoC || r.ssvc.isKev;
+
+            if (r.isRoot && r.isRCE && (hasExploit || r.ssvc.isAutomatable)) {
+                // 🔴 Panier 1 : RCE directe sur composant Root Réseau
+                r.basket = 'P1';
+                r.basketTitle = '🔴 Panier 1 : Direct Root';
+                r.basketDesc = 'RCE Réseau sur service Root (Contrôle total en 1 saut)';
+            } else if (!r.isRoot && r.isRCE && hasExploit && hasGlobalLpe) {
+                // 🟠 Panier 2 : RCE applicatif pouvant chaîner avec une LPE globale
+                r.basket = 'P2';
+                r.basketTitle = '🟠 Panier 2 : Chaîne RCE + LPE';
+                r.basketDesc = 'RCE applicative + LPE locale disponible (Contrôle total en 2 sauts)';
+            } else if (r.isRCE) {
+                // 🟡 Panier 3 : RCE sans LPE active ou sans exploit disponible
+                r.basket = 'P3';
+                r.basketTitle = '🟡 Panier 3 : RCE Isolée';
+                r.basketDesc = 'Foothold applicatif confiné sans escalade immédiate';
+            } else if (r.isLPE && hasExploit) {
+                // 🔵 Panier 4 : LPE seule (vecteur local)
+                r.basket = 'P4';
+                r.basketTitle = '🔵 Panier 4 : LPE Dormante';
+                r.basketDesc = 'Élévation de privilèges sans point d\'entrée distant identifié';
+            } else {
+                // ⚪ Panier 5 : Risques secondaires
+                r.basket = 'P5';
+                r.basketTitle = '⚪ Panier 5 : Risques Secondaires';
+                r.basketDesc = 'Déni de service, Fuite mémoire, Aucun exploit disponible';
+            }
+        });
+
+        return hasGlobalLpe;
+    }
+
+    async function runAudit(list) {
+        globalAuditResults = [];
+        $("vulnBody").innerHTML = "";
+        $("progressContainer").classList.remove("hidden");
+        $("btnRunFile").classList.add("hidden");
+        $("fileStatus").classList.add("hidden");
+
+        const isPubliclyExposed = $("peToggle").checked;
+        const severityThreshold = parseFloat($("severityThreshold").value);
+
+        let candidateVulns = [];
+
+        for (let i = 0; i < list.length; i++) {
+            const cpe = list[i].trim();
+            if(!cpe) continue;
+
+            $("progressInner").style.width = `${((i + 1) / list.length) * 50}%`;
+            $("progressText").textContent = `Scan CPE ${i + 1}/${list.length}`;
+            $("statusUpdate").textContent = `Interrogation NVD : ${cpe}`;
+
+            try {
+                const resp = await fetch(`https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(cpe)}`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data.vulnerabilities && data.vulnerabilities.length > 0) {
+                        for (const item of data.vulnerabilities) {
+                            const cve = item.cve;
+                            const metrics = cve.metrics;
+                            
+                            let cvssData = null;
+                            let cvssVersion = 'v3.1';
+
+                            if (metrics?.cvssMetricV40?.[0]?.cvssData) {
+                                cvssData = metrics.cvssMetricV40[0].cvssData;
+                                cvssVersion = 'v4.0';
+                            } else if (metrics?.cvssMetricV31?.[0]?.cvssData) {
+                                cvssData = metrics.cvssMetricV31[0].cvssData;
+                                cvssVersion = 'v3.1';
+                            } else if (metrics?.cvssMetricV30?.[0]?.cvssData) {
+                                cvssData = metrics.cvssMetricV30[0].cvssData;
+                                cvssVersion = 'v3.0';
+                            }
+
+                            if (!cvssData) continue;
+                            const score = cvssData.baseScore || 0;
+
+                            if (score >= severityThreshold) {
+                                candidateVulns.push({
+                                    cpe,
+                                    cveId: cve.id,
+                                    score,
+                                    cvssVersion,
+                                    cvssData,
+                                    description: cve.descriptions?.[0]?.value || '',
+                                    published: cve.published ? cve.published.split('T')[0] : 'N/A'
+                                });
+                            }
+                        }
+                    }
+                }
+                if (list.length > 1 && i < list.length - 1) {
+                    await new Promise(r => setTimeout(r, 6000));
+                }
+            } catch (err) {
+                console.error(`Erreur CPE ${cpe}:`, err);
+            }
+        }
+
+        const totalCandidates = candidateVulns.length;
+        $("statusUpdate").textContent = `Enrichissement CISA & Corrélation (${totalCandidates} CVE)...`;
+
+        for (let j = 0; j < candidateVulns.length; j++) {
+            const vuln = candidateVulns[j];
+            $("progressInner").style.width = `${50 + ((j + 1) / totalCandidates) * 50}%`;
+            $("progressText").textContent = `Enrichissement ${j + 1}/${totalCandidates}`;
+            $("statusUpdate").textContent = `CISA Vulnrichment : ${vuln.cveId}`;
+
+            const cisaEnrichment = await fetchCisaEnrichment(vuln.cveId);
+
+            let finalCvssData = vuln.cvssData;
+            let finalScore = vuln.score;
+            if (cisaEnrichment?.cvss) {
+                finalCvssData = cisaEnrichment.cvss;
+                if (finalCvssData.baseScore) finalScore = finalCvssData.baseScore;
+            }
+
+            const ssvc = evaluateSSVC(vuln.cveId, finalCvssData, isPubliclyExposed, cisaEnrichment);
+            const isRoot = isRootNetworkComponent(vuln.cpe);
+            const isRCE = checkRCE(finalCvssData, vuln.description);
+            const isLPE = checkLPE(finalCvssData, vuln.cpe, vuln.description);
+
+            globalAuditResults.push({
+                cpe: vuln.cpe,
+                cveId: vuln.cveId,
+                score: finalScore,
+                cvssVersion: vuln.cvssVersion,
+                vectorString: finalCvssData.vectorString || '',
+                published: vuln.published,
+                description: vuln.description,
+                cisaEnriched: cisaEnrichment ? true : false,
+                isRoot,
+                isRCE,
+                isLPE,
+                ssvc
+            });
+
+            await new Promise(r => setTimeout(r, 120));
+        }
+
+        // Attribution des 5 paniers
+        const hasGlobalLpe = assignAttackBaskets(globalAuditResults);
+        updateChainBanner(hasGlobalLpe);
+
+        $("statusUpdate").textContent = "Analyse, enrichissement CISA et corrélation des chemins d'attaque terminés.";
+        $("btnExportJSON").classList.remove("hidden");
+        renderAuditResults();
+    }
+
+    function updateChainBanner(hasGlobalLpe) {
+        const banner = $("chainStatusBanner");
+        banner.classList.remove("hidden");
+        if (hasGlobalLpe) {
+            banner.className = "text-xs px-3 py-1.5 rounded-lg font-mono border bg-rose-950/80 border-rose-700 text-rose-300 block";
+            banner.innerHTML = "⚠️ <b>ALERTE KERNEL :</b> Au moins une LPE locale exploitable est active. Toute RCE applicative mène au contrôle total !";
+        } else {
+            banner.className = "text-xs px-3 py-1.5 rounded-lg font-mono border bg-emerald-950/80 border-emerald-700 text-emerald-300 block";
+            banner.innerHTML = "🛡️ <b>RÉSILE EN KERNEL :</b> Aucune LPE exploitable active détectée. Risque confiné au niveau applicatif.";
+        }
+    }
+
+    function renderAuditResults() {
+        const tableSearch = $("tableSearch").value.toLowerCase().trim();
+        const filterBasket = $("filterBasket").value;
+        const filterSSVC = $("filterSSVC").value;
+        const filterThreat = $("filterThreat").value;
+        const sortOption = $("sortSelect").value;
+
+        const total = globalAuditResults.length;
+        let scoreLow = 0, scoreMed = 0, scoreHigh = 0;
+        let rceCount = 0, lpeCount = 0, rootVulnCount = 0;
+        let countAct = 0, countAttend = 0, countTrackStar = 0, countTrack = 0;
+        let countP1 = 0, countP2 = 0, countP3 = 0, countP4 = 0, countP5 = 0;
+
+        globalAuditResults.forEach(r => {
+            if (r.score <= 7.0) scoreLow++;
+            else if (r.score <= 9.0) scoreMed++;
+            else scoreHigh++;
+
+            if (r.isRCE) rceCount++;
+            if (r.isLPE) lpeCount++;
+            if (r.isRoot) rootVulnCount++;
+
+            switch(r.basket) {
+                case 'P1': countP1++; break;
+                case 'P2': countP2++; break;
+                case 'P3': countP3++; break;
+                case 'P4': countP4++; break;
+                case 'P5': countP5++; break;
+            }
+
+            switch(r.ssvc.outcome) {
+                case 'Act':       countAct++; break;
+                case 'Attend':    countAttend++; break;
+                case 'Track*':    countTrackStar++; break;
+                case 'Track':     countTrack++; break;
+            }
+        });
+
+        $("kpiTotalVulns").textContent = total;
+        $("kpiScoreLow").textContent = scoreLow;
+        $("kpiScoreMed").textContent = scoreMed;
+        $("kpiScoreHigh").textContent = scoreHigh;
+
+        $("kpiRceCount").textContent = rceCount;
+        $("kpiLpeCount").textContent = lpeCount;
+        $("kpiRootVulnCount").textContent = rootVulnCount;
+
+        $("kpiBasketP1").textContent = countP1;
+        $("kpiBasketP2").textContent = countP2;
+        $("kpiBasketP3").textContent = countP3;
+        $("kpiBasketP4").textContent = countP4;
+        $("kpiBasketP5").textContent = countP5;
+
+        $("kpiAct").textContent = countAct;
+        $("kpiAttend").textContent = countAttend;
+        $("kpiTrackStar").textContent = countTrackStar;
+        $("kpiTrack").textContent = countTrack;
+
+        if (total > 0) {
+            $("barAct").style.width       = `${(countAct / total) * 100}%`;
+            $("barAttend").style.width    = `${(countAttend / total) * 100}%`;
+            $("barTrackStar").style.width = `${(countTrackStar / total) * 100}%`;
+            $("barTrack").style.width     = `${(countTrack / total) * 100}%`;
+        }
+
+        let filtered = globalAuditResults.filter(r => {
+            const matchesText = r.cveId.toLowerCase().includes(tableSearch) || r.cpe.toLowerCase().includes(tableSearch);
+            const matchesBasket = (filterBasket === 'ALL') || (r.basket === filterBasket);
+            const matchesSSVC = (filterSSVC === 'ALL') || (r.ssvc.outcome === filterSSVC);
+
+            let matchesThreat = true;
+            if (filterThreat === 'ROOT') matchesThreat = r.isRoot;
+            else if (filterThreat === 'RCE') matchesThreat = r.isRCE;
+            else if (filterThreat === 'LPE') matchesThreat = r.isLPE;
+            else if (filterThreat === 'POC') matchesThreat = r.ssvc.hasPoC;
+            else if (filterThreat === 'KEV') matchesThreat = r.ssvc.isKev;
+
+            return matchesText && matchesBasket && matchesSSVC && matchesThreat;
+        });
+
+        const ssvcPriorityMap = { 'Act': 4, 'Attend': 3, 'Track*': 2, 'Track': 1 };
+        const basketPriorityMap = { 'P1': 5, 'P2': 4, 'P3': 3, 'P4': 2, 'P5': 1 };
+
+        filtered.sort((a, b) => {
+            if (sortOption === 'basket-asc') return (basketPriorityMap[b.basket] || 0) - (basketPriorityMap[a.basket] || 0);
+            if (sortOption === 'score-desc') return b.score - a.score;
+            if (sortOption === 'ssvc-desc') return (ssvcPriorityMap[b.ssvc.outcome] || 0) - (ssvcPriorityMap[a.ssvc.outcome] || 0);
+            if (sortOption === 'cve-asc') return a.cveId.localeCompare(b.cveId);
+            return 0;
+        });
+
+        const tbody = $("vulnBody");
+        tbody.innerHTML = "";
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="p-6 text-center text-slate-500 font-sans italic">
+                        ${total === 0 ? "Aucune vulnérabilité trouvée pour ce seuil." : "Aucune vulnérabilité ne correspond aux filtres appliqués."}
+                    </td>
+                </tr>`;
+            return;
+        }
+
+        filtered.forEach(r => {
+            const ssvcBadgeClass = {
+                'Act':       'badge-act',
+                'Attend':    'badge-attend',
+                'Track*':    'badge-trackstar',
+                'Track':     'badge-track'
+            }[r.ssvc.outcome] || 'badge-track';
+
+            const basketBadge = {
+                'P1': '<span class="px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-700 font-bold text-[10px]">🔴 P1 : Direct Root</span>',
+                'P2': '<span class="px-2 py-0.5 rounded bg-orange-950 text-orange-300 border border-orange-700 font-bold text-[10px]">🟠 P2 : RCE + LPE</span>',
+                'P3': '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold text-[10px]">🟡 P3 : RCE Isolée</span>',
+                'P4': '<span class="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-700 font-bold text-[10px]">🔵 P4 : LPE Dormante</span>',
+                'P5': '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 font-bold text-[10px]">⚪ P5 : Secondaire</span>'
+            }[r.basket];
+
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-slate-900/50 transition";
+            tr.innerHTML = `
+                <td class="p-3">
+                    <div class="text-[10px] text-slate-400 font-mono truncate max-w-[200px]" title="${r.cpe}">${r.cpe}</div>
+                    <div class="text-sm font-bold text-white mt-0.5">${r.cveId}</div>
+                    <div class="text-[10px] text-slate-500">Publié: ${r.published}</div>
+                </td>
+                <td class="p-3">
+                    <div>${basketBadge}</div>
+                    <div class="text-[10px] text-slate-400 font-sans mt-1 leading-tight">${r.basketDesc}</div>
+                </td>
+                <td class="p-3">
+                    <div class="flex items-center gap-1.5">
+                        <span class="inline-block px-2 py-0.5 rounded font-mono font-bold text-xs ${r.score >= 9 ? 'bg-red-950 text-red-300 border border-red-800' : (r.score >= 7 ? 'bg-amber-950 text-amber-300 border border-amber-800' : 'bg-slate-800 text-slate-300 border border-slate-700')}">
+                            ${r.score.toFixed(1)}
+                        </span>
+                        <span class="text-[10px] text-cyan-400 font-mono">(${r.cvssVersion})</span>
+                    </div>
+                </td>
+                <td class="p-3">
+                    <div class="flex flex-wrap gap-1">
+                        ${r.isRoot ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-900/80 text-white font-bold border border-red-600">💀 ROOT CPE</span>` : ''}
+                        ${r.isRCE ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-semibold">🎯 RCE</span>` : ''}
+                        ${r.isLPE ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800 font-semibold">⬆️ LPE</span>` : ''}
+                        ${r.ssvc.hasPoC ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 font-semibold">🧪 PoC</span>` : ''}
+                        ${r.ssvc.isKev ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-900 text-red-200 border border-red-700 font-semibold">🔥 KEV</span>` : ''}
+                        ${r.ssvc.isAutomatable ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">🤖 Auto</span>` : ''}
+                    </div>
+                </td>
+                <td class="p-3">
+                    <div class="grid grid-cols-2 gap-1 text-[10px] font-mono">
+                        <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">E: <b class="${r.ssvc.decisionPoints.E === 'Active' ? 'text-red-400' : (r.ssvc.decisionPoints.E === 'PoC' ? 'text-amber-400' : 'text-slate-400')}">${r.ssvc.decisionPoints.E}</b></span>
+                        <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">A: <b class="${r.ssvc.decisionPoints.A === 'Yes' ? 'text-amber-400' : 'text-slate-400'}">${r.ssvc.decisionPoints.A}</b></span>
+                        <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">TI: <b class="${r.ssvc.decisionPoints.TI === 'Total' ? 'text-rose-400' : 'text-slate-400'}">${r.ssvc.decisionPoints.TI}</b></span>
+                        <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">PE: <b class="${r.ssvc.decisionPoints.PE === 'High' ? 'text-emerald-400' : 'text-slate-400'}">${r.ssvc.decisionPoints.PE}</b></span>
+                    </div>
+                </td>
+                <td class="p-3">
+                    <div class="inline-block px-2.5 py-1 rounded text-xs font-bold ${ssvcBadgeClass}">
+                        ${r.ssvc.outcome}
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function filterByBasket(basketKey) {
+        $("filterBasket").value = basketKey;
+        renderAuditResults();
+    }
+
+    // Écouteurs d'événements
+    $("tableSearch").oninput = renderAuditResults;
+    $("filterBasket").onchange = renderAuditResults;
+    $("filterSSVC").onchange = renderAuditResults;
+    $("filterThreat").onchange = renderAuditResults;
+    $("sortSelect").onchange = renderAuditResults;
+
+    $("peToggle").onchange = () => {
+        if (globalAuditResults.length > 0) {
+            const isPE = $("peToggle").checked;
+            globalAuditResults.forEach(r => {
+                r.ssvc = evaluateSSVC(r.cveId, { attackVector: 'NETWORK', confidentialityImpact: 'HIGH' }, isPE);
+            });
+            assignAttackBaskets(globalAuditResults);
+            renderAuditResults();
+        }
+    };
+
+    $("btnAnalyze").onclick = () => runAudit([$("cpeInput").value]);
+
+    // Import intelligent : Accepte soit {"cpeList": [...]} soit un audit complet {"results": [...]}
+    $("fileImport").onchange = (e) => {
+        const file = e.target.files[0];
+        const status = $("fileStatus");
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const data = JSON.parse(ev.target.result);
+
+                // Cas 1 : Fichier d'audit déjà exécuté (ex. audit_ssvc_coordinator_IVC2_2026-11-30.json)
+                if (data.results || data.vulnerabilities || Array.isArray(data)) {
+                    const rawList = data.results || data.vulnerabilities || data;
+                    globalAuditResults = rawList.map(item => {
+                        const cvssData = item.cvssData || {
+                            attackVector: item.attack_vector || (item.vectorString?.includes('AV:N') ? 'NETWORK' : 'LOCAL'),
+                            confidentialityImpact: 'HIGH',
+                            integrityImpact: 'HIGH',
+                            availabilityImpact: 'HIGH'
+                        };
+                        const cpe = item.cpe || item.cpe_name || 'cpe:unknown';
+                        const desc = item.description || item.summary || '';
+                        const isRoot = isRootNetworkComponent(cpe);
+                        const isRCE = checkRCE(cvssData, desc, item.cwe || '');
+                        const isLPE = checkLPE(cvssData, cpe, desc, item.cwe || '');
+                        const ssvc = item.ssvc || evaluateSSVC(item.cve || item.cveId, cvssData, true);
+
+                        return {
+                            cpe,
+                            cveId: item.cve || item.cveId || item.id,
+                            score: item.score || item.baseScore || (cvssData.baseScore || 7.5),
+                            cvssVersion: item.cvssVersion || 'v3.1',
+                            vectorString: item.vectorString || '',
+                            published: item.published || 'N/A',
+                            description: desc,
+                            cisaEnriched: true,
+                            isRoot,
+                            isRCE,
+                            isLPE,
+                            ssvc
+                        };
+                    });
+
+                    const hasGlobalLpe = assignAttackBaskets(globalAuditResults);
+                    updateChainBanner(hasGlobalLpe);
+
+                    status.classList.remove("hidden");
+                    status.className = "mt-3 p-3 rounded-lg text-xs font-mono bg-emerald-950/60 border border-emerald-800 text-emerald-300";
+                    status.textContent = `✅ Audit pré-calculé chargé avec succès : ${globalAuditResults.length} vulnérabilités réparties dans les paniers.`;
+                    
+                    $("btnExportJSON").classList.remove("hidden");
+                    renderAuditResults();
+                } 
+                // Cas 2 : Liste brute de CPE pour scan en ligne
+                else if (data.cpeList && Array.isArray(data.cpeList)) {
+                    pendingCpeList = data.cpeList;
+                    status.classList.remove("hidden");
+                    status.className = "mt-3 p-3 rounded-lg text-xs font-mono bg-emerald-950/60 border border-emerald-800 text-emerald-300";
+                    status.textContent = `✅ Fichier CPE valide : ${pendingCpeList.length} CPE détectés. Cliquez sur "Lancer l'Analyse & Corrélation".`;
+                    $("btnRunFile").classList.remove("hidden");
+                } else {
+                    throw new Error("Format JSON non reconnu (attendu : 'cpeList' ou 'results').");
+                }
+            } catch (err) {
+                status.classList.remove("hidden");
+                status.className = "mt-3 p-3 rounded-lg text-xs font-mono bg-rose-950/60 border border-rose-800 text-rose-300";
+                status.textContent = `❌ Erreur : ${err.message}`;
+                $("btnRunFile").classList.add("hidden");
+            }
+        };
+        reader.readAsText(file);
+    };
+
+    $("btnRunFile").onclick = () => runAudit(pendingCpeList);
+
+    $("btnDownloadTemplate").onclick = () => {
+        const template = {
+            cpeList: [
+                "cpe:2.3:o:linux:linux_kernel:3.18.120:*:*:*:*:*:*:*",
+                "cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*",
+                "cpe:2.3:a:strongswan:strongswan:5.9.10:*:*:*:*:*:*:*"
+            ]
+        };
+        const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "cpe_audit_template.json";
+        a.click();
+    };
+
+    $("btnExportJSON").onclick = () => {
+        const exportData = {
+            timestamp: new Date().toISOString(),
+            engine: "OOAC Attack Path & SSVC Coordinator V4.2",
+            totalEvaluated: globalAuditResults.length,
+            basketsSummary: {
+                P1_DirectRoot: globalAuditResults.filter(r => r.basket === 'P1').length,
+                P2_RCE_LPE_Chained: globalAuditResults.filter(r => r.basket === 'P2').length,
+                P3_RCE_Isolated: globalAuditResults.filter(r => r.basket === 'P3').length,
+                P4_LPE_Dormant: globalAuditResults.filter(r => r.basket === 'P4').length,
+                P5_Secondary: globalAuditResults.filter(r => r.basket === 'P5').length
+            },
+            results: globalAuditResults
+        };
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `audit_attack_paths_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+    };
+</script>
+</body>
+</html>
