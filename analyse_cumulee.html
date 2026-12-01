@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OOAC : CPE Vulnerabilities & Attack Path Analyzer V4.3 - En cours</title>
+    <title>OOAC : CPE Vulnerabilities & Attack Path Analyzer V4.3 - Corrigé</title>
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -85,11 +85,11 @@
             <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
                 CPE Vulns & Kill Chains Analyzer
                 <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-600/50 font-mono">
-                    Version 4.3 (Exploit Maturity Edition)
+                    Version 4.3 (Strict PoC Validation)
                 </span>
             </h1>
             <p class="text-xs md:text-sm text-slate-400 mt-1">
-                Priorisation avancée : Corrélation RCE / LPE combinée à la maturité d'exploit réelle (CISA KEV vs PoC).
+                Priorisation avancée avec vérification stricte de la disponibilité des PoCs (E: PoC / Active).
             </p>
         </div>
         
@@ -169,14 +169,14 @@
         </div>
     </section>
 
-    <!-- LES PANIERS DE DÉCISION D'ATTAQUE (GRILLE 6 COLONNES) -->
+    <!-- LES PANIERS DE DÉCISION D'ATTAQUE -->
     <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
             <div>
                 <h2 class="text-lg font-bold text-white flex items-center gap-2">
                     🎯 Grille d'Exploitation : 6 Paniers de Priorisation Opérationnelle
                 </h2>
-                <p class="text-xs text-slate-400">Croisement entre la cible des privilèges (Root réseau vs Utilisateur) et la maturité d'exploitation (KEV vs PoC).</p>
+                <p class="text-xs text-slate-400">Validation stricte : le Panier 1B exige formellement un PoC public validé (E: PoC).</p>
             </div>
             <div id="chainStatusBanner" class="text-xs px-3 py-1.5 rounded-lg font-mono border hidden"></div>
         </div>
@@ -202,7 +202,7 @@
                         💀 Panier 1B
                     </span>
                     <span class="text-xs font-bold text-slate-100 block mt-1">RCE Root Direct (PoC)</span>
-                    <span class="text-[10px] text-slate-400 block font-sans mt-1">PoC public sur service Root (Non KEV)</span>
+                    <span class="text-[10px] text-slate-400 block font-sans mt-1">PoC public validé sur service Root (Non KEV)</span>
                 </div>
                 <div id="kpiBasketP1B" class="text-2xl font-black text-red-300 mt-2">0</div>
             </div>
@@ -243,14 +243,14 @@
                 <div id="kpiBasketP3" class="text-2xl font-black text-amber-400 mt-2">0</div>
             </div>
 
-            <!-- Panier 4 (LPE dormante & Risques secondaires) -->
+            <!-- Panier 4 -->
             <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-slate-900/80 transition" onclick="filterByBasket('P4')">
                 <div>
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                         🛡️ Panier 4
                     </span>
                     <span class="text-xs font-bold text-slate-200 block mt-1 leading-tight">Menaces Latentes & Hygiène Cyber</span>
-                    <span class="text-[10px] text-slate-400 block font-sans mt-1">LPE sans exploit, DoS, Fuite d'infos, Maintenance</span>
+                    <span class="text-[10px] text-slate-400 block font-sans mt-1">RCE théoriques (sans PoC), DoS, Fuite d'infos</span>
                 </div>
                 <div id="kpiBasketP4" class="text-2xl font-black text-slate-400 mt-2">0</div>
             </div>
@@ -300,7 +300,7 @@
                     </div>
                     <div class="flex justify-between items-center text-xs bg-slate-900/60 p-2 rounded border border-slate-800">
                         <span class="flex items-center gap-1.5 text-slate-300 font-medium">
-                            <span class="w-2 h-2 rounded-full bg-purple-400"></span> PoC Public Disponible
+                            <span class="w-2 h-2 rounded-full bg-purple-400"></span> PoC Public Validé
                         </span>
                         <span id="kpiPocCount" class="font-mono font-bold text-purple-300 text-sm">0</span>
                     </div>
@@ -423,7 +423,7 @@
 
 <footer class="mt-8 border-t border-brand-border pt-6 pb-8 text-xs text-slate-400">
     <div class="text-center text-[11px] text-slate-500">
-        OOAC CPE Vulnerabilities & Kill Chains Analyzer V4.3 • Exploit Maturity Engine (KEV & PoC) • CISA Vulnrichment & SSVC
+        OOAC CPE Vulnerabilities & Kill Chains Analyzer V4.3 • Exploit Maturity Engine (Strict PoC) • CISA Vulnrichment & SSVC
     </div>
 </footer>
 
@@ -433,7 +433,6 @@
     let globalAuditResults = [];
     let pendingCpeList = [];
 
-    // Liste Rouge des composants Root Réseau
     const ROOT_NETWORK_CPES = [
         'linux_kernel',
         'mdm9628',
@@ -622,22 +621,23 @@
             isKev,
             isAutomatable,
             isTotalImpact,
+            // PoC strict : Uniquement si explicitement PoC ou Active dans les données d'exploit
             hasPoC: (exploitationKey === 'PoC' || exploitationKey === 'Active' || isKev),
             decisionPoints: { E: exploitationKey, A: autoKey, TI: tiKey, PE: peKey }
         };
     }
 
-    // Assignation des 6 Paniers d'Exploitation (KEV vs PoC)
+    // CORRECTION : Assignation stricte sans considérer isAutomatable comme un PoC
     function assignAttackBaskets(results) {
-        // Détecter l'état global du système pour le chaînage
         const globalKevLpe = results.some(r => r.isLPE && r.ssvc.isKev);
-        const globalPocLpe = results.some(r => r.isLPE && (r.ssvc.hasPoC || r.ssvc.isKev));
+        const globalPocLpe = results.some(r => r.isLPE && r.ssvc.hasPoC);
         const globalKevRce = results.some(r => r.isRCE && r.ssvc.isKev);
-        const globalPocRce = results.some(r => r.isRCE && (r.ssvc.hasPoC || r.ssvc.isKev));
+        const globalPocRce = results.some(r => r.isRCE && r.ssvc.hasPoC);
 
         results.forEach(r => {
             const isKev = r.ssvc.isKev;
-            const hasPoc = r.ssvc.hasPoC || r.ssvc.isAutomatable;
+            // CORRECTION CRITIQUE : Seul hasPoC réel est pris en compte, PAS isAutomatable
+            const hasPoc = r.ssvc.hasPoC === true;
 
             // 1. RCE ROOT DIRECTE
             if (r.isRoot && r.isRCE) {
@@ -649,13 +649,13 @@
                 } else if (hasPoc) {
                     r.basket = 'P1B';
                     r.basketTitle = '💀 Panier 1B : RCE Root Direct (PoC)';
-                    r.basketDesc = 'PoC public sur service Root réseau (Prise de contrôle directe à 1 saut)';
+                    r.basketDesc = 'PoC public validé sur service Root réseau (Prise de contrôle directe à 1 saut)';
                     return;
                 }
+                // Si RCE Root mais SANS PoC, continue vers P4
             }
 
             // 2. CHAÎNE RCE + LPE (2 SAUTS)
-            // Cas 2A : Au moins l'une des deux vulnérabilités est dans le KEV
             if (r.isRCE && !r.isRoot && hasPoc && globalPocLpe && (isKev || globalKevLpe)) {
                 r.basket = 'P2A';
                 r.basketTitle = '⚡ Panier 2A : RCE + LPE (avec KEV)';
@@ -669,7 +669,6 @@
                 return;
             }
 
-            // Cas 2B : Chaîne avec PoCs publics sur les deux maillons (sans KEV)
             if (r.isRCE && !r.isRoot && hasPoc && globalPocLpe) {
                 r.basket = 'P2B';
                 r.basketTitle = '🔗 Panier 2B : RCE + LPE (avec PoC)';
@@ -693,10 +692,12 @@
                 return;
             }
 
-            // 4. MENACES LATENTES & HYGIÈNE CYBER
+            // 4. MENACES LATENTES & HYGIÈNE CYBER (RCE théoriques sans PoC, DoS, etc.)
             r.basket = 'P4';
             r.basketTitle = '🛡️ Panier 4 : Menaces Latentes & Hygiène Cyber';
-            r.basketDesc = 'LPE sans exploit public, Déni de service (DoS), Fuite mémoire ou vulnérabilités sans PoC';
+            r.basketDesc = r.isRCE 
+                ? 'RCE théorique sans exploit public connu (Maintenance & Hygiène)'
+                : 'LPE sans exploit public, Déni de service (DoS), Fuite mémoire ou vulnérabilités sans PoC';
         });
 
         return { hasGlobalLpe: globalPocLpe, hasGlobalKev: (globalKevLpe || globalKevRce) };
@@ -1018,6 +1019,7 @@
 
     $("btnAnalyze").onclick = () => runAudit([$("cpeInput").value]);
 
+    // CORRECTION CRITIQUE DU PARSING JSON LORS DE L'IMPORT
     $("fileImport").onchange = (e) => {
         const file = e.target.files[0];
         const status = $("fileStatus");
@@ -1042,7 +1044,18 @@
                         const isRoot = isRootNetworkComponent(cpe);
                         const isRCE = checkRCE(cvssData, desc, item.cwe || '');
                         const isLPE = checkLPE(cvssData, cpe, desc, item.cwe || '');
-                        const ssvc = item.ssvc || evaluateSSVC(item.cve || item.cveId, cvssData, true);
+                        
+                        // Récupération ou calcul SSVC
+                        let ssvc = item.ssvc || evaluateSSVC(item.cve || item.cveId, cvssData, true);
+
+                        // CORRECTION : Garantir que ssvc.hasPoC est explicitement vérifié
+                        const exploitation = (ssvc.decisionPoints && ssvc.decisionPoints.E) || item.exploit_maturity || '';
+                        const hasPoC = (exploitation === 'PoC' || exploitation === 'Active' || ssvc.isKev === true || item.has_poc === true);
+
+                        ssvc = {
+                            ...ssvc,
+                            hasPoC: hasPoC
+                        };
 
                         return {
                             cpe,
@@ -1065,7 +1078,7 @@
 
                     status.classList.remove("hidden");
                     status.className = "mt-3 p-3 rounded-lg text-xs font-mono bg-emerald-950/60 border border-emerald-800 text-emerald-300";
-                    status.textContent = `✅ Audit chargé : ${globalAuditResults.length} vulnérabilités réparties dans les 6 paniers d'exploitation.`;
+                    status.textContent = `✅ Audit chargé : ${globalAuditResults.length} vulnérabilités réparties avec validation stricte des PoCs.`;
                     
                     $("btnExportJSON").classList.remove("hidden");
                     renderAuditResults();
@@ -1108,7 +1121,7 @@
     $("btnExportJSON").onclick = () => {
         const exportData = {
             timestamp: new Date().toISOString(),
-            engine: "OOAC Kill Chain & Exploit Maturity V4.3",
+            engine: "OOAC Kill Chain & Exploit Maturity V4.3 (Strict PoC)",
             totalEvaluated: globalAuditResults.length,
             basketsSummary: {
                 P1A_DirectRoot_KEV: globalAuditResults.filter(r => r.basket === 'P1A').length,
@@ -1123,7 +1136,7 @@
         const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `audit_killchains_${new Date().toISOString().slice(0,10)}.json`;
+        a.download = `audit_killchains_strict_${new Date().toISOString().slice(0,10)}.json`;
         a.click();
     };
 </script>
