@@ -81001,6 +81001,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2025-6622": {
+    "cveId": "CVE-2025-6622",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-6622",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-11-30T15:27:12.562370Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2025-6777": {
     "cveId": "CVE-2025-6777",
     "metrics": [
@@ -390570,6 +390599,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2025-71476": {
+    "cveId": "CVE-2025-71476",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-71476",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-11-30T14:30:44.654467Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2025-71360": {
     "cveId": "CVE-2025-71360",
     "metrics": [
@@ -392102,6 +392160,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2026-09-28T17:38:36.952855Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2025-71475": {
+    "cveId": "CVE-2025-71475",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-71475",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-11-30T17:02:43.230522Z"
           }
         }
       }
@@ -626817,6 +626904,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2025-07-28T13:57:13.697720Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2025-8209": {
+    "cveId": "CVE-2025-8209",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-8209",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-11-30T11:30:16.803590Z"
           }
         }
       }
@@ -1367819,6 +1367935,35 @@
         ]
       }
     ],
+    "other": {}
+  },
+  "CVE-2025-59850": {
+    "cveId": "CVE-2025-59850",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-59850",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-11-30T15:28:57.808580Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
     "other": {}
   },
   "CVE-2025-59157": {

@@ -3211,6 +3211,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2015-20131": {
+    "cveId": "CVE-2015-20131",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2015-20131",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "poc"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-11-30T16:03:05.693630Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2015-20121": {
     "cveId": "CVE-2015-20121",
     "metrics": [
