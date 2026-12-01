@@ -633,80 +633,9 @@
         'strongswan', 'wpa_supplicant', 'busybox', 'dlt-daemon'
     ];
 
-    const KNOWN_EXPLOIT_REGISTRY = new Set([
-        'CVE-2016-5195', 'CVE-2021-3493', 'CVE-2017-6074', 'CVE-2016-8655',
-        'CVE-2017-1000112', 'CVE-2017-7308', 'CVE-2017-14491', 'CVE-2020-25684',
-        'CVE-2020-25685', 'CVE-2022-48174', 'CVE-2018-1000517', 'CVE-2023-41913',
-        'CVE-2020-11292', 'CVE-2024-43093', 'CVE-2010-3416', 'CVE-2014-0497', 'CVE-2019-13351'
-    ]);
 
-    const OFFLINE_SBOM_CPE_DATABASE = {
-        "cpe:2.3:o:linux:linux_kernel:3.18.120:*:*:*:*:*:*:*": [
-            {
-                cveId: "CVE-2021-3493", score: 7.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
-                description: "Linux kernel overlayfs privilege escalation vulnerability allowing local users to gain root (UID 0).",
-                cwe: "CWE-269", published: "2021-04-17", exploitMaturity: "PoC"
-            },
-            {
-                cveId: "CVE-2016-5195", score: 7.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
-                description: "Dirty COW race condition in mm/gup.c in Linux kernel allowing local root privilege escalation.",
-                cwe: "CWE-362", published: "2016-11-10", exploitMaturity: "PoC"
-            },
-            {
-                cveId: "CVE-2017-6074", score: 7.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
-                description: "Use-after-free in DCCP protocol in net/dccp/input.c allowing root escalation.",
-                cwe: "CWE-416", published: "2017-02-18", exploitMaturity: "PoC"
-            }
-        ],
-        "cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*": [
-            {
-                cveId: "CVE-2017-14491", score: 9.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-                description: "Heap-based buffer overflow in dnsmasq DNS subsystem allowing remote unauthenticated code execution as root.",
-                cwe: "CWE-122", published: "2017-10-04", exploitMaturity: "PoC"
-            },
-            {
-                cveId: "CVE-2020-25684", score: 8.1, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
-                description: "DNSpooq DNS cache poisoning vulnerability leading to man-in-the-middle attacks.",
-                cwe: "CWE-330", published: "2021-01-20", exploitMaturity: "PoC"
-            }
-        ],
-        "cpe:2.3:a:strongswan:strongswan:5.9.10:*:*:*:*:*:*:*": [
-            {
-                cveId: "CVE-2023-41913", score: 9.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-                description: "Buffer overflow in strongSwan charon daemon X.509 certificate parsing allowing remote code execution as root.",
-                cwe: "CWE-120", published: "2023-09-15", exploitMaturity: "PoC"
-            }
-        ],
-        "cpe:2.3:a:busybox:busybox:1.24.1:*:*:*:*:*:*:*": [
-            {
-                cveId: "CVE-2016-2148", score: 9.8, cvssVersion: "v3.0",
-                vectorString: "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-                description: "Heap-based buffer overflow in busybox OPTION_6RD parsing in udhcp client allowing remote code execution.",
-                cwe: "CWE-122", published: "2016-03-12", exploitMaturity: "PoC"
-            },
-            {
-                cveId: "CVE-2018-1000517", score: 7.8, cvssVersion: "v3.0",
-                vectorString: "CVSS:3.0/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
-                description: "Busybox buffer overflow in wget applet during redirect parsing.",
-                cwe: "CWE-119", published: "2018-06-26", exploitMaturity: "PoC"
-            }
-        ],
-        "cpe:2.3:h:qualcomm:mdm9628:*:*:*:*:*:*:*:*": [
-            {
-                cveId: "CVE-2020-11292", score: 9.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-                description: "Qualcomm Snapdragon Modem memory corruption vulnerability in cellular baseband processing.",
-                cwe: "CWE-787", published: "2021-06-09", exploitMaturity: "Active"
-            }
-        ]
-    };
 
+  
     const CISA_COORDINATOR_MAPPING = [
         { E: 'Active', A: 'Yes', TI: 'Total',   PE: 'High', outcome: 'Act' },
         { E: 'Active', A: 'Yes', TI: 'Total',   PE: 'Low',  outcome: 'Act' },
@@ -889,7 +818,7 @@
         );
 
         const useHeuristicPoc = $("heuristicPocToggle") ? $("heuristicPocToggle").checked : true;
-        const hasVerifiedPoc = (exploitationKey === 'PoC' || exploitationKey === 'Active' || isKev || KNOWN_EXPLOIT_REGISTRY.has(cveId));
+        const hasVerifiedPoc = (exploitationKey === 'PoC' || exploitationKey === 'Active' || isKev);
         const isHeuristicPoc = useHeuristicPoc && isAutomatable && (c.toUpperCase() === 'HIGH' || i.toUpperCase() === 'HIGH');
         const hasPoC = hasVerifiedPoc || isHeuristicPoc;
 
