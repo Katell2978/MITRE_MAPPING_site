@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vuln Cumulative analysis : SBOM / VEX / CVE Corrélateur V5.4</title>
+    <title>Vuln Cumulative analysis : SBOM / VEX / CVE Corrélateur V5.5</title>
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -48,12 +48,13 @@
             <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
                 ECU Vuln Cumulative analysis
                 <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-950/90 text-cyan-300 border border-cyan-600/60 font-mono">
-                    Version 5.4
+                    Version 5.5
                 </span>
             </h1>
             <p class="text-xs md:text-sm text-slate-400 mt-1">
                 Triage pour ECU Automobile : Ingestion universelle SBOM/VEX/Audit, neutralisation VEX prioritaire, cartographie des chemins d'attaque en 6 paniers et cotation ISO/SAE 21434 (Annexe G).
             </p>
+            <span id="kevStatusBadge" class="inline-block mt-2 text-[10px] px-2 py-0.5 rounded font-mono border bg-slate-900 border-slate-700 text-slate-400">CISA KEV : chargement…</span>
         </div>
         
         <div class="flex flex-wrap items-center gap-2.5">
@@ -182,6 +183,10 @@
             <button id="btnDownloadTemplate" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-brand-border font-semibold text-sm px-3.5 py-2.5 rounded-lg transition">
                 📄 Template SBOM/VEX
             </button>
+            <button id="btnLoadSampleSbom" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-800/60 font-semibold text-sm px-3.5 py-2.5 rounded-lg transition flex items-center gap-1.5">
+                🧪 Démo ECU IVC2 (Audit + VEX)
+            </button>
+
             
             <button id="btnExportJSON" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2">
                 💾 Exporter l'Audit Complet (JSON)
@@ -612,7 +617,7 @@
 
 <footer class="mt-8 border-t border-brand-border pt-6 pb-8 text-xs text-slate-400">
     <div class="text-center text-[11px] text-slate-500 font-mono">
-        OOAC ECU Vulnerabilities & Attack Path Analyzer V5.4 • ISO/SAE 21434 TARA Engine • CISA Vulnrichment & SSVC v2.0 • CycloneDX & SPDX
+        OOAC ECU Vulnerabilities & Attack Path Analyzer V5.5 • ISO/SAE 21434 TARA Engine • CISA Vulnrichment & SSVC v2.0 • CycloneDX & SPDX
     </div>
 </footer>
 
@@ -630,9 +635,75 @@
     ];
 
 
+    const OFFLINE_SBOM_CPE_DATABASE = {
+        "cpe:2.3:o:linux:linux_kernel:3.18.120:*:*:*:*:*:*:*": [
+            {
+                cveId: "CVE-2021-3493", score: 7.8, cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+                description: "Linux kernel overlayfs privilege escalation vulnerability allowing local users to gain root (UID 0).",
+                cwe: "CWE-269", published: "2021-04-17", exploitMaturity: "PoC"
+            },
+            {
+                cveId: "CVE-2016-5195", score: 7.8, cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+                description: "Dirty COW race condition in mm/gup.c in Linux kernel allowing local root privilege escalation.",
+                cwe: "CWE-362", published: "2016-11-10", exploitMaturity: "PoC"
+            },
+            {
+                cveId: "CVE-2017-6074", score: 7.8, cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+                description: "Use-after-free in DCCP protocol in net/dccp/input.c allowing root escalation.",
+                cwe: "CWE-416", published: "2017-02-18", exploitMaturity: "PoC"
+            }
+        ],
+        "cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*": [
+            {
+                cveId: "CVE-2017-14491", score: 9.8, cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                description: "Heap-based buffer overflow in dnsmasq DNS subsystem allowing remote unauthenticated code execution as root.",
+                cwe: "CWE-122", published: "2017-10-04", exploitMaturity: "PoC"
+            },
+            {
+                cveId: "CVE-2020-25684", score: 8.1, cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                description: "DNSpooq DNS cache poisoning vulnerability leading to man-in-the-middle attacks.",
+                cwe: "CWE-330", published: "2021-01-20", exploitMaturity: "PoC"
+            }
+        ],
+        "cpe:2.3:a:strongswan:strongswan:5.9.10:*:*:*:*:*:*:*": [
+            {
+                cveId: "CVE-2023-41913", score: 9.8, cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                description: "Buffer overflow in strongSwan charon daemon X.509 certificate parsing allowing remote code execution as root.",
+                cwe: "CWE-120", published: "2023-09-15", exploitMaturity: "PoC"
+            }
+        ],
+        "cpe:2.3:a:busybox:busybox:1.24.1:*:*:*:*:*:*:*": [
+            {
+                cveId: "CVE-2016-2148", score: 9.8, cvssVersion: "v3.0",
+                vectorString: "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                description: "Heap-based buffer overflow in busybox OPTION_6RD parsing in udhcp client allowing remote code execution.",
+                cwe: "CWE-122", published: "2016-03-12", exploitMaturity: "PoC"
+            },
+            {
+                cveId: "CVE-2018-1000517", score: 7.8, cvssVersion: "v3.0",
+                vectorString: "CVSS:3.0/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+                description: "Busybox buffer overflow in wget applet during redirect parsing.",
+                cwe: "CWE-119", published: "2018-06-26", exploitMaturity: "PoC"
+            }
+        ],
+        "cpe:2.3:h:qualcomm:mdm9628:*:*:*:*:*:*:*:*": [
+            {
+                cveId: "CVE-2020-11292", score: 9.8, cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                description: "Qualcomm Snapdragon Modem memory corruption vulnerability in cellular baseband processing.",
+                cwe: "CWE-787", published: "2021-06-09", exploitMaturity: "Active"
+            }
+        ]
+    };
 
-  
-    const CISA_COORDINATOR_MAPPING = [
+
+const CISA_COORDINATOR_MAPPING = [
         { E: 'Active', A: 'Yes', TI: 'Total',   PE: 'High', outcome: 'Act' },
         { E: 'Active', A: 'Yes', TI: 'Total',   PE: 'Low',  outcome: 'Act' },
         { E: 'Active', A: 'Yes', TI: 'Partial', PE: 'High', outcome: 'Act' },
@@ -661,19 +732,56 @@
         { E: 'None',   A: 'No',  TI: 'Partial', PE: 'Low',  outcome: 'Track' }
     ];
 
+    // CISA KEV : cisa.gov n'envoie pas d'en-tête CORS (bloqué depuis github.io) -> on utilise d'abord
+    // le miroir officiel cisagov/kev-data sur raw.githubusercontent.com (CORS ouvert), puis cisa.gov, puis le cache local.
+    const KEV_SOURCES = [
+        'https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json',
+        'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
+    ];
+    function setKevBadge(kind, text) {
+        const b = $("kevStatusBadge");
+        if (!b) return;
+        const cls = { ok: 'bg-emerald-950 border-emerald-800 text-emerald-300',
+                      cache: 'bg-amber-950 border-amber-700 text-amber-300',
+                      ko: 'bg-red-950 border-red-800 text-red-300' }[kind];
+        b.className = `inline-block mt-2 text-[10px] px-2 py-0.5 rounded font-mono border ${cls}`;
+        b.textContent = text;
+    }
+    async function loadKevCatalog() {
+        for (const url of KEV_SOURCES) {
+            try {
+                const controller = new AbortController();
+                const t = setTimeout(() => controller.abort(), 20000);
+                const resp = await fetch(url, { signal: controller.signal });
+                clearTimeout(t);
+                if (!resp.ok) continue;
+                const data = await resp.json();
+                if (!Array.isArray(data.vulnerabilities) || data.vulnerabilities.length === 0) continue;
+                cisaKevData = data.vulnerabilities;
+                try { localStorage.setItem('kevCache', JSON.stringify({ ts: Date.now(), ids: cisaKevData.map(v => v.cveID) })); } catch (e) {}
+                setKevBadge('ok', `CISA KEV : ${cisaKevData.length} entrées (${new URL(url).hostname})`);
+                return true;
+            } catch (e) {
+                console.warn('KEV source indisponible :', url, e.message || e);
+            }
+        }
+        try {
+            const c = JSON.parse(localStorage.getItem('kevCache') || 'null');
+            if (c && Array.isArray(c.ids) && c.ids.length) {
+                cisaKevData = c.ids.map(id => ({ cveID: id }));
+                setKevBadge('cache', `CISA KEV : cache local du ${new Date(c.ts).toLocaleDateString('fr-FR')} (${c.ids.length} entrées)`);
+                return true;
+            }
+        } catch (e) {}
+        setKevBadge('ko', 'CISA KEV indisponible : aucune CVE ne sera classée « Active » via le KEV');
+        return false;
+    }
+
     window.onload = async () => {
         initRootServices();
-        try {
-            const resp = await fetch('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json');
-            if (resp.ok) {
-                const data = await resp.json();
-                cisaKevData = data.vulnerabilities || [];
-                console.log(`CISA KEV chargé : ${cisaKevData.length} vulnérabilités.`);
-            }
-        } catch(e) { 
-            console.warn("CISA KEV en ligne non accessible (utilisation du cache interne):", e); 
-        }
         renderTaraGrid();
+        await loadKevCatalog();
+        if (globalAuditResults.length > 0) recalculateAudit();
     };
 
     function initRootServices() {
@@ -1115,27 +1223,42 @@
         });
     }
 
-    async function fetchNvdForCpe(cpe) {
-        const url = `https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(cpe)}`;
+    // NVD exige part/vendor/produit/version <> "*" et une syntaxe CPE valide ; sinon HTTP 404/400.
+    // On normalise (espaces -> "_") et on n'interroge QUE les CPE valides. Les autres vont directement à la base hors-ligne.
+    function normalizeCpeForNvd(cpe) {
+        const parts = String(cpe || '').trim().split(/(?<!\\):/);
+        if (parts.length !== 13 || parts[0].toLowerCase() !== 'cpe' || parts[1] !== '2.3') return null;
+        const p = parts.map(x => x.replace(/\s+/g, '_'));
+        const part = p[2].toLowerCase(), vendor = p[3], product = p[4], version = p[5];
+        if (!['a', 'o', 'h'].includes(part)) return null;
+        if ([vendor, product, version].some(x => !x || x === '*')) return null;
+        const ok = /^[A-Za-z0-9._\-~+]+$/;
+        if (![vendor, product, version].every(x => ok.test(x))) return null;
+        return p.join(':');
+    }
+
+    // Retourne { data, status } ; status 0 = réseau / CORS / délai dépassé
+    async function fetchNvdForCpe(cpeNormalized) {
+        const url = `https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(cpeNormalized)}`;
         for (let attempt = 0; attempt < 2; attempt++) {
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 30000);   // 6 s était trop court pour NVD
+            const timeoutId = setTimeout(() => controller.abort(), 30000);
             try {
                 const resp = await fetch(url, { signal: controller.signal });
                 clearTimeout(timeoutId);
-                if (resp.ok) return await resp.json();
+                if (resp.ok) return { data: await resp.json(), status: resp.status };
                 if ((resp.status === 403 || resp.status === 429) && attempt === 0) {
                     $("statusUpdate").textContent = `NVD limite le débit (HTTP ${resp.status}) – nouvelle tentative dans 12 s...`;
                     await new Promise(r => setTimeout(r, 12000));
                     continue;
                 }
-                return null;
+                return { data: null, status: resp.status };   // 404 = CPE inconnue de NVD : ce n'est pas une erreur
             } catch (e) {
                 clearTimeout(timeoutId);
-                return null;
+                return { data: null, status: 0 };
             }
         }
-        return null;
+        return { data: null, status: 429 };
     }
 
     function makeAuditEntry(vuln, finalCvssData, finalScore, cisaEnrichment, ssvc, isRoot, isRCE, isLPE) {
@@ -1161,115 +1284,145 @@
         $("btnRunFile").classList.add("hidden");
         $("fileStatus").classList.add("hidden");
 
-        const isPubliclyExposed = $("peToggle").checked;
-        const severityThreshold = parseFloat($("severityThreshold").value);
+        try {
+            const isPubliclyExposed = $("peToggle").checked;
+            const severityThreshold = parseFloat($("severityThreshold").value);
 
-        let candidateVulns = [];
-        let lastNvdCall = 0;
-        let nvdOk = 0, offlineUsed = 0;
+            let candidateVulns = [];
+            let lastNvdCall = 0;
+            let nvdOk = 0, nvdEmpty = 0, nvdSkipped = 0, nvdFail = 0, offlineUsed = 0;
+            let consecutiveNetFail = 0, nvdDisabled = false;
 
-        for (let i = 0; i < list.length; i++) {
-            const cpe = list[i].trim();
-            if (!cpe) continue;
+            for (let i = 0; i < list.length; i++) {
+                const cpe = String(list[i] || '').trim();
+                if (!cpe) continue;
 
-            $("progressInner").style.width = `${((i + 1) / list.length) * 45}%`;
-            $("progressText").textContent = `Scan CPE ${i + 1}/${list.length}`;
-            $("statusUpdate").textContent = `Interrogation NVD / Base : ${cpe}`;
+                $("progressInner").style.width = `${((i + 1) / list.length) * 45}%`;
+                $("progressText").textContent = `Scan CPE ${i + 1}/${list.length}`;
 
-            // Respect du quota public NVD (5 requêtes / 30 s)
-            const wait = 6000 - (Date.now() - lastNvdCall);
-            if (lastNvdCall && wait > 0) await new Promise(r => setTimeout(r, wait));
-            lastNvdCall = Date.now();
+                try {
+                    let foundInNvd = false;
+                    const q = normalizeCpeForNvd(cpe);
 
-            let foundInNvd = false;
-            const data = await fetchNvdForCpe(cpe);
-            if (data?.vulnerabilities?.length > 0) {
-                foundInNvd = true;
-                nvdOk++;
-                for (const item of data.vulnerabilities) {
-                    const cve = item.cve;
-                    const picked = pickNvdCvss(cve.metrics);
-                    if (!picked) continue;
-                    const score = picked.cvssData.baseScore || 0;
-                    if (score >= severityThreshold) {
-                        const enDesc = (cve.descriptions || []).find(d => d.lang === 'en') || cve.descriptions?.[0];
-                        const cweVal = (cve.weaknesses || []).flatMap(w => w.description || []).map(d => d.value).join(',');
-                        candidateVulns.push({
-                            cpe, cveId: cve.id, score,
-                            cvssVersion: picked.cvssVersion, cvssData: picked.cvssData,
-                            description: enDesc?.value || '', cwe: cweVal,
-                            published: cve.published ? cve.published.split('T')[0] : 'N/A'
-                        });
+                    if (!q) {
+                        nvdSkipped++;                       // CPE générique / invalide : inutile d'appeler NVD
+                    } else if (nvdDisabled) {
+                        nvdFail++;
+                    } else {
+                        $("statusUpdate").textContent = `Interrogation NVD : ${q}`;
+                        // Quota public NVD : 5 requêtes / 30 s => 1 requête toutes les 6 s
+                        const wait = 6000 - (Date.now() - lastNvdCall);
+                        if (lastNvdCall && wait > 0) await new Promise(r => setTimeout(r, wait));
+                        lastNvdCall = Date.now();
+
+                        const { data, status } = await fetchNvdForCpe(q);
+                        if (status === 0) {
+                            nvdFail++;
+                            if (++consecutiveNetFail >= 3) {
+                                nvdDisabled = true;
+                                $("statusUpdate").textContent = "NVD injoignable (réseau / proxy / CORS) : bascule sur la base hors-ligne.";
+                            }
+                        } else {
+                            consecutiveNetFail = 0;
+                            if (data?.vulnerabilities?.length > 0) {
+                                foundInNvd = true;
+                                nvdOk++;
+                                for (const item of data.vulnerabilities) {
+                                    const cve = item.cve;
+                                    const picked = pickNvdCvss(cve.metrics);
+                                    if (!picked) continue;
+                                    const score = picked.cvssData.baseScore || 0;
+                                    if (score >= severityThreshold) {
+                                        const enDesc = (cve.descriptions || []).find(d => d.lang === 'en') || cve.descriptions?.[0];
+                                        const cweVal = (cve.weaknesses || []).flatMap(w => w.description || []).map(d => d.value).join(',');
+                                        candidateVulns.push({
+                                            cpe, cveId: cve.id, score,
+                                            cvssVersion: picked.cvssVersion, cvssData: picked.cvssData,
+                                            description: enDesc?.value || '', cwe: cweVal,
+                                            published: cve.published ? cve.published.split('T')[0] : 'N/A'
+                                        });
+                                    }
+                                }
+                            } else {
+                                nvdEmpty++;                 // 404 ou 0 résultat : CPE sans CVE connue
+                            }
+                        }
                     }
-                }
-            }
 
-            // Repli hors-ligne uniquement si NVD ne répond pas / ne connaît pas la CPE
-            if (!foundInNvd) {
-                const matchedCpeKey = findOfflineCpeKey(cpe);
-                if (matchedCpeKey) {
-                    offlineUsed++;
-                    OFFLINE_SBOM_CPE_DATABASE[matchedCpeKey].forEach(item => {
-                        if (item.score >= severityThreshold) {
-                            candidateVulns.push({
-                                cpe, cveId: item.cveId, score: item.score,
-                                cvssVersion: item.cvssVersion,
-                                cvssData: buildCvssFromVector(item.vectorString, item.score),
-                                description: item.description, cwe: item.cwe,
-                                published: item.published, overrideExploit: item.exploitMaturity
+                    // Repli hors-ligne uniquement si NVD n'a rien donné pour cette CPE
+                    if (!foundInNvd) {
+                        const matchedCpeKey = findOfflineCpeKey(cpe);
+                        if (matchedCpeKey) {
+                            offlineUsed++;
+                            OFFLINE_SBOM_CPE_DATABASE[matchedCpeKey].forEach(item => {
+                                if (item.score >= severityThreshold) {
+                                    candidateVulns.push({
+                                        cpe, cveId: item.cveId, score: item.score,
+                                        cvssVersion: item.cvssVersion,
+                                        cvssData: buildCvssFromVector(item.vectorString, item.score),
+                                        description: item.description, cwe: item.cwe,
+                                        published: item.published, overrideExploit: item.exploitMaturity
+                                    });
+                                }
                             });
                         }
-                    });
+                    }
+                } catch (cpeErr) {
+                    console.error(`Erreur sur la CPE ${cpe} :`, cpeErr);   // une CPE en erreur ne bloque plus l'audit
                 }
             }
-        }
 
-        // Dédoublonnage CPE + CVE
-        const seen = new Set();
-        candidateVulns = candidateVulns.filter(v => {
-            const k = v.cpe + '|' + v.cveId;
-            if (seen.has(k)) return false;
-            seen.add(k);
-            return true;
-        });
+            // Dédoublonnage CPE + CVE
+            const seen = new Set();
+            candidateVulns = candidateVulns.filter(v => {
+                const k = v.cpe + '|' + v.cveId;
+                if (seen.has(k)) return false;
+                seen.add(k);
+                return true;
+            });
 
-        const totalCandidates = candidateVulns.length;
-        $("statusUpdate").textContent = `Enrichissement CISA ADP & Corrélation (${totalCandidates} CVE)...`;
+            const totalCandidates = candidateVulns.length;
+            $("statusUpdate").textContent = `Enrichissement CISA ADP & Corrélation (${totalCandidates} CVE)...`;
 
-        for (let j = 0; j < candidateVulns.length; j++) {
-            const vuln = candidateVulns[j];
-            $("progressInner").style.width = `${45 + ((j + 1) / totalCandidates) * 55}%`;
-            $("progressText").textContent = `Enrichissement ${j + 1}/${totalCandidates}`;
-            $("statusUpdate").textContent = `CISA Vulnrichment : ${vuln.cveId}`;
+            for (let j = 0; j < candidateVulns.length; j++) {
+                const vuln = candidateVulns[j];
+                $("progressInner").style.width = `${45 + ((j + 1) / totalCandidates) * 55}%`;
+                $("progressText").textContent = `Enrichissement ${j + 1}/${totalCandidates}`;
+                $("statusUpdate").textContent = `CISA Vulnrichment : ${vuln.cveId}`;
 
-            const cisaEnrichment = await fetchCisaEnrichment(vuln.cveId);
+                const cisaEnrichment = await fetchCisaEnrichment(vuln.cveId);
 
-            let finalCvssData = vuln.cvssData;
-            let finalScore = vuln.score;
-            if (cisaEnrichment?.cvss) {
-                finalCvssData = cisaEnrichment.cvss;
-                if (finalCvssData.baseScore) finalScore = finalCvssData.baseScore;
+                let finalCvssData = vuln.cvssData;
+                let finalScore = vuln.score;
+                if (cisaEnrichment?.cvss) {
+                    finalCvssData = cisaEnrichment.cvss;
+                    if (finalCvssData.baseScore) finalScore = finalCvssData.baseScore;
+                }
+
+                const ssvc = evaluateSSVC(vuln.cveId, finalCvssData, isPubliclyExposed, cisaEnrichment, vuln.overrideExploit);
+                const isRoot = isRootNetworkComponent(vuln.cpe);
+                const isRCE = checkRCE(finalCvssData, vuln.description, vuln.cwe || '');
+                const isLPE = checkLPE(finalCvssData, vuln.cpe, vuln.description, vuln.cwe || '');
+
+                globalAuditResults.push(makeAuditEntry(vuln, finalCvssData, finalScore, cisaEnrichment, ssvc, isRoot, isRCE, isLPE));
+                await new Promise(r => setTimeout(r, 25));
             }
 
-            const ssvc = evaluateSSVC(vuln.cveId, finalCvssData, isPubliclyExposed, cisaEnrichment, vuln.overrideExploit);
-            const isRoot = isRootNetworkComponent(vuln.cpe);
-            const isRCE = checkRCE(finalCvssData, vuln.description, vuln.cwe || '');
-            const isLPE = checkLPE(finalCvssData, vuln.cpe, vuln.description, vuln.cwe || '');
+            const chainState = assignAttackBaskets(globalAuditResults);
+            updateChainBanner(chainState);
+            updateAttackPathsSummary(chainState);
 
-            globalAuditResults.push(makeAuditEntry(vuln, finalCvssData, finalScore, cisaEnrichment, ssvc, isRoot, isRCE, isLPE));
-            await new Promise(r => setTimeout(r, 25));
+            $("statusUpdate").textContent = totalCandidates === 0
+                ? `Analyse terminée : aucune vulnérabilité ≥ ${severityThreshold} (NVD : ${nvdOk} CPE avec CVE, ${nvdEmpty} sans, ${nvdSkipped} non interrogeables, ${nvdFail} en échec ; hors-ligne : ${offlineUsed}).`
+                : `Analyse terminée : ${totalCandidates} CVE (NVD : ${nvdOk} CPE avec CVE, ${nvdEmpty} sans, ${nvdSkipped} non interrogeables, ${nvdFail} en échec ; hors-ligne : ${offlineUsed}).`;
+            $("progressText").textContent = `${list.length}/${list.length}`;
+            $("btnExportJSON").classList.remove("hidden");
+            renderAuditResults();
+            renderTaraGrid();
+        } catch (err) {
+            console.error('runAudit :', err);
+            $("statusUpdate").textContent = `❌ Erreur pendant l'analyse : ${err.message}`;
         }
-
-        const chainState = assignAttackBaskets(globalAuditResults);
-        updateChainBanner(chainState);
-        updateAttackPathsSummary(chainState);
-
-        $("statusUpdate").textContent = totalCandidates === 0
-            ? "Analyse terminée : aucune vulnérabilité au-dessus du seuil pour ces composants."
-            : `Analyse terminée (NVD : ${nvdOk} CPE, base hors-ligne : ${offlineUsed} CPE).`;
-        $("btnExportJSON").classList.remove("hidden");
-        renderAuditResults();
-        renderTaraGrid();
     }
 
     // Recalcul à partir des vraies données CVSS / exploit collectées (et non plus d'un vecteur fictif)
@@ -1917,7 +2070,7 @@
 
     $("btnRunFile").onclick = () => runAudit(pendingCpeList);
 
-    $("btnLoadSampleSbom").onclick = () => {
+    if ($("btnLoadSampleSbom")) $("btnLoadSampleSbom").onclick = () => {
         const demoCpeList = [
             "cpe:2.3:o:linux:linux_kernel:3.18.120:*:*:*:*:*:*:*",
             "cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*",
@@ -1954,7 +2107,7 @@
     $("btnExportJSON").onclick = () => {
         const exportData = {
             timestamp: new Date().toISOString(),
-            engine: "OOAC ECU Kill Chains & TARA ISO/SAE 21434 Engine V5.4",
+            engine: "OOAC ECU Kill Chains & TARA ISO/SAE 21434 Engine V5.5",
             totalEvaluated: globalAuditResults.length,
             activeEvaluated: globalAuditResults.filter(r => !r.isVexExcluded).length,
             vexExcluded: globalAuditResults.filter(r => r.isVexExcluded).length,
