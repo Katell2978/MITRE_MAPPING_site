@@ -179,10 +179,6 @@
                 🚀 2. Lancer l'Analyse SBOM (CISA Vulnrichment & KEV)
             </button>
 
-            <button id="btnLoadSampleSbom" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-800/60 font-semibold text-sm px-3.5 py-2.5 rounded-lg transition flex items-center gap-1.5">
-                🧪 Démo ECU IVC2 (Audit + VEX)
-            </button>
-
             <button id="btnDownloadTemplate" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-brand-border font-semibold text-sm px-3.5 py-2.5 rounded-lg transition">
                 📄 Template SBOM/VEX
             </button>
@@ -388,12 +384,12 @@
         </div>
     </section>
 
-    <!-- SECTION 5 : COTATION TARA ISO/SAE 21434 (ANNEXE G) -->
+    <!-- SECTION 5 : COTATION  Attack Feasibility Rating  -->
     <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg">
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
             <div>
                 <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                    📊 5. Grille de Cotation TARA ISO/SAE 21434 (Annexe G : Attack Feasibility Rating)
+                    📊 5. Grille de Cotation - Attack Feasibility Rating
                 </h2>
                 <p class="text-xs text-slate-400">
                     Distribution exacte du nombre de vulnérabilités actives sur chaque valeur des 5 paramètres de cotation d'attaque et calcul du pire cas (Worst-case AFR).
@@ -406,7 +402,7 @@
             <table class="w-full text-left border-collapse text-xs font-mono" id="taraGridTable">
                 <thead>
                     <tr class="bg-slate-900 border-b border-brand-border text-slate-400 text-[11px] uppercase tracking-wider">
-                        <th class="p-3 w-48">Paramètre TARA (ISO 21434)</th>
+                        <th class="p-3 w-48">Paramètre</th>
                         <th class="p-3 text-center">Niveau 1</th>
                         <th class="p-3 text-center">Niveau 2</th>
                         <th class="p-3 text-center">Niveau 3</th>
@@ -521,7 +517,7 @@
                 <h2 class="text-lg font-bold text-white flex items-center gap-2">
                     📋 6. Inventaire des Vulnérabilités & Attribution Détaillée des Paniers
                 </h2>
-                <p class="text-xs text-slate-400">Évaluation détaillée de chaque vulnérabilité avec statut VEX, vecteur d'attaque, présence d'exploit et cotation TARA.</p>
+                <p class="text-xs text-slate-400">Évaluation détaillée de chaque vulnérabilité avec statut VEX, vecteur d'attaque, présence d'exploit et cotation faisabilité.</p>
             </div>
             
             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
