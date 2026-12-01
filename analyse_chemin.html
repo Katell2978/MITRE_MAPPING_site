@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vuln Cumulative analysis : SBOM / VEX / CVE Corrélateur V5.3</title>
+    <title>Vuln Cumulative analysis : SBOM / VEX / CVE Corrélateur V5.4</title>
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -45,19 +45,10 @@
 <header class="border-b border-brand-border pb-5 mb-6">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <nav class="flex flex-wrap gap-3 text-xs mb-2 text-slate-400">
-                <span class="text-brand-blue font-semibold">🛡️ Analyseur d'Attaque & TARA ISO/SAE 21434</span>
-                <span class="text-slate-600">•</span>
-                <span>SBOM CycloneDX / SPDX</span>
-                <span class="text-slate-600">•</span>
-                <span>VEX-First</span>
-                <span class="text-slate-600">•</span>
-                <span>CISA KEV & SSVC v2.0</span>
-            </nav>
             <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
-                ECU Attack Path & TARA Quotation Engine
+                ECU Vuln Cumulative analysis
                 <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-950/90 text-cyan-300 border border-cyan-600/60 font-mono">
-                    Version 5.3
+                    Version 5.4
                 </span>
             </h1>
             <p class="text-xs md:text-sm text-slate-400 mt-1">
@@ -80,10 +71,10 @@
             <div class="bg-brand-card border border-brand-border rounded-lg p-2 flex items-center gap-2">
                 <div class="text-xs">
                     <span class="font-semibold block text-slate-200 leading-tight">Heuristique PoC</span>
-                    <span class="text-slate-400 text-[10px]">Auto-RCE = PoC si non listé</span>
+                    <span class="text-slate-400 text-[10px]">Auto-RCE = PoC (désactivé = strict)</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer" title="Considère une RCE automatisable sur service root comme ayant un PoC fonctionnel">
-                    <input type="checkbox" id="heuristicPocToggle" class="sr-only peer" checked>
+                    <input type="checkbox" id="heuristicPocToggle" class="sr-only peer">
                     <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600"></div>
                 </label>
             </div>
@@ -625,7 +616,7 @@
 
 <footer class="mt-8 border-t border-brand-border pt-6 pb-8 text-xs text-slate-400">
     <div class="text-center text-[11px] text-slate-500 font-mono">
-        OOAC ECU Vulnerabilities & Attack Path Analyzer V5.3 • ISO/SAE 21434 TARA Engine • CISA Vulnrichment & SSVC v2.0 • CycloneDX & SPDX
+        OOAC ECU Vulnerabilities & Attack Path Analyzer V5.4 • ISO/SAE 21434 TARA Engine • CISA Vulnrichment & SSVC v2.0 • CycloneDX & SPDX
     </div>
 </footer>
 
@@ -830,23 +821,23 @@
 
     function parseCisaAdp(cveJson, cveId) {
         const adpContainers = cveJson.containers?.adp || [];
-        const cisaAdp = adpContainers.find(c => 
-            c.providerMetadata?.shortName === 'cisa' || 
-            c.providerMetadata?.shortName === 'CISA-ADP' || 
-            (c.title && c.title.toLowerCase().includes('cisa')) || c.metrics
-        );
+        const isCisa = c => /cisa/i.test(c.providerMetadata?.shortName || '') || /cisa/i.test(c.title || '');
+        // On privilégie strictement le conteneur CISA ; sinon repli sur un ADP qui porte des metrics
+        const cisaAdp = adpContainers.find(isCisa) || adpContainers.find(c => Array.isArray(c.metrics) && c.metrics.length);
         if (!cisaAdp) return null;
 
         let ssvcContent = null;
         let enrichedCvss = null;
         let enrichedCwe = null;
 
-        if (cisaAdp.metrics) {
-            cisaAdp.metrics.forEach(m => {
-                if (m.type === 'ssvc' && m.content) ssvcContent = m.content;
-                if (m.cvssV4_0 || m.cvssV3_1 || m.cvssV3_0) enrichedCvss = m.cvssV4_0 || m.cvssV3_1 || m.cvssV3_0;
-            });
-        }
+        (cisaAdp.metrics || []).forEach(m => {
+            // Format réel Vulnrichment : { "other": { "type": "ssvc", "content": { "options": [ {"Exploitation":"poc"}, ... ] } } }
+            const other = m.other;
+            if (other && other.type === 'ssvc' && other.content) ssvcContent = other.content;
+            else if (m.type === 'ssvc' && m.content) ssvcContent = m.content;   // tolérance ancien format
+            const cv = m.cvssV4_0 || m.cvssV3_1 || m.cvssV3_0;
+            if (cv) enrichedCvss = cv;
+        });
         if (cisaAdp.problemTypes) enrichedCwe = cisaAdp.problemTypes;
 
         return {
@@ -867,12 +858,11 @@
         } else if (overrideExploit === 'PoC') {
             exploitationKey = 'PoC';
         } else if (cisaEnrichment?.ssvc?.options) {
-            const expOpt = cisaEnrichment.ssvc.options.find(o => o.exploitation || o.category === 'exploitation');
-            if (expOpt && expOpt.value) {
-                const val = expOpt.value.toLowerCase();
-                if (val.includes('active')) exploitationKey = 'Active';
-                else if (val.includes('poc')) exploitationKey = 'PoC';
-            }
+            // options = [ {Exploitation:'none|poc|active'}, {Automatable:'yes|no'}, {'Technical Impact':'partial|total'} ]
+            const expOpt = cisaEnrichment.ssvc.options.find(o => o && (o.Exploitation !== undefined || o.exploitation !== undefined));
+            const val = String(expOpt ? (expOpt.Exploitation ?? expOpt.exploitation) : '').toLowerCase();
+            if (val.includes('active')) exploitationKey = 'Active';
+            else if (val.includes('poc')) exploitationKey = 'PoC';
         }
 
         const av = cvssData.attackVector || cvssData.AV || '';
@@ -1163,6 +1153,82 @@
         return vexMap;
     }
 
+    // ---- Helpers SBOM (logique alignée sur la page cumulée) ----
+    function buildCvssFromVector(vector, score) {
+        const v = vector || '';
+        const m = k => { const r = v.match(new RegExp('(?:^|/)' + k + ':([A-Z])')); return r ? r[1] : null; };
+        const AV = m('AV'), AC = m('AC'), PR = m('PR'), UI = m('UI');
+        const C = m('VC') || m('C'), I = m('VI') || m('I'), A = m('VA') || m('A');
+        const imp = x => x === 'N' ? 'NONE' : (x === 'L' ? 'LOW' : 'HIGH');
+        return {
+            baseScore: score, vectorString: v,
+            attackVector: AV === 'N' ? 'NETWORK' : (AV === 'A' ? 'ADJACENT_NETWORK' : (AV === 'P' ? 'PHYSICAL' : 'LOCAL')),
+            attackComplexity: AC === 'H' ? 'HIGH' : 'LOW',
+            privilegesRequired: PR === 'H' ? 'HIGH' : (PR === 'L' ? 'LOW' : 'NONE'),
+            userInteraction: (UI === null || UI === 'N') ? 'NONE' : 'REQUIRED',
+            confidentialityImpact: imp(C), integrityImpact: imp(I), availabilityImpact: imp(A)
+        };
+    }
+
+    function pickNvdCvss(metrics) {
+        const pick = arr => arr?.find(x => x.type === 'Primary')?.cvssData || arr?.[0]?.cvssData || null;
+        const v40 = pick(metrics?.cvssMetricV40), v31 = pick(metrics?.cvssMetricV31), v30 = pick(metrics?.cvssMetricV30);
+        if (v40) return { cvssData: v40, cvssVersion: 'v4.0' };
+        if (v31) return { cvssData: v31, cvssVersion: 'v3.1' };
+        if (v30) return { cvssData: v30, cvssVersion: 'v3.0' };
+        return null;
+    }
+
+    // Correspondance CPE -> base hors-ligne : produit + éditeur + VERSION (ou joker)
+    function findOfflineCpeKey(cpe) {
+        const c = cpe.toLowerCase().split(':');
+        return Object.keys(OFFLINE_SBOM_CPE_DATABASE).find(key => {
+            const k = key.toLowerCase().split(':');
+            return c[4] === k[4]
+                && (c[3] === k[3] || c[3] === '*' || k[3] === '*')
+                && (c[5] === k[5] || c[5] === '*' || k[5] === '*' || !c[5]);
+        });
+    }
+
+    async function fetchNvdForCpe(cpe) {
+        const url = `https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(cpe)}`;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 30000);   // 6 s était trop court pour NVD
+            try {
+                const resp = await fetch(url, { signal: controller.signal });
+                clearTimeout(timeoutId);
+                if (resp.ok) return await resp.json();
+                if ((resp.status === 403 || resp.status === 429) && attempt === 0) {
+                    $("statusUpdate").textContent = `NVD limite le débit (HTTP ${resp.status}) – nouvelle tentative dans 12 s...`;
+                    await new Promise(r => setTimeout(r, 12000));
+                    continue;
+                }
+                return null;
+            } catch (e) {
+                clearTimeout(timeoutId);
+                return null;
+            }
+        }
+        return null;
+    }
+
+    function makeAuditEntry(vuln, finalCvssData, finalScore, cisaEnrichment, ssvc, isRoot, isRCE, isLPE) {
+        const entry = {
+            cpe: vuln.cpe, cveId: vuln.cveId, score: finalScore,
+            cvssVersion: vuln.cvssVersion, vectorString: finalCvssData.vectorString || vuln.cvssData?.vectorString || '',
+            published: vuln.published, description: vuln.description,
+            cisaEnriched: !!cisaEnrichment, isRoot, isRCE, isLPE, ssvc,
+            isVexExcluded: false, vexState: 'affected', vexJustification: ''
+        };
+        // Contexte réel conservé pour les recalculs (non exporté dans le JSON)
+        Object.defineProperty(entry, '_ctx', {
+            value: { cvssData: finalCvssData, cisa: cisaEnrichment, overrideExploit: vuln.overrideExploit || null, cwe: vuln.cwe || '' },
+            enumerable: false, writable: true
+        });
+        return entry;
+    }
+
     async function runAudit(list) {
         globalAuditResults = [];
         $("vulnBody").innerHTML = "";
@@ -1174,67 +1240,56 @@
         const severityThreshold = parseFloat($("severityThreshold").value);
 
         let candidateVulns = [];
+        let lastNvdCall = 0;
+        let nvdOk = 0, offlineUsed = 0;
 
         for (let i = 0; i < list.length; i++) {
             const cpe = list[i].trim();
-            if(!cpe) continue;
+            if (!cpe) continue;
 
             $("progressInner").style.width = `${((i + 1) / list.length) * 45}%`;
             $("progressText").textContent = `Scan CPE ${i + 1}/${list.length}`;
             $("statusUpdate").textContent = `Interrogation NVD / Base : ${cpe}`;
 
+            // Respect du quota public NVD (5 requêtes / 30 s)
+            const wait = 6000 - (Date.now() - lastNvdCall);
+            if (lastNvdCall && wait > 0) await new Promise(r => setTimeout(r, wait));
+            lastNvdCall = Date.now();
+
             let foundInNvd = false;
-            try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 6000);
-                const resp = await fetch(`https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(cpe)}`, { signal: controller.signal });
-                clearTimeout(timeoutId);
-
-                if (resp.ok) {
-                    const data = await resp.json();
-                    if (data.vulnerabilities && data.vulnerabilities.length > 0) {
-                        foundInNvd = true;
-                        for (const item of data.vulnerabilities) {
-                            const cve = item.cve;
-                            const metrics = cve.metrics;
-                            let cvssData = metrics?.cvssMetricV40?.[0]?.cvssData || 
-                                           metrics?.cvssMetricV31?.[0]?.cvssData || 
-                                           metrics?.cvssMetricV30?.[0]?.cvssData;
-
-                            if (!cvssData) continue;
-                            const score = cvssData.baseScore || 0;
-                            if (score >= severityThreshold) {
-                                candidateVulns.push({
-                                    cpe, cveId: cve.id, score,
-                                    cvssVersion: cvssData.version || 'v3.1', cvssData,
-                                    description: cve.descriptions?.[0]?.value || '',
-                                    published: cve.published ? cve.published.split('T')[0] : 'N/A'
-                                });
-                            }
-                        }
+            const data = await fetchNvdForCpe(cpe);
+            if (data?.vulnerabilities?.length > 0) {
+                foundInNvd = true;
+                nvdOk++;
+                for (const item of data.vulnerabilities) {
+                    const cve = item.cve;
+                    const picked = pickNvdCvss(cve.metrics);
+                    if (!picked) continue;
+                    const score = picked.cvssData.baseScore || 0;
+                    if (score >= severityThreshold) {
+                        const enDesc = (cve.descriptions || []).find(d => d.lang === 'en') || cve.descriptions?.[0];
+                        const cweVal = (cve.weaknesses || []).flatMap(w => w.description || []).map(d => d.value).join(',');
+                        candidateVulns.push({
+                            cpe, cveId: cve.id, score,
+                            cvssVersion: picked.cvssVersion, cvssData: picked.cvssData,
+                            description: enDesc?.value || '', cwe: cweVal,
+                            published: cve.published ? cve.published.split('T')[0] : 'N/A'
+                        });
                     }
                 }
-            } catch(e) {}
+            }
 
+            // Repli hors-ligne uniquement si NVD ne répond pas / ne connaît pas la CPE
             if (!foundInNvd) {
-                const matchedCpeKey = Object.keys(OFFLINE_SBOM_CPE_DATABASE).find(k => {
-                    const cleanK = k.split(':').slice(2, 5).join(':');
-                    const cleanC = cpe.split(':').slice(2, 5).join(':');
-                    return cleanC.includes(cleanK) || cleanK.includes(cleanC);
-                });
-
-                if (matchedCpeKey && OFFLINE_SBOM_CPE_DATABASE[matchedCpeKey]) {
+                const matchedCpeKey = findOfflineCpeKey(cpe);
+                if (matchedCpeKey) {
+                    offlineUsed++;
                     OFFLINE_SBOM_CPE_DATABASE[matchedCpeKey].forEach(item => {
                         if (item.score >= severityThreshold) {
                             candidateVulns.push({
                                 cpe, cveId: item.cveId, score: item.score,
                                 cvssVersion: item.cvssVersion,
-                                cvssData: {
-                                    baseScore: item.score, vectorString: item.vectorString,
-                                    attackVector: item.vectorString.includes('AV:N') ? 'NETWORK' : 'LOCAL',
-                                    attackComplexity: 'LOW', privilegesRequired: 'NONE', userInteraction: 'NONE',
-                                    confidentialityImpact: 'HIGH', integrityImpact: 'HIGH', availabilityImpact: 'HIGH'
-                                },
+                                cvssData: buildCvssFromVector(item.vectorString, item.score),
                                 description: item.description, cwe: item.cwe,
                                 published: item.published, overrideExploit: item.exploitMaturity
                             });
@@ -1243,6 +1298,15 @@
                 }
             }
         }
+
+        // Dédoublonnage CPE + CVE
+        const seen = new Set();
+        candidateVulns = candidateVulns.filter(v => {
+            const k = v.cpe + '|' + v.cveId;
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return true;
+        });
 
         const totalCandidates = candidateVulns.length;
         $("statusUpdate").textContent = `Enrichissement CISA ADP & Corrélation (${totalCandidates} CVE)...`;
@@ -1267,14 +1331,7 @@
             const isRCE = checkRCE(finalCvssData, vuln.description, vuln.cwe || '');
             const isLPE = checkLPE(finalCvssData, vuln.cpe, vuln.description, vuln.cwe || '');
 
-            globalAuditResults.push({
-                cpe: vuln.cpe, cveId: vuln.cveId, score: finalScore,
-                cvssVersion: vuln.cvssVersion, vectorString: finalCvssData.vectorString || '',
-                published: vuln.published, description: vuln.description,
-                cisaEnriched: !!cisaEnrichment, isRoot, isRCE, isLPE, ssvc,
-                isVexExcluded: false, vexState: 'affected', vexJustification: ''
-            });
-
+            globalAuditResults.push(makeAuditEntry(vuln, finalCvssData, finalScore, cisaEnrichment, ssvc, isRoot, isRCE, isLPE));
             await new Promise(r => setTimeout(r, 25));
         }
 
@@ -1282,23 +1339,26 @@
         updateChainBanner(chainState);
         updateAttackPathsSummary(chainState);
 
-        $("statusUpdate").textContent = "Analyse et corrélation terminées avec succès.";
+        $("statusUpdate").textContent = totalCandidates === 0
+            ? "Analyse terminée : aucune vulnérabilité au-dessus du seuil pour ces composants."
+            : `Analyse terminée (NVD : ${nvdOk} CPE, base hors-ligne : ${offlineUsed} CPE).`;
         $("btnExportJSON").classList.remove("hidden");
         renderAuditResults();
         renderTaraGrid();
     }
 
+    // Recalcul à partir des vraies données CVSS / exploit collectées (et non plus d'un vecteur fictif)
     function recalculateAudit() {
         const isPubliclyExposed = $("peToggle").checked;
         globalAuditResults.forEach(r => {
             r.isRoot = isRootNetworkComponent(r.cpe);
-            const cvssData = {
-                attackVector: r.isRCE ? 'NETWORK' : 'LOCAL',
-                attackComplexity: 'LOW', privilegesRequired: 'NONE', userInteraction: 'NONE',
-                confidentialityImpact: 'HIGH', integrityImpact: 'HIGH', availabilityImpact: 'HIGH',
-                vectorString: r.vectorString
-            };
-            r.ssvc = evaluateSSVC(r.cveId, cvssData, isPubliclyExposed);
+            const ctx = r._ctx || {};
+            const cvssData = ctx.cvssData || buildCvssFromVector(r.vectorString, r.score);
+            r.ssvc = evaluateSSVC(r.cveId, cvssData, isPubliclyExposed, ctx.cisa || null, ctx.overrideExploit || null);
+            if (r._ctx) {   // la liste root peut avoir changé : on recalcule aussi RCE/LPE
+                r.isRCE = checkRCE(cvssData, r.description, ctx.cwe || '');
+                r.isLPE = checkLPE(cvssData, r.cpe, r.description, ctx.cwe || '');
+            }
         });
 
         const chainState = assignAttackBaskets(globalAuditResults);
@@ -1693,16 +1753,7 @@
         }
 
         const cisaEnrichment = await fetchCisaEnrichment(cveId);
-        let cvssData = vulnData.cvssData || {
-            attackVector: vulnData.vectorString.includes('AV:N') ? 'NETWORK' : 'LOCAL',
-            attackComplexity: vulnData.vectorString.includes('AC:H') ? 'HIGH' : 'LOW',
-            privilegesRequired: vulnData.vectorString.includes('PR:H') ? 'HIGH' : (vulnData.vectorString.includes('PR:L') ? 'LOW' : 'NONE'),
-            userInteraction: vulnData.vectorString.includes('UI:R') ? 'REQUIRED' : 'NONE',
-            confidentialityImpact: 'HIGH',
-            integrityImpact: 'HIGH',
-            availabilityImpact: 'HIGH',
-            baseScore: vulnData.score
-        };
+        let cvssData = vulnData.cvssData || buildCvssFromVector(vulnData.vectorString, vulnData.score);
 
         if (cisaEnrichment?.cvss) {
             cvssData = cisaEnrichment.cvss;
@@ -1749,6 +1800,7 @@
             basket, basketTitle, basketDesc: basketReason, tara,
             isVexExcluded: false, vexState: 'affected', vexJustification: ''
         };
+        Object.defineProperty(lastUnitAnalyzedVuln, '_ctx', { value: { cvssData, cisa: cisaEnrichment, overrideExploit: vulnData.exploitMaturity || null, cwe: vulnData.cwe || '' }, enumerable: false, writable: true });
 
         $("btnInjectUnit").classList.remove("hidden");
 
@@ -1853,60 +1905,43 @@
                 // 2. Format Audit JSON complet (results ou vulnerabilities)
                 if (data.results || (data.vulnerabilities && data.vulnerabilities.length > 0 && (data.vulnerabilities[0].score || data.vulnerabilities[0].cvssData || data.vulnerabilities[0].ssvc || data.vulnerabilities[0].cveId)) || (Array.isArray(data) && data[0]?.cveId)) {
                     const rawList = data.results || data.vulnerabilities || data;
-                    const useHeuristicPoc = $("heuristicPocToggle").checked;
                     const useVexFilter = $("vexFilterToggle").checked;
 
+                    const isPE = $("peToggle").checked;
                     globalAuditResults = rawList.map(item => {
                         const cveId = item.cve || item.cveId || item.id;
-                        const cvssData = item.cvssData || {
-                            attackVector: item.attack_vector || (item.vectorString?.includes('AV:N') ? 'NETWORK' : 'LOCAL'),
-                            attackComplexity: item.vectorString?.includes('AC:H') ? 'HIGH' : 'LOW',
-                            privilegesRequired: item.vectorString?.includes('PR:H') ? 'HIGH' : (item.vectorString?.includes('PR:L') ? 'LOW' : 'NONE'),
-                            userInteraction: item.vectorString?.includes('UI:R') ? 'REQUIRED' : 'NONE',
-                            confidentialityImpact: 'HIGH', integrityImpact: 'HIGH', availabilityImpact: 'HIGH'
-                        };
+                        const vs = item.vectorString || '';
+                        const baseScore = item.score || item.baseScore || item.cvssData?.baseScore || 0;
+                        const cvssData = item.cvssData || buildCvssFromVector(vs, baseScore);
+                        if (item.attack_vector) cvssData.attackVector = item.attack_vector;
                         const cpe = item.cpe || item.cpe_name || 'cpe:unknown';
                         const desc = item.description || item.summary || '';
                         const isRoot = isRootNetworkComponent(cpe);
-                        const isRCE = item.ssvc?.isRCE !== undefined ? item.ssvc.isRCE : checkRCE(cvssData, desc, item.cwe || '');
-                        const isLPE = item.ssvc?.isLPE !== undefined ? item.ssvc.isLPE : checkLPE(cvssData, cpe, desc, item.cwe || '');
+                        const isRCE = item.isRCE !== undefined ? item.isRCE : (item.ssvc?.isRCE !== undefined ? item.ssvc.isRCE : checkRCE(cvssData, desc, item.cwe || ''));
+                        const isLPE = item.isLPE !== undefined ? item.isLPE : (item.ssvc?.isLPE !== undefined ? item.ssvc.isLPE : checkLPE(cvssData, cpe, desc, item.cwe || ''));
 
-                        const isKev = cisaKevData.some(k => k.cveID === cveId) || item.ssvc?.isKev || (item.ssvc?.decisionPoints?.E === 'Active');
-                        const hasVerifiedPoc = (item.ssvc?.decisionPoints?.E === 'PoC') || item.hasPoC || item.hasEuvdProof || KNOWN_EXPLOIT_REGISTRY.has(cveId);
-                        const isAuto = item.ssvc?.isAutomatable || (cvssData.attackVector === 'NETWORK' && cvssData.attackComplexity === 'LOW' && cvssData.privilegesRequired === 'NONE' && cvssData.userInteraction === 'NONE');
-                        const hasPoC = isKev || hasVerifiedPoc || (useHeuristicPoc && isAuto && isRCE);
+                        // Maturité d'exploit lue dans l'audit, puis évaluation SSVC par le MÊME code que runAudit
+                        const E = item.ssvc?.decisionPoints?.E || item.exploit_maturity || '';
+                        let overrideExploit = null;
+                        if (E === 'Active' || item.ssvc?.isKev) overrideExploit = 'Active';
+                        else if (E === 'PoC' || item.hasPoC === true || item.has_poc === true || item.hasEuvdProof) overrideExploit = 'PoC';
 
-                        let exploitationPoint = 'None';
-                        if (isKev) exploitationPoint = 'Active';
-                        else if (hasPoC) exploitationPoint = 'PoC';
-
-                        const ssvc = {
-                            outcome: isKev ? 'Act' : (hasPoC && isAuto ? 'Act' : (item.ssvc?.outcome || 'Attend')),
-                            isKev, isAutomatable: isAuto,
-                            isTotalImpact: item.ssvc?.isTotalImpact !== undefined ? item.ssvc.isTotalImpact : true,
-                            hasPoC, hasVerifiedPoc,
-                            isHeuristicPoc: useHeuristicPoc && isAuto && isRCE && !hasVerifiedPoc,
-                            decisionPoints: {
-                                E: exploitationPoint, A: isAuto ? 'Yes' : 'No',
-                                TI: item.ssvc?.decisionPoints?.TI || 'Total',
-                                PE: item.ssvc?.decisionPoints?.PE || 'High'
-                            }
-                        };
-
+                        const ssvc = evaluateSSVC(cveId, cvssData, isPE, null, overrideExploit);
                         const isVexExcluded = useVexFilter && vexExclusions.has(cveId);
                         const vexInfo = vexExclusions.get(cveId);
 
-                        return {
-                            cpe, cveId,
-                            score: item.score || item.baseScore || (cvssData.baseScore || 7.5),
+                        const entry = {
+                            cpe, cveId, score: baseScore || 7.5,
                             cvssVersion: item.cvssVersion || 'v3.1',
-                            vectorString: item.vectorString || '',
+                            vectorString: vs,
                             published: item.published || 'N/A',
                             description: desc, cisaEnriched: true,
                             isRoot, isRCE, isLPE, ssvc, isVexExcluded,
                             vexState: vexInfo?.state || 'affected',
                             vexJustification: vexInfo?.justification || ''
                         };
+                        Object.defineProperty(entry, '_ctx', { value: { cvssData, cisa: null, overrideExploit, cwe: item.cwe || '' }, enumerable: false, writable: true });
+                        return entry;
                     });
 
                     const chainState = assignAttackBaskets(globalAuditResults);
@@ -1968,6 +2003,7 @@
         vexExclusions.set("CVE-2016-2148", { state: "fixed", justification: "Patch appliqué dans le build Yocto" });
         $("vexStatusIndicator").classList.remove("hidden");
         $("vexStatusIndicator").textContent = "VEX Démo Actif (CVE-2016-2148 neutralisée)";
+        pendingCpeList = demoCpeList;
         runAudit(demoCpeList);
     };
 
@@ -1993,7 +2029,7 @@
     $("btnExportJSON").onclick = () => {
         const exportData = {
             timestamp: new Date().toISOString(),
-            engine: "OOAC ECU Kill Chains & TARA ISO/SAE 21434 Engine V5.3",
+            engine: "OOAC ECU Kill Chains & TARA ISO/SAE 21434 Engine V5.4",
             totalEvaluated: globalAuditResults.length,
             activeEvaluated: globalAuditResults.filter(r => !r.isVexExcluded).length,
             vexExcluded: globalAuditResults.filter(r => r.isVexExcluded).length,
