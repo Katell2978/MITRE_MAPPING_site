@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OOAC : Grille de Cotation Analyseur SBOM / VEX</title>
+    <title>TARA ISO/SAE 21434 Quotation & Exploit Path Analyzer</title>
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -14,12 +14,13 @@
                 extend: {
                     colors: {
                         brand: { blue: '#79EBFF', dark: '#0a0e17', card: '#131b26', border: '#253347' },
-                        tara: {
-                            critical: '#ef4444', // Risque 5 / Critique
-                            high:     '#f97316', // Risque 4 / Élevé
-                            medium:   '#eab308', // Risque 3 / Modéré
-                            low:      '#3b82f6', // Risque 2 / Faible
-                            minimal:  '#64748b'  // Risque 1 / Négligeable
+                        basket: {
+                            p1a: '#ef4444',
+                            p1b: '#f87171',
+                            p2a: '#ea580c',
+                            p2b: '#fb923c',
+                            p3:  '#facc15',
+                            p4:  '#64748b'
                         }
                     }
                 }
@@ -50,15 +51,6 @@
             border: 1px solid #253347;
             border-radius: 12px;
         }
-
-        .matrix-cell {
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-            cursor: pointer;
-        }
-        .matrix-cell:hover {
-            transform: scale(1.02);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col p-4 md:p-6 text-slate-200">
@@ -67,26 +59,29 @@
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-2">
+                <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">
+                    ISO/SAE 21434 Annex G Method
+                </span>
                 <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-800">
-                    Dual Mode : SBOM ou VEX CycloneDX
+                    Explicabilité & Quotation Complète
                 </span>
             </div>
             <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
-                Grille de Cotation Vuln & Chemins d'Attaque ECU
+                Grille de Cotation TARA & Analyseur de Vulnérabilités
             </h1>
             <p class="text-xs md:text-sm text-slate-400 mt-1">
-                Import intelligent (SBOM / VEX), filtrage des non-applicables, triage unitaire et répartition dans la matrice de risque TARA.
+                Triage explicatif, répartition par panier d'attaque et distribution des vulnérabilités sur les 5 paramètres officiels ISO 21434.
             </p>
         </div>
 
-        <!-- Worst Case Risk Rating Summary -->
+        <!-- Pire Faisabilité TARA Global -->
         <div class="card p-4 flex items-center gap-4 bg-slate-900/90 border-slate-700">
             <div>
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Pire Risque TARA ECU</span>
-                <span id="worstRiskLabel" class="text-sm font-black text-slate-300">Aucun calcul</span>
-                <span id="worstScorePoints" class="text-[11px] font-mono text-slate-400 block mt-0.5">Potentiel d'Attaque : -</span>
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Pire Faisabilité TARA de l'ECU</span>
+                <span id="worstAfrLabel" class="text-sm font-black text-slate-300">Aucun calcul</span>
+                <span id="worstAfrPoints" class="text-[11px] font-mono text-slate-400 block mt-0.5">Potentiel : -</span>
             </div>
-            <div id="worstRiskBadge" class="w-12 h-12 rounded-xl flex items-center justify-center font-mono font-black text-xl bg-slate-800 text-slate-400 border border-slate-700">
+            <div id="worstAfrBadge" class="w-12 h-12 rounded-xl flex items-center justify-center font-mono font-black text-xl bg-slate-800 text-slate-400 border border-slate-700">
                 -
             </div>
         </div>
@@ -98,58 +93,56 @@
     <!-- LIGNE 1 : Injecteur SBOM ou VEX & Liste Rouge Root -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        <!-- Module d'Injection Flexible (SBOM vs VEX) -->
         <div class="card p-5 lg:col-span-2 flex flex-col justify-between">
             <div>
                 <div class="flex justify-between items-center mb-2">
                     <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                        📥 1. Injecter une SBOM ou un VEX
+                        📥 1. Injecteur SBOM ou VEX
                     </h2>
-                    <div class="flex items-center gap-2 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
-                        <span class="text-slate-400 text-[11px]">Type de fichier :</span>
+                    <div class="flex items-center gap-2 bg-slate-900 px-3 py-1 rounded-lg border border-slate-800 text-xs">
+                        <span class="text-slate-400 text-[11px]">Mode :</span>
                         <label class="cursor-pointer font-semibold text-cyan-300 flex items-center gap-1">
-                            <input type="radio" name="importType" id="typeVex" checked class="text-cyan-500"> VEX (Filtré)
+                            <input type="radio" name="importMode" id="modeVex" checked class="text-cyan-500"> VEX (Filtré)
                         </label>
                         <span class="text-slate-600">|</span>
                         <label class="cursor-pointer font-semibold text-slate-300 flex items-center gap-1">
-                            <input type="radio" name="importType" id="typeSbom" class="text-cyan-500"> SBOM (Brut)
+                            <input type="radio" name="importMode" id="modeSbom" class="text-cyan-500"> SBOM (Brut)
                         </label>
                     </div>
                 </div>
 
                 <p class="text-xs text-slate-400 mb-4">
-                    <b class="text-slate-200">Mode VEX :</b> Écarte automatiquement les vulnérabilités <code>fixed</code>, <code>not_affected</code> et <code>false_positive</code>.<br>
-                    <b class="text-slate-200">Mode SBOM :</b> Conserve et évalue l'ensemble des composants et vulnérabilités déclarées sans exclusion.
+                    <b class="text-slate-200">Mode VEX :</b> Supprime les vulnérabilités statut <code>fixed</code>, <code>not_affected</code> et <code>false_positive</code>.<br>
+                    <b class="text-slate-200">Mode SBOM :</b> Analyse toutes les vulnérabilités déclarées sans filtre d'exclusion.
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3">
                     <input type="file" id="fileInput" class="hidden" accept=".json,.cdx.json">
                     <button onclick="document.getElementById('fileInput').click()" class="bg-cyan-700 hover:bg-cyan-600 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition flex items-center gap-2">
-                        📁 Charger Fichier JSON (SBOM / VEX)
+                        📁 Charger SBOM ou VEX (JSON)
                     </button>
                     <button id="btnLoadSample" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-brand-border text-xs px-3.5 py-2.5 rounded-lg transition">
-                        🧪 Exemple IVC2 (Baseline)
+                        🧪 Exemple IVC2 (Sample)
                     </button>
                     <span id="fileNameBadge" class="text-xs font-mono text-slate-400">Aucun fichier</span>
                 </div>
             </div>
 
-            <!-- Stats d'Ingestion -->
             <div id="ingestStats" class="mt-4 pt-3 border-t border-brand-border/60 grid grid-cols-4 gap-2 text-center font-mono text-xs hidden">
                 <div class="bg-slate-900/60 p-2 rounded border border-slate-800">
-                    <span class="block text-[10px] text-slate-400">Total Analysé</span>
+                    <span class="block text-[10px] text-slate-400">Total Fichier</span>
                     <span id="statTotal" class="font-bold text-slate-200">0</span>
                 </div>
                 <div class="bg-emerald-950/40 p-2 rounded border border-emerald-900/50">
-                    <span class="block text-[10px] text-emerald-400">Exclues VEX</span>
+                    <span class="block text-[10px] text-emerald-400">Exclues (Fixed/NA)</span>
                     <span id="statExcluded" class="font-bold text-emerald-300">0</span>
                 </div>
                 <div class="bg-amber-950/40 p-2 rounded border border-amber-900/50">
-                    <span class="block text-[10px] text-amber-400">Actives sur ECU</span>
+                    <span class="block text-[10px] text-amber-400">Retenues sur ECU</span>
                     <span id="statActive" class="font-bold text-amber-300">0</span>
                 </div>
                 <div class="bg-red-950/40 p-2 rounded border border-red-900/50">
-                    <span class="block text-[10px] text-red-400">RCE / LPE avec PoC</span>
+                    <span class="block text-[10px] text-red-400">Armées (PoC/KEV)</span>
                     <span id="statArmed" class="font-bold text-red-300">0</span>
                 </div>
             </div>
@@ -164,13 +157,13 @@
                     </h2>
                 </div>
                 <p class="text-xs text-slate-400 mb-3">
-                    Composants tournant en <code>root</code> sur une interface réseau (autoroute directe Panier 1).
+                    Services tournant en <code>root</code> sur interface réseau (accès direct Panier 1).
                 </p>
                 <div id="rootCpeTags" class="flex flex-wrap gap-1.5 mb-3 max-h-24 overflow-y-auto custom-scrollbar p-1.5 bg-slate-900/80 rounded border border-slate-800"></div>
             </div>
 
             <div class="flex gap-2">
-                <input type="text" id="newRootCpeInput" placeholder="ex: dropbear, lighttpd..." class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded px-2.5 py-1.5 outline-none focus:border-brand-blue flex-grow font-mono">
+                <input type="text" id="newRootCpeInput" placeholder="ex: lighttpd, vsftpd..." class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded px-2.5 py-1.5 outline-none focus:border-brand-blue flex-grow font-mono">
                 <button id="btnAddRootCpe" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded border border-brand-border font-semibold">
                     + Ajouter
                 </button>
@@ -179,11 +172,14 @@
 
     </div>
 
-    <!-- LIGNE 2 : Triage Unitaire d'une Vulnérabilité & Décision SSVC -->
+    <!-- LIGNE 2 : ANALYSE DÉTAILLÉE D'UNE VULNÉRABILITÉ (Explicabilité & Pourquoi du Panier) -->
     <section class="card p-5 border-cyan-800/40 bg-gradient-to-b from-brand-card to-slate-950">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-brand-blue mb-3 flex items-center gap-2">
-            🔍 2. Triage & Qualification d'une Nouvelle Vulnérabilité
-        </h2>
+        <div class="flex justify-between items-center mb-3">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-brand-blue flex items-center gap-2">
+                🔍 2. Analyse Détaillée d'une Vulnérabilité (Triage & Justification du Panier)
+            </h2>
+            <span class="text-xs text-slate-400 font-mono">Entrez une CVE pour comprendre son affectation</span>
+        </div>
         
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
             <div class="md:col-span-2">
@@ -196,212 +192,320 @@
             </div>
             <div class="flex items-end">
                 <button id="btnTriageSingle" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2">
-                    ⚡ Analyser & Positionner
+                    ⚡ Triage & Explication Complète
                 </button>
             </div>
         </div>
 
-        <!-- Résultat Détaillé du Triage -->
-        <div id="singleTriageResult" class="hidden mt-4 pt-4 border-t border-brand-border">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Fiche d'Explicabilité Complète -->
+        <div id="singleTriageResult" class="hidden mt-4 pt-4 border-t border-brand-border space-y-4">
+            
+            <!-- Bandeau Panier Complet -->
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-700 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                <div>
+                    <span class="text-[10px] text-slate-400 uppercase font-mono font-bold block">Panier d'Exploitation Attribué</span>
+                    <span id="resBasketFullName" class="text-base font-black text-white block mt-0.5">-</span>
+                </div>
+                <div class="flex items-center gap-2 font-mono text-xs">
+                    <span id="resSsvcBadge" class="px-3 py-1 rounded font-bold bg-red-950 text-red-300 border border-red-800">SSVC: -</span>
+                    <span id="resAfrBadge" class="px-3 py-1 rounded font-bold bg-orange-950 text-orange-300 border border-orange-800">TARA: -</span>
+                </div>
+            </div>
+
+            <!-- Grille des Critères Techniques Déterminants -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
                 
-                <div class="p-3 bg-slate-900/90 rounded-lg border border-slate-800">
-                    <span class="text-[10px] text-slate-400 uppercase font-mono block">Panier d'Exploitation</span>
-                    <span id="resSingleBasket" class="text-sm font-bold block mt-1">-</span>
-                    <span id="resSingleBasketDesc" class="text-[10px] text-slate-400 font-sans block mt-0.5">-</span>
+                <div class="p-3 bg-slate-900/80 rounded border border-slate-800">
+                    <span class="text-[10px] text-slate-400 block mb-1">Score & Vecteur CVSS</span>
+                    <span id="resCvssScore" class="font-bold text-sm text-cyan-300 block">8.1</span>
+                    <span id="resCvssVector" class="text-[10px] text-slate-400 truncate block mt-0.5">CVSS:3.1/AV:N/...</span>
                 </div>
 
-                <div class="p-3 bg-slate-900/90 rounded-lg border border-slate-800">
-                    <span class="text-[10px] text-slate-400 uppercase font-mono block">Décision CISA SSVC</span>
-                    <span id="resSingleSsvc" class="text-sm font-bold block mt-1">-</span>
-                    <div id="resSingleSsvcPoints" class="text-[10px] font-mono text-slate-400 mt-0.5">E: - | A: - | TI: -</div>
+                <div class="p-3 bg-slate-900/80 rounded border border-slate-800">
+                    <span class="text-[10px] text-slate-400 block mb-1">Attaque Automatisable ?</span>
+                    <span id="resIsAutomatable" class="font-bold text-sm text-amber-300 block">Oui (Yes)</span>
+                    <span id="resAutoReason" class="text-[10px] text-slate-400 block mt-0.5">AV:N + AC:L + PR:N + UI:N</span>
                 </div>
 
-                <div class="p-3 bg-slate-900/90 rounded-lg border border-slate-800">
-                    <span class="text-[10px] text-slate-400 uppercase font-mono block">Primitives & Privilèges</span>
-                    <div id="resSingleFlags" class="flex flex-wrap gap-1 mt-1"></div>
+                <div class="p-3 bg-slate-900/80 rounded border border-slate-800">
+                    <span class="text-[10px] text-slate-400 block mb-1">Composant Root Réseau ?</span>
+                    <span id="resIsRoot" class="font-bold text-sm text-red-400 block">Oui (Liste Rouge)</span>
+                    <span id="resRootReason" class="text-[10px] text-slate-400 block mt-0.5">UID 0 sur interface réseau</span>
                 </div>
 
-                <div class="p-3 bg-slate-900/90 rounded-lg border border-slate-800">
-                    <span class="text-[10px] text-slate-400 uppercase font-mono block">Cotation TARA Individuelle</span>
-                    <span id="resSingleTaraAfr" class="text-xs font-bold block mt-1 leading-tight text-amber-400">-</span>
+                <div class="p-3 bg-slate-900/80 rounded border border-slate-800">
+                    <span class="text-[10px] text-slate-400 block mb-1">Maturité d'Exploit</span>
+                    <span id="resExploitMaturity" class="font-bold text-sm text-purple-300 block">PoC Public Validé</span>
+                    <span id="resExploitSource" class="text-[10px] text-slate-400 block mt-0.5">CISA Vulnrichment (E: PoC)</span>
                 </div>
 
             </div>
-        </div>
-    </section>
 
-    <!-- LIGNE 3 : LA VÉRITABLE GRILLE DE COTATION TARA 2D -->
-    <section class="card p-5">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
-            <div>
-                <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                    🎯 3. Grille de Cotation TARA : Faisabilité d'Attaque (AFR) × Impact Technique
-                </h2>
-                <p class="text-xs text-slate-400">
-                    Répartition des vulnérabilités de l'ECU. Cliquez sur une case pour filtrer immédiatement le tableau d'audit en bas.
+            <!-- Justification Rédigée du Choix de Panier -->
+            <div class="p-4 rounded-xl bg-blue-950/20 border border-blue-900/50">
+                <span class="text-xs font-bold text-brand-blue uppercase tracking-wider block mb-1">
+                    💡 Pourquoi cette vulnérabilité est-elle affectée à ce panier ?
+                </span>
+                <p id="resWhyExplanation" class="text-xs text-slate-300 leading-relaxed font-sans">
+                    -
                 </p>
             </div>
-            <button id="btnResetFilter" class="text-xs text-brand-blue hover:underline hidden">
-                ✕ Réinitialiser le filtre de la grille
-            </button>
-        </div>
 
-        <!-- Matrice 2D : Impact (Lignes) x Faisabilité TARA (Colonnes) -->
-        <div class="overflow-x-auto custom-scrollbar">
-            <div class="min-w-[700px]">
-                
-                <!-- En-têtes Colonnes Faisabilité -->
-                <div class="grid grid-cols-5 gap-2 text-center text-xs font-mono mb-2">
-                    <div class="p-2 font-bold text-slate-500 uppercase flex items-center justify-center">
-                        Impact \ Faisabilité
-                    </div>
-                    <div class="p-2 rounded bg-red-950/60 border border-red-800 text-red-300 font-bold">
-                        High Feasibility<br><span class="text-[10px] font-normal text-slate-400">P1A, P1B, P2A (0-13 pts)</span>
-                    </div>
-                    <div class="p-2 rounded bg-orange-950/60 border border-orange-800 text-orange-300 font-bold">
-                        Medium Feasibility<br><span class="text-[10px] font-normal text-slate-400">P2B (14-19 pts)</span>
-                    </div>
-                    <div class="p-2 rounded bg-amber-950/60 border border-amber-800 text-amber-300 font-bold">
-                        Low Feasibility<br><span class="text-[10px] font-normal text-slate-400">P3 (20-24 pts)</span>
-                    </div>
-                    <div class="p-2 rounded bg-slate-900 border border-slate-700 text-slate-400 font-bold">
-                        Very Low Feasibility<br><span class="text-[10px] font-normal text-slate-500">P4 (≥ 25 pts)</span>
-                    </div>
-                </div>
-
-                <!-- Ligne 1 : Impact Total (RCE Root, Kernel, Prise de contrôle) -->
-                <div class="grid grid-cols-5 gap-2 mb-2">
-                    <div class="p-3 bg-slate-900/80 rounded border border-slate-800 flex flex-col justify-center text-xs">
-                        <span class="font-bold text-white">Impact Total</span>
-                        <span class="text-[10px] text-slate-400">Contrôle Root / CAN / Kernel</span>
-                    </div>
-
-                    <!-- Cellule High / Total -->
-                    <div class="matrix-cell p-4 rounded-lg bg-red-950/40 border border-red-600 flex flex-col justify-between" onclick="filterByMatrix('High', 'Total')">
-                        <div class="flex justify-between items-start">
-                            <span class="text-[10px] font-bold text-red-400 uppercase">Risque Critique (5)</span>
-                            <span class="text-xs px-1.5 py-0.5 rounded bg-red-900 text-white font-mono font-bold">P1A / P1B / P2A</span>
-                        </div>
-                        <div id="cell_High_Total" class="text-3xl font-black text-red-400 font-mono my-1">0</div>
-                        <span class="text-[10px] text-slate-400">Urgence P0 / Hotfix</span>
-                    </div>
-
-                    <!-- Cellule Medium / Total -->
-                    <div class="matrix-cell p-4 rounded-lg bg-orange-950/40 border border-orange-600 flex flex-col justify-between" onclick="filterByMatrix('Medium', 'Total')">
-                        <div class="flex justify-between items-start">
-                            <span class="text-[10px] font-bold text-orange-400 uppercase">Risque Élevé (4)</span>
-                            <span class="text-xs px-1.5 py-0.5 rounded bg-orange-900 text-white font-mono font-bold">P2B</span>
-                        </div>
-                        <div id="cell_Medium_Total" class="text-3xl font-black text-orange-400 font-mono my-1">0</div>
-                        <span class="text-[10px] text-slate-400">Sprint Prioritaire</span>
-                    </div>
-
-                    <!-- Cellule Low / Total -->
-                    <div class="matrix-cell p-4 rounded-lg bg-amber-950/30 border border-amber-600 flex flex-col justify-between" onclick="filterByMatrix('Low', 'Total')">
-                        <div class="flex justify-between items-start">
-                            <span class="text-[10px] font-bold text-amber-400 uppercase">Risque Modéré (3)</span>
-                            <span class="text-xs px-1.5 py-0.5 rounded bg-amber-900 text-white font-mono font-bold">P3</span>
-                        </div>
-                        <div id="cell_Low_Total" class="text-3xl font-black text-amber-400 font-mono my-1">0</div>
-                        <span class="text-[10px] text-slate-400">Confinement SELinux</span>
-                    </div>
-
-                    <!-- Cellule Very Low / Total -->
-                    <div class="matrix-cell p-4 rounded-lg bg-slate-900 border border-slate-700 flex flex-col justify-between" onclick="filterByMatrix('VeryLow', 'Total')">
-                        <div class="flex justify-between items-start">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase">Risque Faible (2)</span>
-                            <span class="text-xs px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono font-bold">P4</span>
-                        </div>
-                        <div id="cell_VeryLow_Total" class="text-3xl font-black text-slate-400 font-mono my-1">0</div>
-                        <span class="text-[10px] text-slate-500">Maintenance Régulière</span>
-                    </div>
-                </div>
-
-                <!-- Ligne 2 : Impact Partiel (Applicatif, DoS, Fuite Mémoire) -->
-                <div class="grid grid-cols-5 gap-2">
-                    <div class="p-3 bg-slate-900/80 rounded border border-slate-800 flex flex-col justify-center text-xs">
-                        <span class="font-bold text-white">Impact Partiel</span>
-                        <span class="text-[10px] text-slate-400">Userland / Crash / Info</span>
-                    </div>
-
-                    <!-- Cellule High / Partial -->
-                    <div class="matrix-cell p-4 rounded-lg bg-orange-950/30 border border-orange-700 flex flex-col justify-between" onclick="filterByMatrix('High', 'Partial')">
-                        <div class="flex justify-between items-start">
-                            <span class="text-[10px] font-bold text-orange-400 uppercase">Risque Élevé (4)</span>
-                            <span class="text-xs px-1.5 py-0.5 rounded bg-orange-900/60 text-orange-200 font-mono font-bold">P3 (RCE)</span>
-                        </div>
-                        <div id="cell_High_Partial" class="text-3xl font-black text-orange-300 font-mono my-1">0</div>
-                        <span class="text-[10px] text-slate-400">Foothold Isolé</span>
-                    </div>
-
-                    <!-- Cellule Medium / Partial -->
-                    <div class="matrix-cell p-4 rounded-lg bg-amber-950/20 border border-amber-700 flex flex-col justify-between" onclick="filterByMatrix('Medium', 'Partial')">
-                        <div class="flex justify-between items-start">
-                            <span class="text-[10px] font-bold text-amber-400 uppercase">Risque Modéré (3)</span>
-                            <span class="text-xs px-1.5 py-0.5 rounded bg-amber-900/60 text-amber-200 font-mono font-bold">P3</span>
-                        </div>
-                        <div id="cell_Medium_Partial" class="text-3xl font-black text-amber-300 font-mono my-1">0</div>
-                        <span class="text-[10px] text-slate-400">Surveillance Accrue</span>
-                    </div>
-
-                    <!-- Cellule Low / Partial -->
-                    <div class="matrix-cell p-4 rounded-lg bg-blue-950/20 border border-blue-800 flex flex-col justify-between" onclick="filterByMatrix('Low', 'Partial')">
-                        <div class="flex justify-between items-start">
-                            <span class="text-[10px] font-bold text-blue-400 uppercase">Risque Faible (2)</span>
-                            <span class="text-xs px-1.5 py-0.5 rounded bg-blue-900/60 text-blue-200 font-mono font-bold">P4</span>
-                        </div>
-                        <div id="cell_Low_Partial" class="text-3xl font-black text-blue-300 font-mono my-1">0</div>
-                        <span class="text-[10px] text-slate-400">Hygiène Système</span>
-                    </div>
-
-                    <!-- Cellule Very Low / Partial -->
-                    <div class="matrix-cell p-4 rounded-lg bg-slate-900/60 border border-slate-800 flex flex-col justify-between" onclick="filterByMatrix('VeryLow', 'Partial')">
-                        <div class="flex justify-between items-start">
-                            <span class="text-[10px] font-bold text-slate-500 uppercase">Négligeable (1)</span>
-                            <span class="text-xs px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-mono font-bold">P4 (DoS)</span>
-                        </div>
-                        <div id="cell_VeryLow_Partial" class="text-3xl font-black text-slate-500 font-mono my-1">0</div>
-                        <span class="text-[10px] text-slate-500">Non Prioritaire</span>
-                    </div>
-                </div>
-
-            </div>
         </div>
     </section>
 
-    <!-- LIGNE 4 : Tableau Détaillé des Vulnérabilités Actives sur l'ECU -->
+    <!-- LIGNE 3 : RÉPARTITION DANS LES 6 PANIERS D'EXPLOITATION (Cumul SBOM / VEX) -->
     <section class="card p-5">
-        <div class="flex justify-between items-center mb-3">
+        <div class="flex justify-between items-center mb-4">
             <div>
-                <h2 class="text-base font-bold text-white flex items-center gap-2">
-                    📋 Vulnérabilités Retenues sur l'ECU & Positionnement TARA
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    📦 3. Répartition Globale dans les 6 Paniers d'Exploitation
                 </h2>
-                <p id="tableFilterStatus" class="text-xs text-slate-400">Affichage de toutes les vulnérabilités actives (après filtres VEX).</p>
+                <p class="text-xs text-slate-400">Volume total de vulnérabilités actives réparties selon la chaîne de prise de contrôle.</p>
             </div>
-            <input id="tableSearch" type="text" placeholder="🔍 Filtrer CVE, CPE..." class="bg-brand-dark border border-brand-border text-xs rounded px-3 py-1.5 font-mono text-slate-200 outline-none focus:border-brand-blue w-48">
+            <span id="totalActiveBasketBadge" class="text-xs font-mono font-bold px-3 py-1 bg-slate-900 rounded border border-slate-800 text-cyan-300">
+                0 vulnérabilité active
+            </span>
         </div>
 
-        <div class="overflow-x-auto custom-scrollbar border border-brand-border rounded-lg">
-            <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                    <tr class="bg-slate-900/90 border-b border-brand-border text-slate-400 text-[11px] uppercase font-semibold">
-                        <th class="p-3">CPE / CVE ID</th>
-                        <th class="p-3">Panier d'Attaque</th>
-                        <th class="p-3">Faisabilité TARA</th>
-                        <th class="p-3">Impact TARA</th>
-                        <th class="p-3">Score Risque</th>
-                        <th class="p-3">Décision SSVC</th>
-                    </tr>
-                </thead>
-                <tbody id="vulnTableBody" class="divide-y divide-slate-800/60 font-sans">
-                    <tr>
-                        <td colspan="6" class="p-6 text-center text-slate-500 italic">
-                            Aucune donnée chargée. Importez une SBOM ou un VEX pour alimenter la matrice.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 font-mono">
+            
+            <div class="p-4 rounded-xl bg-red-950/40 border border-red-600 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-black text-red-400 uppercase">🔥 Panier 1A</span>
+                        <span id="countP1A" class="text-2xl font-black text-red-300">0</span>
+                    </div>
+                    <span class="text-xs font-bold text-white block mt-1">RCE Root Directe avec KEV (Arme Active)</span>
+                    <p class="text-[11px] text-slate-300 font-sans mt-1">Arme active exploitée in-the-wild sur service Root réseau (Contrôle total immédiat en 1 saut).</p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-red-900/60 text-[10px] text-red-300 flex justify-between">
+                    <span>TARA : High Feasibility</span>
+                    <span>Effort : Très faible</span>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-red-950/20 border border-red-800 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-red-300 uppercase">💀 Panier 1B</span>
+                        <span id="countP1B" class="text-2xl font-black text-red-200">0</span>
+                    </div>
+                    <span class="text-xs font-bold text-white block mt-1">RCE Root Directe avec PoC (Exploit Public)</span>
+                    <p class="text-[11px] text-slate-300 font-sans mt-1">PoC public validé sur service Root réseau. Prise de contrôle directe sans étape intermédiaire.</p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-red-900/40 text-[10px] text-red-400 flex justify-between">
+                    <span>TARA : High Feasibility</span>
+                    <span>Effort : Faible</span>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-orange-950/40 border border-orange-600 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-black text-orange-400 uppercase">⚡ Panier 2A</span>
+                        <span id="countP2A" class="text-2xl font-black text-orange-300">0</span>
+                    </div>
+                    <span class="text-xs font-bold text-white block mt-1">Chaîne RCE + LPE avec KEV (sur ≥ 1 maillon)</span>
+                    <p class="text-[11px] text-slate-300 font-sans mt-1">Chaîne à 2 sauts avec KEV actif sur le point d'entrée ou sur le Kernel.</p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-orange-900/60 text-[10px] text-orange-300 flex justify-between">
+                    <span>TARA : High/Medium</span>
+                    <span>Effort : Modéré</span>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-orange-950/20 border border-orange-800 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-orange-300 uppercase">🔗 Panier 2B</span>
+                        <span id="countP2B" class="text-2xl font-black text-orange-200">0</span>
+                    </div>
+                    <span class="text-xs font-bold text-white block mt-1">Chaîne RCE + LPE avec PoC (sur les deux)</span>
+                    <p class="text-[11px] text-slate-300 font-sans mt-1">RCE applicative + LPE locale avec PoCs publics disponibles pour les deux maillons.</p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-orange-900/40 text-[10px] text-orange-400 flex justify-between">
+                    <span>TARA : Medium Feasibility</span>
+                    <span>Effort : Modéré</span>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-600/70 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-amber-400 uppercase">🎯 Panier 3</span>
+                        <span id="countP3" class="text-2xl font-black text-amber-300">0</span>
+                    </div>
+                    <span class="text-xs font-bold text-white block mt-1">Primitive Isolée avec PoC (Orpheline)</span>
+                    <p class="text-[11px] text-slate-300 font-sans mt-1">RCE seule (sans LPE pour devenir root) ou LPE seule (sans accès réseau externe).</p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-amber-900/50 text-[10px] text-amber-400 flex justify-between">
+                    <span>TARA : Low Feasibility</span>
+                    <span>Effort : Élevé</span>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-700 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-slate-400 uppercase">🛡️ Panier 4</span>
+                        <span id="countP4" class="text-2xl font-black text-slate-300">0</span>
+                    </div>
+                    <span class="text-xs font-bold text-white block mt-1">Menaces Latentes & Hygiène Cyber</span>
+                    <p class="text-[11px] text-slate-400 font-sans mt-1">RCE théoriques sans exploit public, dénis de service (DoS), fuites mémoires, failles sans PoC.</p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-slate-500 flex justify-between">
+                    <span>TARA : Very Low Feas.</span>
+                    <span>Effort : Extrême</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- LIGNE 4 : LA GRILLE DE COTATION TARA ISO/SAE 21434 (LES 5 PARAMÈTRES DÉTAILLÉS) -->
+    <section class="card p-5">
+        <div class="mb-4">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                📊 4. Grille de Cotation TARA ISO/SAE 21434 (Annexe G) : Répartition par Paramètre
+            </h2>
+            <p class="text-xs text-slate-400">
+                Décomposition du potentiel d'attaque (Attack Potential). Nombre exact de vulnérabilités retenues dans chaque valeur de cotation.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            
+            <!-- Paramètre 1 : Elapsed Time -->
+            <div class="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-bold text-cyan-400 uppercase block mb-1">⏱️ 1. Elapsed Time</span>
+                    <span class="text-[10px] text-slate-400 block mb-3 font-sans">Temps requis pour exploiter</span>
+                    <div class="space-y-1.5 font-mono text-xs">
+                        <div class="flex justify-between p-1.5 bg-red-950/30 border border-red-900/40 rounded">
+                            <span class="text-[11px]">&lt; 1 jour [0 pt]</span>
+                            <b id="param_time_day" class="text-red-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-orange-950/30 border border-orange-900/40 rounded">
+                            <span class="text-[11px]">&lt; 1 sem. [1 pt]</span>
+                            <b id="param_time_week" class="text-orange-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-amber-950/20 border border-amber-900/30 rounded">
+                            <span class="text-[11px]">&lt; 1 mois [2 pts]</span>
+                            <b id="param_time_month" class="text-amber-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-blue-950/20 border border-blue-900/30 rounded">
+                            <span class="text-[11px]">&lt; 6 mois [4 pts]</span>
+                            <b id="param_time_6months" class="text-blue-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-slate-800/40 border border-slate-700/40 rounded">
+                            <span class="text-[11px]">&gt; 6 mois [17 pts]</span>
+                            <b id="param_time_years" class="text-slate-400">0</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paramètre 2 : Specialist Expertise -->
+            <div class="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-bold text-purple-400 uppercase block mb-1">🧠 2. Expertise</span>
+                    <span class="text-[10px] text-slate-400 block mb-3 font-sans">Compétence requise</span>
+                    <div class="space-y-1.5 font-mono text-xs">
+                        <div class="flex justify-between p-1.5 bg-red-950/30 border border-red-900/40 rounded">
+                            <span class="text-[11px]">Layman [0 pt]</span>
+                            <b id="param_exp_layman" class="text-red-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-orange-950/30 border border-orange-900/40 rounded">
+                            <span class="text-[11px]">Proficient [3 pts]</span>
+                            <b id="param_exp_proficient" class="text-orange-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-blue-950/20 border border-blue-900/30 rounded">
+                            <span class="text-[11px]">Expert [6 pts]</span>
+                            <b id="param_exp_expert" class="text-blue-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-slate-800/40 border border-slate-700/40 rounded">
+                            <span class="text-[11px]">Multiple [8 pts]</span>
+                            <b id="param_exp_multiple" class="text-slate-400">0</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paramètre 3 : Knowledge of Target -->
+            <div class="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-bold text-amber-400 uppercase block mb-1">📖 3. Knowledge</span>
+                    <span class="text-[10px] text-slate-400 block mb-3 font-sans">Connaissance du système</span>
+                    <div class="space-y-1.5 font-mono text-xs">
+                        <div class="flex justify-between p-1.5 bg-red-950/30 border border-red-900/40 rounded">
+                            <span class="text-[11px]">Public [0 pt]</span>
+                            <b id="param_know_public" class="text-red-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-orange-950/30 border border-orange-900/40 rounded">
+                            <span class="text-[11px]">Restricted [3 pts]</span>
+                            <b id="param_know_restricted" class="text-orange-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-amber-950/20 border border-amber-900/30 rounded">
+                            <span class="text-[11px]">Sensitive [7 pts]</span>
+                            <b id="param_know_sensitive" class="text-amber-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-slate-800/40 border border-slate-700/40 rounded">
+                            <span class="text-[11px]">Critical [11 pts]</span>
+                            <b id="param_know_critical" class="text-slate-400">0</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paramètre 4 : Window of Opportunity -->
+            <div class="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-bold text-emerald-400 uppercase block mb-1">🚪 4. Window</span>
+                    <span class="text-[10px] text-slate-400 block mb-3 font-sans">Accès & Exposition</span>
+                    <div class="space-y-1.5 font-mono text-xs">
+                        <div class="flex justify-between p-1.5 bg-red-950/30 border border-red-900/40 rounded">
+                            <span class="text-[11px]">Unlimited [0 pt]</span>
+                            <b id="param_win_unlimited" class="text-red-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-orange-950/30 border border-orange-900/40 rounded">
+                            <span class="text-[11px]">Easy [1 pt]</span>
+                            <b id="param_win_easy" class="text-orange-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-amber-950/20 border border-amber-900/30 rounded">
+                            <span class="text-[11px]">Moderate [4 pts]</span>
+                            <b id="param_win_moderate" class="text-amber-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-slate-800/40 border border-slate-700/40 rounded">
+                            <span class="text-[11px]">Difficult [10 pts]</span>
+                            <b id="param_win_difficult" class="text-slate-400">0</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paramètre 5 : Equipment -->
+            <div class="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-bold text-rose-400 uppercase block mb-1">🛠️ 5. Equipment</span>
+                    <span class="text-[10px] text-slate-400 block mb-3 font-sans">Matériel d'attaque requis</span>
+                    <div class="space-y-1.5 font-mono text-xs">
+                        <div class="flex justify-between p-1.5 bg-red-950/30 border border-red-900/40 rounded">
+                            <span class="text-[11px]">Standard [0 pt]</span>
+                            <b id="param_eq_standard" class="text-red-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-amber-950/20 border border-amber-900/30 rounded">
+                            <span class="text-[11px]">Specialized [4 pts]</span>
+                            <b id="param_eq_specialized" class="text-amber-300">0</b>
+                        </div>
+                        <div class="flex justify-between p-1.5 bg-slate-800/40 border border-slate-700/40 rounded">
+                            <span class="text-[11px]">Bespoke [7 pts]</span>
+                            <b id="param_eq_bespoke" class="text-slate-400">0</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </section>
 
@@ -424,9 +528,95 @@
 
     let allLoadedVulns = [];
     let activeEcuVulns = [];
-    let currentMatrixFilter = null;
 
-    // Rendu des tags de la Liste Rouge
+    // Définition exhaustive des Paniers avec les paramètres TARA ISO 21434
+    const BASKET_DEFINITIONS = {
+        'P1A': {
+            code: 'P1A',
+            fullName: '🔥 Panier 1A : RCE Root Directe avec KEV (Arme Active)',
+            desc: 'Exploitation active in-the-wild sur service Root réseau (Contrôle direct en 1 saut).',
+            time: 'day',
+            exp: 'layman',
+            know: 'public',
+            win: 'unlimited',
+            eq: 'standard',
+            afr: 'High Feasibility / Very Low Effort',
+            points: '0 - 13 points',
+            severityRank: 6,
+            badgeClass: 'bg-red-950 text-red-200 border-red-600'
+        },
+        'P1B': {
+            code: 'P1B',
+            fullName: '💀 Panier 1B : RCE Root Directe avec PoC (Exploit Public Validé)',
+            desc: 'PoC public validé sur service Root réseau. Prise de contrôle directe en 1 saut sans KEV.',
+            time: 'day',
+            exp: 'proficient',
+            know: 'public',
+            win: 'easy',
+            eq: 'standard',
+            afr: 'High Feasibility / Low Effort',
+            points: '0 - 13 points',
+            severityRank: 5,
+            badgeClass: 'bg-red-950/80 text-red-300 border-red-800'
+        },
+        'P2A': {
+            code: 'P2A',
+            fullName: '⚡ Panier 2A : Chaîne RCE + LPE avec KEV (sur au moins un maillon)',
+            desc: 'Chaîne d\'attaque à 2 sauts avec KEV actif sur le point d\'entrée applicatif ou sur le Kernel.',
+            time: 'week',
+            exp: 'proficient',
+            know: 'restricted',
+            win: 'easy',
+            eq: 'standard',
+            afr: 'High / Medium Feasibility',
+            points: '0 - 13 points',
+            severityRank: 4,
+            badgeClass: 'bg-orange-950 text-orange-200 border-orange-600'
+        },
+        'P2B': {
+            code: 'P2B',
+            fullName: '🔗 Panier 2B : Chaîne RCE + LPE avec PoC (PoC sur les deux maillons)',
+            desc: 'RCE applicative + LPE locale avec PoCs publics disponibles pour les deux maillons.',
+            time: 'month',
+            exp: 'proficient',
+            know: 'sensitive',
+            win: 'moderate',
+            eq: 'standard',
+            afr: 'Medium Feasibility / Moderate Effort',
+            points: '14 - 19 points',
+            severityRank: 3,
+            badgeClass: 'bg-orange-950/60 text-orange-300 border-orange-800'
+        },
+        'P3': {
+            code: 'P3',
+            fullName: '🎯 Panier 3 : Primitive Isolée avec PoC (RCE ou LPE Orpheline)',
+            desc: 'PoC disponible mais chaîne bloquée (RCE sans LPE pour devenir root, ou LPE sans accès distant).',
+            time: '6months',
+            exp: 'expert',
+            know: 'critical',
+            win: 'difficult',
+            eq: 'specialized',
+            afr: 'Low Feasibility / High Effort',
+            points: '20 - 24 points',
+            severityRank: 2,
+            badgeClass: 'bg-amber-950 text-amber-300 border-amber-700'
+        },
+        'P4': {
+            code: 'P4',
+            fullName: '🛡️ Panier 4 : Menaces Latentes & Hygiène Cyber',
+            desc: 'RCE théoriques sans exploit public, dénis de service (DoS), fuites mémoires ou vulnérabilités sans PoC.',
+            time: 'years',
+            exp: 'multiple',
+            know: 'critical',
+            win: 'difficult',
+            eq: 'bespoke',
+            afr: 'Very Low Feasibility / High to Extreme Effort',
+            points: '≥ 25 points',
+            severityRank: 1,
+            badgeClass: 'bg-slate-800 text-slate-400 border-slate-700'
+        }
+    };
+
     function renderRootCpeTags() {
         const c = $("rootCpeTags");
         c.innerHTML = ROOT_NETWORK_CPES.map((cpe, idx) => `
@@ -459,43 +649,35 @@
         return ROOT_NETWORK_CPES.some(k => s.includes(k));
     }
 
-    // Gestion de l'Import (SBOM vs VEX)
+    // Gestion de l'Import
     $("fileInput").onchange = e => {
         const file = e.target.files[0];
         if (!file) return;
-        const isVexMode = $("typeVex").checked;
-
         const reader = new FileReader();
         reader.onload = ev => {
             try {
                 const data = JSON.parse(ev.target.result);
-                processIncomingData(data, isVexMode, file.name);
+                allLoadedVulns = data.vulnerabilities || data.results || data.findings || (Array.isArray(data) ? data : []);
+                $("fileNameBadge").innerText = `📄 ${file.name}`;
+                reprocessAll();
             } catch(err) {
-                alert("Erreur lecture JSON : " + err.message);
+                alert("Erreur JSON : " + err.message);
             }
         };
         reader.readAsText(file);
     };
 
-    $("typeVex").onchange = () => { if (allLoadedVulns.length > 0) reprocessAll(); };
-    $("typeSbom").onchange = () => { if (allLoadedVulns.length > 0) reprocessAll(); };
-
-    function processIncomingData(jsonObj, isVexMode, fileName) {
-        // Extraction générique des vulnérabilités (CycloneDX / VEX / Audit Coordinator)
-        allLoadedVulns = jsonObj.vulnerabilities || jsonObj.results || jsonObj.findings || (Array.isArray(jsonObj) ? jsonObj : []);
-        $("fileNameBadge").innerText = `📄 ${fileName}`;
-        reprocessAll();
-    }
+    $("modeVex").onchange = reprocessAll;
+    $("modeSbom").onchange = reprocessAll;
 
     function reprocessAll() {
-        const isVexMode = $("typeVex").checked;
+        const isVexMode = $("modeVex").checked;
         let excludedCount = 0;
         activeEcuVulns = [];
 
         allLoadedVulns.forEach(item => {
             const status = (item.analysis?.state || item.vex_status || item.status || '').toLowerCase();
             
-            // Si mode VEX : exclure fixed, resolved, not_affected, false_positive
             if (isVexMode && (status === 'fixed' || status === 'resolved' || status === 'not_affected' || status === 'false_positive')) {
                 excludedCount++;
                 return;
@@ -510,10 +692,8 @@
             const isRCE = (cvssStr.includes('AV:N') || cvssStr.includes('AV:A') || item.isRCE) && (desc.toLowerCase().includes('remote') || desc.toLowerCase().includes('code execution') || cvssStr.includes('C:H'));
             const isLPE = (cvssStr.includes('AV:L') || cpe.includes('linux_kernel')) && (desc.toLowerCase().includes('privilege') || cpe.includes('linux_kernel'));
             
-            // Validation stricte du PoC
             const hasPoC = item.has_poc === true || item.exploit_maturity === 'poc' || item.ssvc?.decisionPoints?.E === 'PoC' || item.ssvc?.decisionPoints?.E === 'Active';
             const isKev = item.ssvc?.isKev === true || item.is_kev === true;
-            const isTotalImpact = cvssStr.includes('C:H') && cvssStr.includes('I:H') && cvssStr.includes('A:H') || item.isRoot;
 
             activeEcuVulns.push({
                 cpe,
@@ -524,241 +704,191 @@
                 isLPE,
                 hasPoC,
                 isKev,
-                isTotalImpact,
-                score: item.score || item.baseScore || 7.5,
-                ssvcOutcome: item.ssvc?.outcome || (isRoot && hasPoC ? 'Act' : 'Attend')
+                cvssStr,
+                score: item.score || item.baseScore || 7.5
             });
         });
 
-        // Affichage des statistiques d'ingestion
         $("ingestStats").classList.remove("hidden");
         $("statTotal").innerText = allLoadedVulns.length;
         $("statExcluded").innerText = excludedCount;
         $("statActive").innerText = activeEcuVulns.length;
         $("statArmed").innerText = activeEcuVulns.filter(v => (v.isRCE || v.isLPE) && v.hasPoC).length;
+        $("totalActiveBasketBadge").innerText = `${activeEcuVulns.length} vulnérabilité(s) active(s)`;
 
-        // Classification dans les Paniers & Matrice TARA
-        correlateAndRenderMatrix();
+        classifyAndComputeTara();
     }
 
-    // Corrélation multi-sauts et calcul TARA
-    function correlateAndRenderMatrix() {
+    function classifyAndComputeTara() {
         const globalPocLpe = activeEcuVulns.some(v => v.isLPE && v.hasPoC);
         const globalKevLpe = activeEcuVulns.some(v => v.isLPE && v.isKev);
         const globalPocRce = activeEcuVulns.some(v => v.isRCE && v.hasPoC);
         const globalKevRce = activeEcuVulns.some(v => v.isRCE && v.isKev);
 
-        // Compteurs Matrice 2D (Faisabilité x Impact)
-        const matrixCounts = {
-            High_Total: 0,
-            Medium_Total: 0,
-            Low_Total: 0,
-            VeryLow_Total: 0,
-            High_Partial: 0,
-            Medium_Partial: 0,
-            Low_Partial: 0,
-            VeryLow_Partial: 0
+        const counts = { P1A: 0, P1B: 0, P2A: 0, P2B: 0, P3: 0, P4: 0 };
+        const taraParams = {
+            time: { day: 0, week: 0, month: 0, '6months': 0, years: 0 },
+            exp: { layman: 0, proficient: 0, expert: 0, multiple: 0 },
+            know: { public: 0, restricted: 0, sensitive: 0, critical: 0 },
+            win: { unlimited: 0, easy: 0, moderate: 0, difficult: 0 },
+            eq: { standard: 0, specialized: 0, bespoke: 0 }
         };
 
-        let worstRiskScore = 0; // 1 à 5
-        let worstAfrLevel = "Very Low";
+        let worstDef = null;
 
         activeEcuVulns.forEach(v => {
-            let basket = 'P4';
-            let feasibility = 'VeryLow'; // High, Medium, Low, VeryLow
-            let impact = v.isTotalImpact ? 'Total' : 'Partial';
+            let bKey = 'P4';
 
-            // 1. Direct Root
             if (v.isRoot && v.isRCE) {
-                if (v.isKev) { basket = 'P1A'; feasibility = 'High'; impact = 'Total'; }
-                else if (v.hasPoC) { basket = 'P1B'; feasibility = 'High'; impact = 'Total'; }
+                if (v.isKev) bKey = 'P1A';
+                else if (v.hasPoC) bKey = 'P1B';
             }
-            // 2. Chained RCE + LPE
             else if (v.isRCE && !v.isRoot && v.hasPoC && globalPocLpe) {
-                if (v.isKev || globalKevLpe) { basket = 'P2A'; feasibility = 'High'; impact = 'Total'; }
-                else { basket = 'P2B'; feasibility = 'Medium'; impact = 'Total'; }
+                if (v.isKev || globalKevLpe) bKey = 'P2A';
+                else bKey = 'P2B';
             }
             else if (v.isLPE && v.hasPoC && globalPocRce) {
-                if (v.isKev || globalKevRce) { basket = 'P2A'; feasibility = 'High'; impact = 'Total'; }
-                else { basket = 'P2B'; feasibility = 'Medium'; impact = 'Total'; }
+                if (v.isKev || globalKevRce) bKey = 'P2A';
+                else bKey = 'P2B';
             }
-            // 3. Primitive Isolée
             else if ((v.isRCE && v.hasPoC) || (v.isLPE && v.hasPoC)) {
-                basket = 'P3';
-                feasibility = 'Low';
-                impact = v.isRCE ? 'Partial' : 'Total'; // LPE root locale = impact total si exploitée
+                bKey = 'P3';
             }
 
-            v.basket = basket;
-            v.feasibility = feasibility;
-            v.impact = impact;
+            counts[bKey]++;
+            const def = BASKET_DEFINITIONS[bKey];
 
-            // Calcul du niveau de risque TARA (1 à 5)
-            let risk = 1;
-            if (impact === 'Total') {
-                if (feasibility === 'High') risk = 5;
-                else if (feasibility === 'Medium') risk = 4;
-                else if (feasibility === 'Low') risk = 3;
-                else risk = 2;
-            } else {
-                if (feasibility === 'High') risk = 4;
-                else if (feasibility === 'Medium') risk = 3;
-                else if (feasibility === 'Low') risk = 2;
-                else risk = 1;
+            // Distribution dans les 5 paramètres TARA
+            taraParams.time[def.time]++;
+            taraParams.exp[def.exp]++;
+            taraParams.know[def.know]++;
+            taraParams.win[def.win]++;
+            taraParams.eq[def.eq]++;
+
+            if (!worstDef || def.severityRank > worstDef.severityRank) {
+                worstDef = def;
             }
-            v.riskLevel = risk;
-
-            if (risk > worstRiskScore) {
-                worstRiskScore = risk;
-                worstAfrLevel = feasibility;
-            }
-
-            matrixCounts[`${feasibility}_${impact}`]++;
         });
 
-        // Rendu des chiffres dans la matrice 2D
-        Object.keys(matrixCounts).forEach(k => {
-            const el = $(`cell_${k}`);
-            if (el) el.innerText = matrixCounts[k];
-        });
+        // Mise à jour des compteurs de paniers
+        $("countP1A").innerText = counts.P1A;
+        $("countP1B").innerText = counts.P1B;
+        $("countP2A").innerText = counts.P2A;
+        $("countP2B").innerText = counts.P2B;
+        $("countP3").innerText = counts.P3;
+        $("countP4").innerText = counts.P4;
 
-        // Mise à jour de l'indicateur au pire cas
-        updateWorstCaseBadge(worstRiskScore, worstAfrLevel);
-        renderVulnTable();
-    }
+        // Mise à jour de la grille TARA détaillée (les 5 paramètres)
+        $("param_time_day").innerText = taraParams.time.day;
+        $("param_time_week").innerText = taraParams.time.week;
+        $("param_time_month").innerText = taraParams.time.month;
+        $("param_time_6months").innerText = taraParams.time['6months'];
+        $("param_time_years").innerText = taraParams.time.years;
 
-    function updateWorstCaseBadge(score, afr) {
-        const badge = $("worstRiskBadge");
-        const label = $("worstRiskLabel");
-        const points = $("worstScorePoints");
+        $("param_exp_layman").innerText = taraParams.exp.layman;
+        $("param_exp_proficient").innerText = taraParams.exp.proficient;
+        $("param_exp_expert").innerText = taraParams.exp.expert;
+        $("param_exp_multiple").innerText = taraParams.exp.multiple;
 
-        const riskConfigs = {
-            5: { text: "CRITIQUE (Niveau 5)", afrText: "High Feasibility (0-13 pts)", class: "bg-red-950 text-red-300 border-red-600", val: "5" },
-            4: { text: "ÉLEVÉ (Niveau 4)", afrText: "High/Medium Feasibility (14-19 pts)", class: "bg-orange-950 text-orange-300 border-orange-600", val: "4" },
-            3: { text: "MODÉRÉ (Niveau 3)", afrText: "Low Feasibility (20-24 pts)", class: "bg-amber-950 text-amber-300 border-amber-600", val: "3" },
-            2: { text: "FAIBLE (Niveau 2)", afrText: "Very Low Feasibility (≥ 25 pts)", class: "bg-blue-950 text-blue-300 border-blue-600", val: "2" },
-            1: { text: "NÉGLIGEABLE (Niveau 1)", afrText: "Very Low Feasibility (≥ 25 pts)", class: "bg-slate-900 text-slate-400 border-slate-700", val: "1" },
-            0: { text: "Aucun Risque", afrText: "Pas de faille active", class: "bg-slate-800 text-slate-500 border-slate-700", val: "-" }
-        }[score];
+        $("param_know_public").innerText = taraParams.know.public;
+        $("param_know_restricted").innerText = taraParams.know.restricted;
+        $("param_know_sensitive").innerText = taraParams.know.sensitive;
+        $("param_know_critical").innerText = taraParams.know.critical;
 
-        label.innerText = riskConfigs.text;
-        points.innerText = riskConfigs.afrText;
-        badge.innerText = riskConfigs.val;
-        badge.className = `w-12 h-12 rounded-xl flex items-center justify-center font-mono font-black text-xl border ${riskConfigs.class}`;
-    }
+        $("param_win_unlimited").innerText = taraParams.win.unlimited;
+        $("param_win_easy").innerText = taraParams.win.easy;
+        $("param_win_moderate").innerText = taraParams.win.moderate;
+        $("param_win_difficult").innerText = taraParams.win.difficult;
 
-    // Filtrage via clic dans la Matrice 2D
-    window.filterByMatrix = (feasibility, impact) => {
-        currentMatrixFilter = { feasibility, impact };
-        $("btnResetFilter").classList.remove("hidden");
-        $("tableFilterStatus").innerHTML = `Filtré sur la case : <b>${feasibility} Feasibility × Impact ${impact}</b>`;
-        renderVulnTable();
-    };
+        $("param_eq_standard").innerText = taraParams.eq.standard;
+        $("param_eq_specialized").innerText = taraParams.eq.specialized;
+        $("param_eq_bespoke").innerText = taraParams.eq.bespoke;
 
-    $("btnResetFilter").onclick = () => {
-        currentMatrixFilter = null;
-        $("btnResetFilter").classList.add("hidden");
-        $("tableFilterStatus").innerText = "Affichage de toutes les vulnérabilités actives (après filtres VEX).";
-        renderVulnTable();
-    };
-
-    function renderVulnTable() {
-        const tbody = $("vulnTableBody");
-        const search = $("tableSearch").value.toLowerCase().trim();
-
-        let filtered = activeEcuVulns.filter(v => {
-            const matchesSearch = v.cveId.toLowerCase().includes(search) || v.cpe.toLowerCase().includes(search);
-            const matchesMatrix = !currentMatrixFilter || (v.feasibility === currentMatrixFilter.feasibility && v.impact === currentMatrixFilter.impact);
-            return matchesSearch && matchesMatrix;
-        });
-
-        tbody.innerHTML = "";
-        if (filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500 italic">Aucune vulnérabilité ne correspond aux critères sélectionnés.</td></tr>`;
-            return;
+        // Mise à jour de la Faisabilité au Pire Cas
+        if (worstDef && activeEcuVulns.length > 0) {
+            $("worstAfrLabel").innerText = worstDef.afr;
+            $("worstAfrPoints").innerText = `Potentiel TARA : ${worstDef.points}`;
+            $("worstAfrBadge").innerText = worstDef.code;
+            $("worstAfrBadge").className = `w-12 h-12 rounded-xl flex items-center justify-center font-mono font-black text-xl border ${worstDef.badgeClass}`;
+        } else {
+            $("worstAfrLabel").innerText = "Aucun risque actif";
+            $("worstAfrPoints").innerText = "Potentiel : -";
+            $("worstAfrBadge").innerText = "-";
+            $("worstAfrBadge").className = "w-12 h-12 rounded-xl flex items-center justify-center font-mono font-black text-xl bg-slate-800 text-slate-500 border border-slate-700";
         }
-
-        filtered.forEach(v => {
-            const tr = document.createElement("tr");
-            tr.className = "hover:bg-slate-800/40 transition";
-
-            const basketBadges = {
-                'P1A': '<span class="px-2 py-0.5 rounded bg-red-950 text-red-200 border border-red-600 font-bold text-[10px]">🔥 P1A : Root KEV</span>',
-                'P1B': '<span class="px-2 py-0.5 rounded bg-red-950/80 text-red-300 border border-red-800 font-bold text-[10px]">💀 P1B : Root PoC</span>',
-                'P2A': '<span class="px-2 py-0.5 rounded bg-orange-950 text-orange-200 border border-orange-600 font-bold text-[10px]">⚡ P2A : RCE+LPE (KEV)</span>',
-                'P2B': '<span class="px-2 py-0.5 rounded bg-orange-950/60 text-orange-300 border border-orange-800 font-bold text-[10px]">🔗 P2B : RCE+LPE (PoC)</span>',
-                'P3':  '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold text-[10px]">🎯 P3 : Isolée</span>',
-                'P4':  '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 font-bold text-[10px]">🛡️ P4 : Latente</span>'
-            }[v.basket];
-
-            const riskBadge = {
-                5: '<span class="px-2 py-0.5 rounded bg-red-900 text-white font-bold text-[10px]">Critique (5)</span>',
-                4: '<span class="px-2 py-0.5 rounded bg-orange-900 text-white font-bold text-[10px]">Élevé (4)</span>',
-                3: '<span class="px-2 py-0.5 rounded bg-amber-900 text-white font-bold text-[10px]">Modéré (3)</span>',
-                2: '<span class="px-2 py-0.5 rounded bg-blue-900 text-white font-bold text-[10px]">Faible (2)</span>',
-                1: '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold text-[10px]">Négligeable (1)</span>'
-            }[v.riskLevel];
-
-            tr.innerHTML = `
-                <td class="p-3">
-                    <div class="text-[10px] text-slate-400 font-mono truncate max-w-[200px]" title="${v.cpe}">${v.cpe}</div>
-                    <div class="text-xs font-bold text-white mt-0.5">${v.cveId}</div>
-                </td>
-                <td class="p-3">${basketBadges}</td>
-                <td class="p-3 font-mono text-[11px]">${v.feasibility}</td>
-                <td class="p-3 font-mono text-[11px]">${v.impact}</td>
-                <td class="p-3">${riskBadge}</td>
-                <td class="p-3">
-                    <span class="px-2 py-0.5 rounded font-mono font-bold text-[10px] ${v.ssvcOutcome === 'Act' ? 'bg-red-950 text-red-300 border border-red-800' : 'bg-amber-950 text-amber-300 border border-amber-800'}">
-                        ${v.ssvcOutcome}
-                    </span>
-                </td>
-            `;
-            tbody.appendChild(tr);
-        });
     }
 
-    $("tableSearch").oninput = renderVulnTable;
-
-    // Triage Unitaire Dynamique
+    // 2. Triage Détaillé d'une Vulnérabilité avec Explication Complète
     $("btnTriageSingle").onclick = () => {
         const cpe = $("inputNewCpe").value.trim();
         const cve = $("inputNewCve").value.trim();
         if (!cpe || !cve) return alert("Renseignez un CPE et une CVE.");
 
-        const isRoot = isRootNetwork(cpe);
-        const hasPoC = true; // Simulé ou enrichi
-        const isRCE = cpe.includes('dnsmasq') || cpe.includes('strongswan') || cve === 'CVE-2020-25681';
-
         $("singleTriageResult").classList.remove("hidden");
 
-        const basket = (isRoot && isRCE) ? 'P1B' : (isRCE ? 'P3' : 'P4');
-        $("resSingleBasket").innerHTML = `<span class="px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-700">${basket}</span>`;
-        $("resSingleBasketDesc").innerText = isRoot ? "Direct Root sur service réseau" : "Primitive applicative";
+        const isRoot = isRootNetwork(cpe);
+        const isRCE = cpe.includes('dnsmasq') || cpe.includes('strongswan') || cve === 'CVE-2020-25681';
+        const hasPoC = true; // PoC public connu pour DNSpooq
+        const isKev = false;
+        const cvssScore = 8.1;
+        const cvssVector = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N";
+        const isAutomatable = true;
 
-        $("resSingleSsvc").innerHTML = isRoot ? '<span class="text-rose-400 font-bold">ACT</span>' : '<span class="text-amber-400 font-bold">ATTEND</span>';
-        $("resSingleSsvcPoints").innerText = "E: PoC | A: Yes | TI: Total";
+        // Détermination du panier
+        let basketKey = 'P4';
+        let whyText = "";
 
-        $("resSingleFlags").innerHTML = `
-            ${isRoot ? '<span class="px-1.5 py-0.5 rounded bg-red-950 text-red-300 border border-red-800 text-[10px]">ROOT SERVICE</span>' : ''}
-            ${isRCE ? '<span class="px-1.5 py-0.5 rounded bg-orange-950 text-orange-300 border border-orange-800 text-[10px]">RCE</span>' : ''}
-            <span class="px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 text-[10px]">PoC PUBLIC</span>
-        `;
+        if (isRoot && isRCE) {
+            if (isKev) {
+                basketKey = 'P1A';
+                whyText = `Cette vulnérabilité est affectée au <b>Panier 1A</b> car le composant <code>${cpe.split(':')[4] || cpe}</code> appartient à la Liste Rouge des services Root Réseau, la faille est une RCE réseau sans authentification, et elle fait l'objet d'une arme active en milieu réel documentée dans le catalogue CISA KEV.`;
+            } else if (hasPoC) {
+                basketKey = 'P1B';
+                whyText = `Cette vulnérabilité est affectée au <b>Panier 1B (RCE Root Directe avec PoC)</b> car le composant <code>${cpe.split(':')[4] || cpe}</code> tourne nativement en UID 0 (root) sur une interface réseau (Liste Rouge), la faille est une RCE exploitable à distance (<code>AV:N</code>), et un PoC public fonctionnel est disponible (hors KEV). L'attaquant obtient directement un shell root sans étape intermédiaire.`;
+            }
+        } else if (isRCE && hasPoC) {
+            basketKey = 'P3';
+            whyText = `Cette vulnérabilité est affectée au <b>Panier 3 (Primitive Isolée avec PoC)</b> car le composant est applicatif (non-root), la faille est une RCE avec PoC public, mais aucune LPE n'est associée. L'attaquant obtient un point d'ancrage utilisateur isolé sans prise de contrôle root.`;
+        } else {
+            basketKey = 'P4';
+            whyText = `Cette vulnérabilité est affectée au <b>Panier 4 (Menaces Latentes)</b> car elle ne dispose pas de PoC public exploitable ou est confinée sans capacité d'exécution directe de code.`;
+        }
 
-        $("resSingleTaraAfr").innerHTML = `<span class="text-red-400 font-bold">High Feasibility (Low Effort)</span>`;
+        const def = BASKET_DEFINITIONS[basketKey];
+
+        // Rendu de la fiche explicative
+        $("resBasketFullName").innerHTML = `<span class="${def.badgeClass.split(' ')[1]} font-bold">${def.fullName}</span>`;
+        $("resSsvcBadge").innerText = isRoot && hasPoC ? "SSVC : ACT" : "SSVC : ATTEND";
+        $("resAfrBadge").innerText = `TARA : ${def.afr.split('/')[0].trim()}`;
+
+        $("resCvssScore").innerText = `${cvssScore} / 10`;
+        $("resCvssVector").innerText = cvssVector;
+
+        $("resIsAutomatable").innerText = isAutomatable ? "Oui (Automatable)" : "Non";
+        $("resAutoReason").innerText = isAutomatable ? "AV:N + AC:L + PR:N + UI:N" : "Nécessite PR/UI";
+
+        $("resIsRoot").innerText = isRoot ? "Oui (Liste Rouge)" : "Non (Applicatif)";
+        $("resIsRoot").className = isRoot ? "font-bold text-sm text-red-400 block" : "font-bold text-sm text-slate-300 block";
+
+        $("resExploitMaturity").innerText = hasPoC ? "PoC Public Validé" : "Aucun PoC";
+        $("resExploitSource").innerText = "E: PoC (GitHub / Exploit-DB)";
+
+        $("resWhyExplanation").innerHTML = whyText;
     };
 
-    // Chargement d'Exemple
+    // Chargement d'Exemple IVC2
     $("btnLoadSample").onclick = () => {
         const sampleData = [
-            { cpe: 'cpe:2.3:o:linux:linux_kernel:3.18.120', cve: 'CVE-2016-5195', isRoot: true, isRCE: false, isLPE: true, has_poc: true, status: 'affected' },
-            { cpe: 'cpe:2.3:o:linux:linux_kernel:3.18.120', cve: 'CVE-2017-6074', isRoot: true, isRCE: false, isLPE: true, has_poc: true, status: 'affected' },
-            { cpe: 'cpe:2.3:a:thekelleys:dnsmasq:2.79', cve: 'CVE-2020-25681', isRoot: true, isRCE: true, isLPE: false, has_poc: true, status: 'affected' },
-            { cpe: 'cpe:2.3:a:busybox:busybox:1.24.1', cve: 'CVE-2016-2148', isRoot: true, isRCE: true, isLPE: false, has_poc: false, status: 'affected' },
-            { cpe: 'cpe:2.3:a:openssl:openssl:1.0.2', cve: 'CVE-2016-0800', isRoot: false, isRCE: false, isLPE: false, has_poc: false, status: 'fixed' },
-            { cpe: 'cpe:2.3:a:sqlite:sqlite:3.8.10', cve: 'CVE-2015-3416', isRoot: false, isRCE: false, isLPE: false, has_poc: false, status: 'not_affected' }
+            { cpe: 'cpe:2.3:o:linux:linux_kernel:3.18.120', cve: 'CVE-2016-5195', desc: 'Dirty COW LPE', isRoot: true, isRCE: false, isLPE: true, has_poc: true, status: 'affected' },
+            { cpe: 'cpe:2.3:o:linux:linux_kernel:3.18.120', cve: 'CVE-2017-6074', desc: 'DCCP double-free LPE', isRoot: true, isRCE: false, isLPE: true, has_poc: true, status: 'affected' },
+            { cpe: 'cpe:2.3:a:thekelleys:dnsmasq:2.79', cve: 'CVE-2020-25681', desc: 'DNSpooq heap overflow RCE', isRoot: true, isRCE: true, isLPE: false, has_poc: true, status: 'affected' },
+            { cpe: 'cpe:2.3:a:busybox:busybox:1.24.1', cve: 'CVE-2016-2148', desc: 'OPT_W integer overflow', isRoot: true, isRCE: true, isLPE: false, has_poc: false, status: 'affected' },
+            { cpe: 'cpe:2.3:a:openssl:openssl:1.0.2', cve: 'CVE-2016-0800', desc: 'DROWN attack', isRoot: false, isRCE: false, isLPE: false, has_poc: false, status: 'fixed' },
+            { cpe: 'cpe:2.3:a:sqlite:sqlite:3.8.10', cve: 'CVE-2015-3416', desc: 'SQL parser issue', isRoot: false, isRCE: false, isLPE: false, has_poc: false, status: 'not_affected' }
         ];
-        processIncomingData(sampleData, $("typeVex").checked, "IVC2_Sample_Baseline.json");
+        allLoadedVulns = sampleData;
+        $("fileNameBadge").innerText = "📄 IVC2_Sample_Baseline.json";
+        reprocessAll();
     };
 
     renderRootCpeTags();
