@@ -77,3 +77,6 @@ Calul de point selon la couleur (pire)
  ## Update Correction
  <!-- Note : CWE pour LPE codés dans le doc à modifier ligne 519 -->
     <!-- const ROOT_NETWORK_CPES ligne 417 à modifier à importer idéalmeent pour l'instant-->
+
+!<img width="560" height="566" alt="image" src="https://github.com/user-attachments/assets/355eb226-2722-45cb-9c0a-53a3f619025f" />
+
