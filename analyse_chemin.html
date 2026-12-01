@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vuln Analysis with cumulative</title>
+    <title>TARA & Attack Path Analyzer : SBOM / VEX / CVE Corrélateur V5.0</title>
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -13,14 +13,12 @@
             theme: {
                 extend: {
                     colors: {
-                        brand: { blue: '#79EBFF', dark: '#0a0e17', card: '#131b26', border: '#253347' },
-                        basket: {
-                            p1a: '#ef4444',
-                            p1b: '#f87171',
-                            p2a: '#ea580c',
-                            p2b: '#fb923c',
-                            p3:  '#facc15',
-                            p4:  '#64748b'
+                        brand: { blue: '#79EBFF', dark: '#0d1117', card: '#161b22', border: '#30363d' },
+                        ssvc: {
+                            track: '#388bfd',
+                            trackstar: '#d29922',
+                            attend: '#f0883e',
+                            act: '#f85149'
                         }
                     }
                 }
@@ -32,500 +30,555 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
         
         body {
-            background-color: #0a0e17;
-            color: #cbd5e1;
+            background-color: #0d1117;
+            color: #c9d1d9;
             font-family: 'Inter', sans-serif;
         }
         
-        code, pre, .font-mono {
+        code, kbd, pre, .font-mono {
             font-family: 'JetBrains Mono', monospace;
         }
 
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #131b26; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #253347; border-radius: 3px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #161b22;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #484f58;
+        }
 
-        .card {
-            background: #131b26;
-            border: 1px solid #253347;
-            border-radius: 12px;
+        .badge-act { background: rgba(248, 81, 73, 0.25); color: #ff7b72; border: 1px solid #f85149; }
+        .badge-attend { background: rgba(240, 136, 62, 0.25); color: #ffa657; border: 1px solid rgba(240, 136, 62, 0.5); }
+        .badge-trackstar { background: rgba(210, 153, 34, 0.25); color: #e3b341; border: 1px solid rgba(210, 153, 34, 0.5); }
+        .badge-track { background: rgba(56, 139, 253, 0.15); color: #58a6ff; border: 1px solid rgba(56, 139, 253, 0.4); }
+
+        .kpi-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .kpi-card:hover {
+            border-color: #484f58;
+            transform: translateY(-2px);
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col p-4 md:p-6 text-slate-200">
 
 <header class="border-b border-brand-border pb-5 mb-6">
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
+            <nav class="flex flex-wrap gap-3 text-xs mb-2 text-slate-400">
+                <span class="text-brand-blue font-semibold">🛡️ Analyseur d'Attaque & TARA ISO/SAE 21434</span>
+                <span class="text-slate-600">•</span>
+                <span>SBOM CycloneDX / SPDX</span>
+                <span class="text-slate-600">•</span>
+                <span>VEX Exclusions</span>
+                <span class="text-slate-600">•</span>
+                <span>CISA KEV & Vulnrichment (SSVC v2.0)</span>
+            </nav>
             <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
-                Grille de Cotation vuln cumulative & Analyseur SBOM / VEX
+                ECU Attack Path & TARA Quotation Engine
+                <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-950/90 text-cyan-300 border border-cyan-600/60 font-mono">
+                    Version 5.0 (SBOM + VEX + TARA Grid)
+                </span>
             </h1>
             <p class="text-xs md:text-sm text-slate-400 mt-1">
-                Ingestion universelle (SBOM CycloneDX/SPDX ou VEX), résolution NVD/CISA, explicabilité unitaire et répartition TARA.
+                Corrélation multi-niveaux pour ECU Automobile : Ingestion SBOM (CycloneDX / SPDX), filtrage d'exploitabilité VEX, aiguillage en 6 paniers d'attaque et cotation ISO/SAE 21434 (Annexe G).
             </p>
         </div>
+        
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-brand-card border border-brand-border rounded-lg p-2.5 flex items-center gap-2.5">
+                <div class="text-xs">
+                    <span class="font-semibold block text-slate-200">Filtre VEX</span>
+                    <span class="text-slate-400 text-[10px]">Exclure fixed / not_affected</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="vexFilterToggle" class="sr-only peer" checked>
+                    <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
+                </label>
+            </div>
 
-        <!-- Pire Faisabilité TARA Global -->
-        <div class="card p-4 flex items-center gap-4 bg-slate-900/90 border-slate-700">
-            <div>
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Pire Faisabilité TARA de l'ECU</span>
-                <span id="worstAfrLabel" class="text-sm font-black text-slate-300">Aucun calcul</span>
-                <span id="worstAfrPoints" class="text-[11px] font-mono text-slate-400 block mt-0.5">Potentiel : -</span>
+            <div class="bg-brand-card border border-brand-border rounded-lg p-2.5 flex items-center gap-2.5">
+                <div class="text-xs">
+                    <span class="font-semibold block text-slate-200">Seuil CVSS</span>
+                    <span class="text-slate-400 text-[10px]">Audit min</span>
+                </div>
+                <select id="severityThreshold" class="bg-brand-dark border border-brand-border text-xs text-brand-blue font-mono rounded px-2 py-1 outline-none focus:border-brand-blue">
+                    <option value="0.0">&ge; 0.0 (Tout)</option>
+                    <option value="4.0">&ge; 4.0 (Medium+)</option>
+                    <option value="7.0" selected>&ge; 7.0 (High+)</option>
+                    <option value="9.0">&ge; 9.0 (Critical)</option>
+                </select>
             </div>
-            <div id="worstAfrBadge" class="w-12 h-12 rounded-xl flex items-center justify-center font-mono font-black text-xl bg-slate-800 text-slate-400 border border-slate-700">
-                -
+
+            <div class="bg-brand-card border border-brand-border rounded-lg p-2.5 flex items-center gap-2.5">
+                <div class="text-xs">
+                    <span class="font-semibold block text-slate-200">Exposition (PE)</span>
+                    <span class="text-slate-400 text-[10px]">SSVC CISA</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="peToggle" class="sr-only peer" checked>
+                    <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                </label>
             </div>
+            
+            <button onclick="toggleRootModal()" class="bg-slate-800 hover:bg-slate-700 border border-brand-border text-slate-300 font-semibold text-xs px-3 py-2.5 rounded-lg transition flex items-center gap-1.5" title="Configurer les services écoutant en root">
+                ⚙️ Liste Rouge Root
+            </button>
         </div>
     </div>
 </header>
 
 <main class="flex-grow space-y-6">
 
-    <!-- LIGNE 1 : Injecteur Intelligent SBOM ou VEX & Liste Rouge Root -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        <div class="card p-5 lg:col-span-2 flex flex-col justify-between">
+    <!-- SECTION 1 : MODULE ANALYSE UNITAIRE D'UNE CVE -->
+    <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-3">
             <div>
-                <div class="flex justify-between items-center mb-2">
-                    <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                        📥 1. Injecteur Intelligent : SBOM (Composants) ou VEX (Exploitabilité)
-                    </h2>
-                    <div class="flex items-center gap-2 bg-slate-900 px-3 py-1 rounded-lg border border-slate-800 text-xs">
-                        <span class="text-slate-400 text-[11px]">Mode :</span>
-                        <label class="cursor-pointer font-semibold text-cyan-300 flex items-center gap-1">
-                            <input type="radio" name="importMode" id="modeVex" checked class="text-cyan-500"> VEX (Filtré)
-                        </label>
-                        <span class="text-slate-600">|</span>
-                        <label class="cursor-pointer font-semibold text-slate-300 flex items-center gap-1">
-                            <input type="radio" name="importMode" id="modeSbom" class="text-cyan-500"> SBOM (Brut)
-                        </label>
-                    </div>
-                </div>
-
-                <p class="text-xs text-slate-400 mb-4">
-                    Compatible avec : <b>CycloneDX</b> (<code>components</code> ou <code>vulnerabilities</code>), <b>SPDX</b> (<code>packages</code>), <b>cpeList JSON</b> ou <b>Audits Coordinateur</b>.
-                </p>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <input type="file" id="fileInput" class="hidden" accept=".json,.cdx.json">
-                    <button onclick="document.getElementById('fileInput').click()" class="bg-cyan-700 hover:bg-cyan-600 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition flex items-center gap-2">
-                        📁 Charger Fichier JSON (SBOM ou VEX)
-                    </button>
-                    <button id="btnLoadSample" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-brand-border text-xs px-3.5 py-2.5 rounded-lg transition">
-                        🧪 Exemple IVC2 (Sample Baseline)
-                    </button>
-                    <span id="fileNameBadge" class="text-xs font-mono text-slate-400">Aucun fichier</span>
-                </div>
-
-                <!-- Action requise si SBOM de composants sans CVEs -->
-                <div id="sbomActionBanner" class="mt-3 p-3 rounded-lg bg-amber-950/40 border border-amber-800/80 text-xs hidden flex justify-between items-center">
-                    <div>
-                        <span class="font-bold text-amber-300 block">📦 SBOM de composants détectée</span>
-                        <span id="sbomComponentCountText" class="text-slate-300 text-[11px]">0 composants identifiés. Cliquez pour scanner la NVD.</span>
-                    </div>
-                    <button id="btnScanNvd" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1.5 rounded transition">
-                        🚀 Lancer Scan NVD & CISA
-                    </button>
-                </div>
-
-                <!-- Barre de progression de scan -->
-                <div id="scanProgressBar" class="mt-3 hidden">
-                    <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
-                        <span id="scanStatusText">Interrogation NVD...</span>
-                        <span id="scanPercentText">0%</span>
-                    </div>
-                    <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                        <div id="scanProgressInner" class="bg-brand-blue h-full w-0 transition-all duration-200"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Stats d'Ingestion -->
-            <div id="ingestStats" class="mt-4 pt-3 border-t border-brand-border/60 grid grid-cols-4 gap-2 text-center font-mono text-xs hidden">
-                <div class="bg-slate-900/60 p-2 rounded border border-slate-800">
-                    <span class="block text-[10px] text-slate-400">Composants / Vulns</span>
-                    <span id="statTotal" class="font-bold text-slate-200">0</span>
-                </div>
-                <div class="bg-emerald-950/40 p-2 rounded border border-emerald-900/50">
-                    <span class="block text-[10px] text-emerald-400">Exclues (Fixed/NA)</span>
-                    <span id="statExcluded" class="font-bold text-emerald-300">0</span>
-                </div>
-                <div class="bg-amber-950/40 p-2 rounded border border-amber-900/50">
-                    <span class="block text-[10px] text-amber-400">Retenues sur ECU</span>
-                    <span id="statActive" class="font-bold text-amber-300">0</span>
-                </div>
-                <div class="bg-red-950/40 p-2 rounded border border-red-900/50">
-                    <span class="block text-[10px] text-red-400">Armées (PoC/KEV)</span>
-                    <span id="statArmed" class="font-bold text-red-300">0</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Module Liste Rouge Configurable -->
-        <div class="card p-5 flex flex-col justify-between">
-            <div>
-                <div class="flex justify-between items-center mb-2">
-                    <h2 class="text-sm font-bold uppercase tracking-wider text-rose-400 flex items-center gap-2">
-                        💀 Services Root Réseau (Liste Rouge)
-                    </h2>
-                </div>
-                <p class="text-xs text-slate-400 mb-3">
-                    Services tournant en <code>root</code> sur interface réseau (autoroute directe Panier 1).
-                </p>
-                <div id="rootCpeTags" class="flex flex-wrap gap-1.5 mb-3 max-h-24 overflow-y-auto custom-scrollbar p-1.5 bg-slate-900/80 rounded border border-slate-800"></div>
-            </div>
-
-            <div class="flex gap-2">
-                <input type="text" id="newRootCpeInput" placeholder="ex: dropbear, lighttpd..." class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded px-2.5 py-1.5 outline-none focus:border-brand-blue flex-grow font-mono">
-                <button id="btnAddRootCpe" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded border border-brand-border font-semibold">
-                    + Ajouter
-                </button>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- LIGNE 2 : ANALYSE DÉTAILLÉE D'UNE VULNÉRABILITÉ (Explicabilité & Pourquoi du Panier) -->
-    <section class="card p-5 border-cyan-800/40 bg-gradient-to-b from-brand-card to-slate-950">
-        <div class="flex justify-between items-center mb-3">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-brand-blue flex items-center gap-2">
-                🔍 2. Analyse Détaillée d'une Vulnérabilité (Triage & Justification du Panier)
-            </h2>
-            <span class="text-xs text-slate-400 font-mono">Entrez une CVE pour comprendre son affectation</span>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
-            <div class="md:col-span-2">
-                <label class="block text-[11px] font-mono text-slate-400 mb-1">CPE du composant :</label>
-                <input id="inputNewCpe" type="text" class="w-full bg-brand-dark border border-brand-border text-xs rounded p-2.5 font-mono text-slate-100 outline-none focus:border-brand-blue" value="cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*">
-            </div>
-            <div>
-                <label class="block text-[11px] font-mono text-slate-400 mb-1">CVE ID :</label>
-                <input id="inputNewCve" type="text" class="w-full bg-brand-dark border border-brand-border text-xs rounded p-2.5 font-mono text-slate-100 outline-none focus:border-brand-blue" value="CVE-2020-25681">
-            </div>
-            <div class="flex items-end">
-                <button id="btnTriageSingle" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2">
-                    ⚡ Triage & Explication Complète
-                </button>
-            </div>
-        </div>
-
-        <!-- Fiche d'Explicabilité Complète -->
-        <div id="singleTriageResult" class="hidden mt-4 pt-4 border-t border-brand-border space-y-4">
-            
-            <div class="p-4 rounded-xl bg-slate-900 border border-slate-700 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-                <div>
-                    <span class="text-[10px] text-slate-400 uppercase font-mono font-bold block">Panier d'Exploitation Attribué</span>
-                    <span id="resBasketFullName" class="text-base font-black text-white block mt-0.5">-</span>
-                </div>
-                <div class="flex items-center gap-2 font-mono text-xs">
-                    <span id="resSsvcBadge" class="px-3 py-1 rounded font-bold bg-red-950 text-red-300 border border-red-800">SSVC: -</span>
-                    <span id="resAfrBadge" class="px-3 py-1 rounded font-bold bg-orange-950 text-orange-300 border border-orange-800">TARA: -</span>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
-                
-                <div class="p-3 bg-slate-900/80 rounded border border-slate-800">
-                    <span class="text-[10px] text-slate-400 block mb-1">Score & Vecteur CVSS</span>
-                    <span id="resCvssScore" class="font-bold text-sm text-cyan-300 block">8.1</span>
-                    <span id="resCvssVector" class="text-[10px] text-slate-400 truncate block mt-0.5">CVSS:3.1/AV:N/...</span>
-                </div>
-
-                <div class="p-3 bg-slate-900/80 rounded border border-slate-800">
-                    <span class="text-[10px] text-slate-400 block mb-1">Attaque Automatisable ?</span>
-                    <span id="resIsAutomatable" class="font-bold text-sm text-amber-300 block">Oui (Yes)</span>
-                    <span id="resAutoReason" class="text-[10px] text-slate-400 block mt-0.5">AV:N + AC:L + PR:N + UI:N</span>
-                </div>
-
-                <div class="p-3 bg-slate-900/80 rounded border border-slate-800">
-                    <span class="text-[10px] text-slate-400 block mb-1">Composant Root Réseau ?</span>
-                    <span id="resIsRoot" class="font-bold text-sm text-red-400 block">Oui (Liste Rouge)</span>
-                    <span id="resRootReason" class="text-[10px] text-slate-400 block mt-0.5">UID 0 sur interface réseau</span>
-                </div>
-
-                <div class="p-3 bg-slate-900/80 rounded border border-slate-800">
-                    <span class="text-[10px] text-slate-400 block mb-1">Maturité d'Exploit</span>
-                    <span id="resExploitMaturity" class="font-bold text-sm text-purple-300 block">PoC Public Validé</span>
-                    <span id="resExploitSource" class="text-[10px] text-slate-400 block mt-0.5">CISA Vulnrichment (E: PoC)</span>
-                </div>
-
-            </div>
-
-            <div class="p-4 rounded-xl bg-blue-950/20 border border-blue-900/50">
-                <span class="text-xs font-bold text-brand-blue uppercase tracking-wider block mb-1">
-                    💡 Pourquoi cette vulnérabilité est-elle affectée à ce panier ?
-                </span>
-                <p id="resWhyExplanation" class="text-xs text-slate-300 leading-relaxed font-sans">
-                    -
-                </p>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- LIGNE 3 : RÉPARTITION DANS LES 6 PANIERS D'EXPLOITATION -->
-    <section class="card p-5">
-        <div class="flex justify-between items-center mb-4">
-            <div>
-                <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                    📦 3. Répartition Globale dans les 6 Paniers d'Exploitation
+                <h2 class="text-sm font-bold uppercase tracking-wider text-brand-blue flex items-center gap-2">
+                    🔬 1. Analyse Unitaire Approfondie d'une Vulnérabilité (Triage & Diagnostic)
                 </h2>
-                <p class="text-xs text-slate-400">Volume total de vulnérabilités actives réparties selon la chaîne de prise de contrôle.</p>
+                <p class="text-xs text-slate-400">
+                    Saisissez un CVE ID pour identifier son aiguillage, son score CVSS v3/v4, sa décision SSVC Coordinateur v2.0 et comprendre précisément <b>pourquoi</b> elle est affectée à un panier d'attaque donné.
+                </p>
             </div>
-            <span id="totalActiveBasketBadge" class="text-xs font-mono font-bold px-3 py-1 bg-slate-900 rounded border border-slate-800 text-cyan-300">
-                0 vulnérabilité active
+            <span class="text-[11px] font-mono text-slate-400 bg-slate-900 px-2 py-1 rounded border border-slate-800">
+                Mode Unitaire + Injection dans l'Audit
             </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 font-mono">
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="flex-grow min-w-[260px] flex items-center gap-2">
+                <input id="unitCveInput" type="text" 
+                       class="w-full bg-brand-dark border border-brand-border text-slate-100 text-sm rounded-lg p-2.5 font-mono focus:ring-1 focus:ring-brand-blue focus:border-brand-blue outline-none" 
+                       value="CVE-2017-14491" 
+                       placeholder="Ex: CVE-2024-43093, CVE-2017-14491, CVE-2016-2148...">
+            </div>
+            <div class="w-full sm:w-auto min-w-[240px]">
+                <input id="unitCpeInput" type="text" 
+                       class="w-full bg-brand-dark border border-brand-border text-slate-100 text-sm rounded-lg p-2.5 font-mono focus:ring-1 focus:ring-brand-blue focus:border-brand-blue outline-none" 
+                       value="cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*" 
+                       placeholder="CPE cible (ex: dnsmasq, linux_kernel...)">
+            </div>
+            <button id="btnAnalyzeUnit" class="bg-cyan-700 hover:bg-cyan-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition flex items-center gap-2">
+                ⚡ Analyser & Expliquer
+            </button>
+            <button id="btnInjectUnit" class="bg-indigo-700 hover:bg-indigo-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2">
+                ➕ Ajouter à l'Audit Global
+            </button>
+        </div>
+
+        <!-- Fiche d'explicabilité détaillée (rendu dynamique) -->
+        <div id="unitResultCard" class="hidden mt-4 p-4 rounded-xl border border-brand-border bg-slate-900/90 text-xs font-mono space-y-3">
+            <!-- Rempli en JS -->
+        </div>
+    </section>
+
+    <!-- SECTION 2 : CONFIGURATION & INGESTION SBOM / VEX -->
+    <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-3">
+            <div>
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                    📦 2. Ingestion Multi-Formats (SBOM CycloneDX / SPDX & VEX de l'ECU)
+                </h2>
+                <p class="text-xs text-slate-400">
+                    Injectez la SBOM logicielle de votre ECU ou le fichier VEX d'exploitabilité. Le moteur élimine les vulnérabilités non applicables et enrichit en direct via CISA KEV et CISA Vulnrichment (ADP).
+                </p>
+            </div>
+            <div id="vexStatusIndicator" class="text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700 font-mono hidden">
+                VEX Actif
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <input type="file" id="fileImport" class="hidden" accept=".json,.xml,.cdx.json">
             
-            <div class="p-4 rounded-xl bg-red-950/40 border border-red-600 flex flex-col justify-between">
+            <button onclick="document.getElementById('fileImport').click()" class="bg-purple-700 hover:bg-purple-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition flex items-center gap-2 shadow-lg shadow-purple-950/30">
+                📁 1. Charger Fichier (SBOM, VEX ou Audit JSON)
+            </button>
+
+            <button id="btnRunFile" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2 shadow-lg shadow-amber-950/30">
+                🚀 2. Lancer l'Analyse SBOM (NVD & CISA Vulnrichment)
+            </button>
+
+            <button id="btnLoadSampleSbom" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-800/60 font-semibold text-sm px-3.5 py-2.5 rounded-lg transition flex items-center gap-1.5">
+                🧪 Charger Démo SBOM ECU IVC2
+            </button>
+
+            <button id="btnDownloadTemplate" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-brand-border font-semibold text-sm px-3.5 py-2.5 rounded-lg transition">
+                📄 Template SBOM / VEX
+            </button>
+            
+            <button id="btnExportJSON" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2">
+                💾 Exporter l'Audit Complet (JSON)
+            </button>
+        </div>
+
+        <div id="fileStatus" class="mt-3 p-3 rounded-lg text-xs font-mono hidden"></div>
+
+        <div id="progressContainer" class="hidden mt-4 pt-3 border-t border-brand-border">
+            <div class="flex justify-between items-center text-xs font-mono mb-1">
+                <span id="statusUpdate" class="text-brand-blue font-semibold">Initialisation de l'analyse...</span>
+                <span id="progressText" class="text-slate-400">0/0</span>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div id="progressInner" class="bg-brand-blue h-full w-0 transition-all duration-300"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3 : LES PANIERS DE DÉCISION D'ATTAQUE (GRILLE 6 PANIERS) -->
+    <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+            <div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    🎯 Grille d'Exploitation : Répartition dans les 6 Paniers d'Attaque
+                </h2>
+                <p class="text-xs text-slate-400">Croisement direct entre privilèges de la cible (Root Réseau vs Utilisateur applicatif) et maturité réelle de l'exploit (Arme KEV vs PoC public validé).</p>
+            </div>
+            <div id="chainStatusBanner" class="text-xs px-3 py-1.5 rounded-lg font-mono border hidden"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 font-mono">
+            
+            <!-- Panier 1A -->
+            <div class="bg-red-950/40 border border-red-600 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-red-950/70 transition shadow-lg shadow-red-950/20" onclick="filterByBasket('P1A')">
                 <div>
-                    <div class="flex justify-between items-start">
-                        <span class="text-xs font-black text-red-400 uppercase">🔥 Panier 1A</span>
-                        <span id="countP1A" class="text-2xl font-black text-red-300">0</span>
-                    </div>
-                    <span class="text-xs font-bold text-white block mt-1">RCE Root Directe avec KEV (Arme Active)</span>
-                    <p class="text-[11px] text-slate-300 font-sans mt-1">Arme active exploitée in-the-wild sur service Root réseau (Contrôle direct en 1 saut).</p>
+                    <span class="text-[10px] font-black text-red-400 uppercase tracking-wider flex items-center gap-1">
+                        🔥 Panier 1A
+                    </span>
+                    <span class="text-xs font-bold text-white block mt-1">RCE Root Direct (KEV)</span>
+                    <span class="text-[10px] text-slate-300 block font-sans mt-1">Arme active exploitée in-the-wild sur service Root</span>
                 </div>
-                <div class="mt-3 pt-2 border-t border-red-900/60 text-[10px] text-red-300 flex justify-between">
-                    <span>TARA : High Feasibility</span>
-                    <span>Effort : Très faible</span>
+                <div class="flex justify-between items-end mt-2">
+                    <div id="kpiBasketP1A" class="text-2xl font-black text-red-400">0</div>
+                    <span class="text-[10px] text-red-300 font-sans">1 saut</span>
                 </div>
             </div>
 
-            <div class="p-4 rounded-xl bg-red-950/20 border border-red-800 flex flex-col justify-between">
+            <!-- Panier 1B -->
+            <div class="bg-red-950/25 border border-red-800/80 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-red-950/50 transition" onclick="filterByBasket('P1B')">
                 <div>
-                    <div class="flex justify-between items-start">
-                        <span class="text-xs font-bold text-red-300 uppercase">💀 Panier 1B</span>
-                        <span id="countP1B" class="text-2xl font-black text-red-200">0</span>
-                    </div>
-                    <span class="text-xs font-bold text-white block mt-1">RCE Root Directe avec PoC (Exploit Public)</span>
-                    <p class="text-[11px] text-slate-300 font-sans mt-1">PoC public validé sur service Root réseau. Prise de contrôle directe sans étape intermédiaire.</p>
+                    <span class="text-[10px] font-bold text-red-300 uppercase tracking-wider flex items-center gap-1">
+                        💀 Panier 1B
+                    </span>
+                    <span class="text-xs font-bold text-slate-100 block mt-1">RCE Root Direct (PoC)</span>
+                    <span class="text-[10px] text-slate-400 block font-sans mt-1">PoC public validé sur service Root (Non KEV)</span>
                 </div>
-                <div class="mt-3 pt-2 border-t border-red-900/40 text-[10px] text-red-400 flex justify-between">
-                    <span>TARA : High Feasibility</span>
-                    <span>Effort : Faible</span>
+                <div class="flex justify-between items-end mt-2">
+                    <div id="kpiBasketP1B" class="text-2xl font-black text-red-300">0</div>
+                    <span class="text-[10px] text-red-300/80 font-sans">1 saut</span>
                 </div>
             </div>
 
-            <div class="p-4 rounded-xl bg-orange-950/40 border border-orange-600 flex flex-col justify-between">
+            <!-- Panier 2A -->
+            <div class="bg-orange-950/40 border border-orange-600 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-orange-950/70 transition" onclick="filterByBasket('P2A')">
                 <div>
-                    <div class="flex justify-between items-start">
-                        <span class="text-xs font-black text-orange-400 uppercase">⚡ Panier 2A</span>
-                        <span id="countP2A" class="text-2xl font-black text-orange-300">0</span>
-                    </div>
-                    <span class="text-xs font-bold text-white block mt-1">Chaîne RCE + LPE avec KEV (sur ≥ 1 maillon)</span>
-                    <p class="text-[11px] text-slate-300 font-sans mt-1">Chaîne à 2 sauts avec KEV actif sur le point d'entrée applicatif ou sur le Kernel.</p>
+                    <span class="text-[10px] font-black text-orange-400 uppercase tracking-wider flex items-center gap-1">
+                        ⚡ Panier 2A
+                    </span>
+                    <span class="text-xs font-bold text-white block mt-1">RCE + LPE (avec KEV)</span>
+                    <span class="text-[10px] text-slate-300 block font-sans mt-1">Chaîne 2 sauts avec KEV actif sur RCE ou LPE</span>
                 </div>
-                <div class="mt-3 pt-2 border-t border-orange-900/60 text-[10px] text-orange-300 flex justify-between">
-                    <span>TARA : High/Medium</span>
-                    <span>Effort : Modéré</span>
+                <div class="flex justify-between items-end mt-2">
+                    <div id="kpiBasketP2A" class="text-2xl font-black text-orange-400">0</div>
+                    <span class="text-[10px] text-orange-300 font-sans">2 sauts</span>
                 </div>
             </div>
 
-            <div class="p-4 rounded-xl bg-orange-950/20 border border-orange-800 flex flex-col justify-between">
+            <!-- Panier 2B -->
+            <div class="bg-orange-950/20 border border-orange-800/80 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-orange-950/40 transition" onclick="filterByBasket('P2B')">
                 <div>
-                    <div class="flex justify-between items-start">
-                        <span class="text-xs font-bold text-orange-300 uppercase">🔗 Panier 2B</span>
-                        <span id="countP2B" class="text-2xl font-black text-orange-200">0</span>
-                    </div>
-                    <span class="text-xs font-bold text-white block mt-1">Chaîne RCE + LPE avec PoC (sur les deux)</span>
-                    <p class="text-[11px] text-slate-300 font-sans mt-1">RCE applicative + LPE locale avec PoCs publics disponibles pour les deux maillons.</p>
+                    <span class="text-[10px] font-bold text-orange-300 uppercase tracking-wider flex items-center gap-1">
+                        🔗 Panier 2B
+                    </span>
+                    <span class="text-xs font-bold text-slate-100 block mt-1">RCE + LPE (avec PoC)</span>
+                    <span class="text-[10px] text-slate-400 block font-sans mt-1">Chaîne 2 sauts avec PoCs publics sur les 2 maillons</span>
                 </div>
-                <div class="mt-3 pt-2 border-t border-orange-900/40 text-[10px] text-orange-400 flex justify-between">
-                    <span>TARA : Medium Feasibility</span>
-                    <span>Effort : Modéré</span>
+                <div class="flex justify-between items-end mt-2">
+                    <div id="kpiBasketP2B" class="text-2xl font-black text-orange-300">0</div>
+                    <span class="text-[10px] text-orange-300/80 font-sans">2 sauts</span>
                 </div>
             </div>
 
-            <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-600/70 flex flex-col justify-between">
+            <!-- Panier 3 -->
+            <div class="bg-amber-950/30 border border-amber-600/60 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-amber-950/50 transition" onclick="filterByBasket('P3')">
                 <div>
-                    <div class="flex justify-between items-start">
-                        <span class="text-xs font-bold text-amber-400 uppercase">🎯 Panier 3</span>
-                        <span id="countP3" class="text-2xl font-black text-amber-300">0</span>
-                    </div>
-                    <span class="text-xs font-bold text-white block mt-1">Primitive Isolée avec PoC (Orpheline)</span>
-                    <p class="text-[11px] text-slate-300 font-sans mt-1">RCE seule (sans LPE pour devenir root) ou LPE seule (sans accès réseau externe).</p>
+                    <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1">
+                        🎯 Panier 3
+                    </span>
+                    <span class="text-xs font-bold text-white block mt-1">Primitive Isolée</span>
+                    <span class="text-[10px] text-slate-400 block font-sans mt-1">PoC disponible mais primitive RCE ou LPE orpheline</span>
                 </div>
-                <div class="mt-3 pt-2 border-t border-amber-900/50 text-[10px] text-amber-400 flex justify-between">
-                    <span>TARA : Low Feasibility</span>
-                    <span>Effort : Élevé</span>
+                <div class="flex justify-between items-end mt-2">
+                    <div id="kpiBasketP3" class="text-2xl font-black text-amber-400">0</div>
+                    <span class="text-[10px] text-amber-300 font-sans">Bloqué</span>
                 </div>
             </div>
 
-            <div class="p-4 rounded-xl bg-slate-900 border border-slate-700 flex flex-col justify-between">
+            <!-- Panier 4 -->
+            <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-slate-900/80 transition" onclick="filterByBasket('P4')">
                 <div>
-                    <div class="flex justify-between items-start">
-                        <span class="text-xs font-bold text-slate-400 uppercase">🛡️ Panier 4</span>
-                        <span id="countP4" class="text-2xl font-black text-slate-300">0</span>
-                    </div>
-                    <span class="text-xs font-bold text-white block mt-1">Menaces Latentes & Hygiène Cyber</span>
-                    <p class="text-[11px] text-slate-400 font-sans mt-1">RCE théoriques sans exploit public, dénis de service (DoS), fuites mémoires, failles sans PoC.</p>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                        🛡️ Panier 4
+                    </span>
+                    <span class="text-xs font-bold text-slate-200 block mt-1 leading-tight">Menaces Latentes</span>
+                    <span class="text-[10px] text-slate-400 block font-sans mt-1">LPE sans exploit, DoS, Fuite d'infos, Sans PoC</span>
                 </div>
-                <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-slate-500 flex justify-between">
-                    <span>TARA : Very Low Feas.</span>
-                    <span>Effort : Extrême</span>
+                <div class="flex justify-between items-end mt-2">
+                    <div id="kpiBasketP4" class="text-2xl font-black text-slate-400">0</div>
+                    <span class="text-[10px] text-slate-400 font-sans">Hygiène</span>
                 </div>
             </div>
 
         </div>
     </section>
 
-    <!-- LIGNE 4 : LA GRILLE DE COTATION TARA ISO/SAE 21434 (LES 5 PARAMÈTRES DÉTAILLÉS) -->
-    <section class="card p-5">
-        <div class="mb-4">
-            <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                📊 4. Grille de Cotation TARA ISO/SAE 21434 (Annexe G) : Répartition par Paramètre
-            </h2>
-            <p class="text-xs text-slate-400">
-                Décomposition du potentiel d'attaque (Attack Potential). Nombre exact de vulnérabilités retenues dans chaque valeur de cotation.
-            </p>
+    <!-- SECTION 4 : TABLEAU DE COTATION TARA ISO/SAE 21434 (ANNEXE G) -->
+    <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
+            <div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    📊 Grille de Cotation TARA ISO/SAE 21434 (Annexe G : Attack Feasibility Rating)
+                </h2>
+                <p class="text-xs text-slate-400">
+                    Distribution exacte du nombre de vulnérabilités actives sur chaque valeur des 5 paramètres de cotation d'attaque et calcul du pire cas (Worst-case AFR).
+                </p>
+            </div>
+            <div id="worstCaseAfrBadge" class="p-2.5 rounded-lg border font-mono text-xs flex items-center gap-2">
+                <!-- Rempli en JS -->
+            </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div class="overflow-x-auto custom-scrollbar border border-brand-border rounded-lg">
+            <table class="w-full text-left border-collapse text-xs font-mono" id="taraGridTable">
+                <thead>
+                    <tr class="bg-slate-900 border-b border-brand-border text-slate-400 text-[11px] uppercase tracking-wider">
+                        <th class="p-3 w-48">Paramètre TARA (ISO 21434)</th>
+                        <th class="p-3 text-center">Niveau 1</th>
+                        <th class="p-3 text-center">Niveau 2</th>
+                        <th class="p-3 text-center">Niveau 3</th>
+                        <th class="p-3 text-center">Niveau 4</th>
+                        <th class="p-3 text-center">Niveau 5</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800" id="taraGridBody">
+                    <!-- Généré dynamiquement en JS -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- SECTION 5 : KPIS SYNTHÉTIQUES & SSVC -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="kpi-card rounded-xl p-4 flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Vulnérabilités</span>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">CVSS v4.0 / v3.x</span>
+                </div>
+                <div id="kpiTotalVulns" class="text-4xl font-black text-brand-blue my-2">0</div>
+            </div>
+            <div class="border-t border-brand-border/60 pt-2 mt-2">
+                <div class="text-[11px] font-semibold text-slate-400 mb-1">Répartition par Score CVSS :</div>
+                <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-xs">
+                    <div class="bg-slate-900/80 p-1 rounded border border-slate-800">
+                        <span class="block text-[9px] text-slate-400">[0 - 7]</span>
+                        <span id="kpiScoreLow" class="font-bold text-emerald-400">0</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-1 rounded border border-slate-800">
+                        <span class="block text-[9px] text-slate-400">]7 - 9]</span>
+                        <span id="kpiScoreMed" class="font-bold text-amber-400">0</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-1 rounded border border-slate-800">
+                        <span class="block text-[9px] text-slate-400">&gt; 9</span>
+                        <span id="kpiScoreHigh" class="font-bold text-rose-500">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-card rounded-xl p-4 flex flex-col justify-between">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Maturité Réelle d'Exploit</span>
+                <div class="mt-2 space-y-1.5">
+                    <div class="flex justify-between items-center text-xs bg-slate-900/60 p-1.5 rounded border border-slate-800">
+                        <span class="flex items-center gap-1.5 text-slate-300 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span> Présent CISA KEV
+                        </span>
+                        <span id="kpiKevCount" class="font-mono font-bold text-rose-400 text-sm">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs bg-slate-900/60 p-1.5 rounded border border-slate-800">
+                        <span class="flex items-center gap-1.5 text-slate-300 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-purple-400"></span> PoC Public Validé
+                        </span>
+                        <span id="kpiPocCount" class="font-mono font-bold text-purple-300 text-sm">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-brand-border/60 pt-2 mt-2">
+                <div class="flex justify-between items-center text-xs bg-red-950/40 p-1.5 rounded border border-red-900/50">
+                    <span class="text-red-300 font-semibold flex items-center gap-1">
+                        💀 Sur Composants Root Réseau
+                    </span>
+                    <span id="kpiRootVulnCount" class="font-mono font-black text-red-400 text-sm">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-card rounded-xl p-4 col-span-1 md:col-span-2 flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Synthèse Décisions SSVC Coordinateur</span>
+                <span id="vexExcludedKpi" class="text-[11px] text-purple-400 font-mono">0 exclus par VEX</span>
+            </div>
             
-            <!-- Paramètre 1 : Elapsed Time -->
-            <div class="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 flex flex-col justify-between">
-                <div>
-                    <span class="text-xs font-bold text-cyan-400 uppercase block mb-1">⏱️ 1. Elapsed Time</span>
-                    <span class="text-[10px] text-slate-400 block mb-3 font-sans">Temps requis pour exploiter</span>
-                    <div class="space-y-1.5 font-mono text-xs">
-                        <div class="flex justify-between p-1.5 bg-red-950/30 border border-red-900/40 rounded">
-                            <span class="text-[11px]">&lt; 1 jour [0 pt]</span>
-                            <b id="param_time_day" class="text-red-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-orange-950/30 border border-orange-900/40 rounded">
-                            <span class="text-[11px]">&lt; 1 sem. [1 pt]</span>
-                            <b id="param_time_week" class="text-orange-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-amber-950/20 border border-amber-900/30 rounded">
-                            <span class="text-[11px]">&lt; 1 mois [2 pts]</span>
-                            <b id="param_time_month" class="text-amber-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-blue-950/20 border border-blue-900/30 rounded">
-                            <span class="text-[11px]">&lt; 6 mois [4 pts]</span>
-                            <b id="param_time_6months" class="text-blue-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-slate-800/40 border border-slate-700/40 rounded">
-                            <span class="text-[11px]">&gt; 6 mois [17 pts]</span>
-                            <b id="param_time_years" class="text-slate-400">0</b>
-                        </div>
-                    </div>
+            <div class="grid grid-cols-4 gap-2 my-1">
+                <div class="text-center p-2 rounded-lg bg-red-950/40 border border-red-800">
+                    <div class="text-[10px] font-bold text-red-400 uppercase tracking-wider">Act</div>
+                    <div id="kpiAct" class="text-lg font-extrabold text-red-200 font-mono my-0.5">0</div>
+                    <div class="text-[9px] text-red-300/80">Action immédiate</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-amber-900/30 border border-amber-600/50">
+                    <div class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">Attend</div>
+                    <div id="kpiAttend" class="text-lg font-extrabold text-amber-300 font-mono my-0.5">0</div>
+                    <div class="text-[9px] text-amber-300/70">Prioritaire</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-yellow-900/30 border border-yellow-600/50">
+                    <div class="text-[10px] font-bold text-yellow-400 uppercase tracking-wider">Track*</div>
+                    <div id="kpiTrackStar" class="text-lg font-extrabold text-yellow-300 font-mono my-0.5">0</div>
+                    <div class="text-[9px] text-yellow-300/70">Surveillance</div>
+                </div>
+                <div class="text-center p-2 rounded-lg bg-blue-950/40 border border-blue-700/50">
+                    <div class="text-[10px] font-bold text-blue-400 uppercase tracking-wider">Track</div>
+                    <div id="kpiTrack" class="text-lg font-extrabold text-blue-300 font-mono my-0.5">0</div>
+                    <div class="text-[9px] text-blue-300/80">Routine</div>
                 </div>
             </div>
 
-            <!-- Paramètre 2 : Specialist Expertise -->
-            <div class="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 flex flex-col justify-between">
-                <div>
-                    <span class="text-xs font-bold text-purple-400 uppercase block mb-1">🧠 2. Expertise</span>
-                    <span class="text-[10px] text-slate-400 block mb-3 font-sans">Compétence requise</span>
-                    <div class="space-y-1.5 font-mono text-xs">
-                        <div class="flex justify-between p-1.5 bg-red-950/30 border border-red-900/40 rounded">
-                            <span class="text-[11px]">Layman [0 pt]</span>
-                            <b id="param_exp_layman" class="text-red-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-orange-950/30 border border-orange-900/40 rounded">
-                            <span class="text-[11px]">Proficient [3 pts]</span>
-                            <b id="param_exp_proficient" class="text-orange-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-blue-950/20 border border-blue-900/30 rounded">
-                            <span class="text-[11px]">Expert [6 pts]</span>
-                            <b id="param_exp_expert" class="text-blue-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-slate-800/40 border border-slate-700/40 rounded">
-                            <span class="text-[11px]">Multiple [8 pts]</span>
-                            <b id="param_exp_multiple" class="text-slate-400">0</b>
-                        </div>
-                    </div>
-                </div>
+            <div class="w-full bg-slate-900 rounded-full h-2 flex overflow-hidden border border-slate-800 mt-2">
+                <div id="barAct"       class="bg-red-600 h-full transition-all duration-300" style="width: 0%" title="Act"></div>
+                <div id="barAttend"    class="bg-amber-500 h-full transition-all duration-300" style="width: 0%" title="Attend"></div>
+                <div id="barTrackStar" class="bg-yellow-500 h-full transition-all duration-300" style="width: 0%" title="Track*"></div>
+                <div id="barTrack"     class="bg-blue-500 h-full transition-all duration-300" style="width: 0%" title="Track"></div>
             </div>
+        </div>
 
-            <!-- Paramètre 3 : Knowledge of Target -->
-            <div class="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 flex flex-col justify-between">
-                <div>
-                    <span class="text-xs font-bold text-amber-400 uppercase block mb-1">📖 3. Knowledge</span>
-                    <span class="text-[10px] text-slate-400 block mb-3 font-sans">Connaissance du système</span>
-                    <div class="space-y-1.5 font-mono text-xs">
-                        <div class="flex justify-between p-1.5 bg-red-950/30 border border-red-900/40 rounded">
-                            <span class="text-[11px]">Public [0 pt]</span>
-                            <b id="param_know_public" class="text-red-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-orange-950/30 border border-orange-900/40 rounded">
-                            <span class="text-[11px]">Restricted [3 pts]</span>
-                            <b id="param_know_restricted" class="text-orange-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-amber-950/20 border border-amber-900/30 rounded">
-                            <span class="text-[11px]">Sensitive [7 pts]</span>
-                            <b id="param_know_sensitive" class="text-amber-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-slate-800/40 border border-slate-700/40 rounded">
-                            <span class="text-[11px]">Critical [11 pts]</span>
-                            <b id="param_know_critical" class="text-slate-400">0</b>
-                        </div>
-                    </div>
-                </div>
+    </section>
+
+    <!-- SECTION 6 : LISTING DÉTAILLÉ DES VULNÉRABILITÉS -->
+    <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
+            <div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    📋 Listing des Vulnérabilités & Aiguillage par Panier
+                </h2>
+                <p class="text-xs text-slate-400">Positionnement exact dans l'arbre d'exploitation et SSVC.</p>
             </div>
+            
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                <input id="tableSearch" type="text" placeholder="🔍 Filtrer CVE, CPE..." 
+                       class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 font-mono outline-none focus:border-brand-blue w-full sm:w-44">
+                
+                <select id="filterBasket" class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 outline-none focus:border-brand-blue">
+                    <option value="ALL">Tous les Paniers (6)</option>
+                    <option value="P1A">🔥 Panier 1A : RCE Root (KEV)</option>
+                    <option value="P1B">💀 Panier 1B : RCE Root (PoC)</option>
+                    <option value="P2A">⚡ Panier 2A : RCE+LPE (avec KEV)</option>
+                    <option value="P2B">🔗 Panier 2B : RCE+LPE (avec PoC)</option>
+                    <option value="P3">🎯 Panier 3 : Isolée (avec PoC)</option>
+                    <option value="P4">🛡️ Panier 4 : Menaces Latentes</option>
+                </select>
 
-            <!-- Paramètre 4 : Window of Opportunity -->
-            <div class="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 flex flex-col justify-between">
-                <div>
-                    <span class="text-xs font-bold text-emerald-400 uppercase block mb-1">🚪 4. Window</span>
-                    <span class="text-[10px] text-slate-400 block mb-3 font-sans">Accès & Exposition</span>
-                    <div class="space-y-1.5 font-mono text-xs">
-                        <div class="flex justify-between p-1.5 bg-red-950/30 border border-red-900/40 rounded">
-                            <span class="text-[11px]">Unlimited [0 pt]</span>
-                            <b id="param_win_unlimited" class="text-red-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-orange-950/30 border border-orange-900/40 rounded">
-                            <span class="text-[11px]">Easy [1 pt]</span>
-                            <b id="param_win_easy" class="text-orange-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-amber-950/20 border border-amber-900/30 rounded">
-                            <span class="text-[11px]">Moderate [4 pts]</span>
-                            <b id="param_win_moderate" class="text-amber-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-slate-800/40 border border-slate-700/40 rounded">
-                            <span class="text-[11px]">Difficult [10 pts]</span>
-                            <b id="param_win_difficult" class="text-slate-400">0</b>
-                        </div>
-                    </div>
-                </div>
+                <select id="filterSSVC" class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 outline-none focus:border-brand-blue">
+                    <option value="ALL">Tous SSVC</option>
+                    <option value="Act">Act (Action immédiate)</option>
+                    <option value="Attend">Attend (Prioritaire)</option>
+                    <option value="Track*">Track* (Surveillance)</option>
+                    <option value="Track">Track (Routine)</option>
+                </select>
+
+                <select id="sortSelect" class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 outline-none focus:border-brand-blue">
+                    <option value="basket-asc">Tri : Criticité Panier (1A → 4)</option>
+                    <option value="score-desc">Tri : Score CVSS (↓)</option>
+                    <option value="ssvc-desc">Tri : SSVC (Act → Track)</option>
+                    <option value="cve-asc">Tri : CVE ID (A-Z)</option>
+                </select>
             </div>
+        </div>
 
-            <!-- Paramètre 5 : Equipment -->
-            <div class="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 flex flex-col justify-between">
-                <div>
-                    <span class="text-xs font-bold text-rose-400 uppercase block mb-1">🛠️ 5. Equipment</span>
-                    <span class="text-[10px] text-slate-400 block mb-3 font-sans">Matériel d'attaque requis</span>
-                    <div class="space-y-1.5 font-mono text-xs">
-                        <div class="flex justify-between p-1.5 bg-red-950/30 border border-red-900/40 rounded">
-                            <span class="text-[11px]">Standard [0 pt]</span>
-                            <b id="param_eq_standard" class="text-red-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-amber-950/20 border border-amber-900/30 rounded">
-                            <span class="text-[11px]">Specialized [4 pts]</span>
-                            <b id="param_eq_specialized" class="text-amber-300">0</b>
-                        </div>
-                        <div class="flex justify-between p-1.5 bg-slate-800/40 border border-slate-700/40 rounded">
-                            <span class="text-[11px]">Bespoke [7 pts]</span>
-                            <b id="param_eq_bespoke" class="text-slate-400">0</b>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+        <div class="overflow-x-auto custom-scrollbar border border-brand-border rounded-lg">
+            <table class="w-full text-left border-collapse" id="vulnTable">
+                <thead>
+                    <tr class="bg-slate-900/80 border-b border-brand-border text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
+                        <th class="p-3">CPE / CVE ID</th>
+                        <th class="p-3">Panier d'Attaque</th>
+                        <th class="p-3">Score CVSS</th>
+                        <th class="p-3">Maturité Exploit</th>
+                        <th class="p-3">Facteurs SSVC</th>
+                        <th class="p-3">Décision Finale</th>
+                    </tr>
+                </thead>
+                <tbody id="vulnBody" class="divide-y divide-slate-800/60 text-xs font-mono">
+                    <tr>
+                        <td colspan="6" class="p-6 text-center text-slate-500 font-sans italic">
+                            Aucune donnée chargée. Chargez une SBOM CycloneDX/SPDX, un fichier VEX ou lancez la démo ECU.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </section>
 
 </main>
 
+<!-- MODAL CONFIGURATION LISTE ROUGE SERVICES ROOT -->
+<div id="rootModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-brand-card border border-brand-border rounded-xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-brand-border pb-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                ⚙️ Configuration de la Liste Rouge (Services Root Réseau)
+            </h3>
+            <button onclick="toggleRootModal()" class="text-slate-400 hover:text-white text-lg font-mono">&times;</button>
+        </div>
+        <p class="text-xs text-slate-400">
+            Composants ou processus s'exécutant avec les privilèges root (UID 0) et écoutant sur les interfaces réseau (Cellulaire, Wi-Fi, Ethernet, SocketCAN).
+        </p>
+        <textarea id="rootServicesInput" rows="6" class="w-full bg-brand-dark border border-brand-border rounded-lg p-2.5 text-xs font-mono text-slate-200 outline-none focus:border-brand-blue"></textarea>
+        <div class="flex justify-end gap-2 pt-2">
+            <button onclick="resetRootServices()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-2 rounded-lg transition">
+                Réinitialiser par défaut
+            </button>
+            <button onclick="saveRootServices()" class="bg-cyan-700 hover:bg-cyan-600 text-white text-xs px-4 py-2 rounded-lg transition font-semibold">
+                Enregistrer
+            </button>
+        </div>
+    </div>
+</div>
+
+<footer class="mt-8 border-t border-brand-border pt-6 pb-8 text-xs text-slate-400">
+    <div class="text-center text-[11px] text-slate-500">
+        OOAC ECU Vulnerabilities & Attack Path Analyzer V5.0 • ISO/SAE 21434 TARA Engine • CISA Vulnrichment & SSVC v2.0 • CycloneDX & SPDX
+    </div>
+</footer>
+
 <script>
     const $ = id => document.getElementById(id);
+    let cisaKevData = [];
+    let globalAuditResults = [];
+    let vexExclusions = new Map(); // cveId -> { state, justification }
+    let pendingCpeList = [];
 
-    // 1. Liste Rouge Dynamique
+    // Liste Rouge des composants Root Réseau
     let ROOT_NETWORK_CPES = [
         'linux_kernel',
         'mdm9628',
@@ -537,494 +590,1510 @@
         'dlt-daemon'
     ];
 
-    let allLoadedVulns = [];
-    let activeEcuVulns = [];
-    let detectedComponents = [];
-
-    // Définition exhaustive des Paniers avec les paramètres TARA ISO 21434
-    const BASKET_DEFINITIONS = {
-        'P1A': {
-            code: 'P1A',
-            fullName: '🔥 Panier 1A : RCE Root Directe avec KEV (Arme Active)',
-            desc: 'Exploitation active in-the-wild sur service Root réseau (Contrôle direct en 1 saut).',
-            time: 'day',
-            exp: 'layman',
-            know: 'public',
-            win: 'unlimited',
-            eq: 'standard',
-            afr: 'High Feasibility / Very Low Effort',
-            points: '0 - 13 points',
-            severityRank: 6,
-            badgeClass: 'bg-red-950 text-red-200 border-red-600'
-        },
-        'P1B': {
-            code: 'P1B',
-            fullName: '💀 Panier 1B : RCE Root Directe avec PoC (Exploit Public Validé)',
-            desc: 'PoC public validé sur service Root réseau. Prise de contrôle directe en 1 saut sans KEV.',
-            time: 'day',
-            exp: 'proficient',
-            know: 'public',
-            win: 'easy',
-            eq: 'standard',
-            afr: 'High Feasibility / Low Effort',
-            points: '0 - 13 points',
-            severityRank: 5,
-            badgeClass: 'bg-red-950/80 text-red-300 border-red-800'
-        },
-        'P2A': {
-            code: 'P2A',
-            fullName: '⚡ Panier 2A : Chaîne RCE + LPE avec KEV (sur au moins un maillon)',
-            desc: 'Chaîne d\'attaque à 2 sauts avec KEV actif sur le point d\'entrée applicatif ou sur le Kernel.',
-            time: 'week',
-            exp: 'proficient',
-            know: 'restricted',
-            win: 'easy',
-            eq: 'standard',
-            afr: 'High / Medium Feasibility',
-            points: '0 - 13 points',
-            severityRank: 4,
-            badgeClass: 'bg-orange-950 text-orange-200 border-orange-600'
-        },
-        'P2B': {
-            code: 'P2B',
-            fullName: '🔗 Panier 2B : Chaîne RCE + LPE avec PoC (PoC sur les deux maillons)',
-            desc: 'RCE applicative + LPE locale avec PoCs publics disponibles pour les deux maillons.',
-            time: 'month',
-            exp: 'proficient',
-            know: 'sensitive',
-            win: 'moderate',
-            eq: 'standard',
-            afr: 'Medium Feasibility / Moderate Effort',
-            points: '14 - 19 points',
-            severityRank: 3,
-            badgeClass: 'bg-orange-950/60 text-orange-300 border-orange-800'
-        },
-        'P3': {
-            code: 'P3',
-            fullName: '🎯 Panier 3 : Primitive Isolée avec PoC (RCE ou LPE Orpheline)',
-            desc: 'PoC disponible mais chaîne bloquée (RCE sans LPE pour devenir root, ou LPE sans accès distant).',
-            time: '6months',
-            exp: 'expert',
-            know: 'critical',
-            win: 'difficult',
-            eq: 'specialized',
-            afr: 'Low Feasibility / High Effort',
-            points: '20 - 24 points',
-            severityRank: 2,
-            badgeClass: 'bg-amber-950 text-amber-300 border-amber-700'
-        },
-        'P4': {
-            code: 'P4',
-            fullName: '🛡️ Panier 4 : Menaces Latentes & Hygiène Cyber',
-            desc: 'RCE théoriques sans exploit public, dénis de service (DoS), fuites mémoires ou vulnérabilités sans PoC.',
-            time: 'years',
-            exp: 'multiple',
-            know: 'critical',
-            win: 'difficult',
-            eq: 'bespoke',
-            afr: 'Very Low Feasibility / High to Extreme Effort',
-            points: '≥ 25 points',
-            severityRank: 1,
-            badgeClass: 'bg-slate-800 text-slate-400 border-slate-700'
-        }
-    };
-
-    // Base de connaissances locale (Offline Fallback pour les composants clés IVC)
-    const KNOWN_IVC_VULNS = {
-        'linux_kernel': [
-            { cveId: 'CVE-2016-5195', desc: 'Dirty COW privilege escalation', isRoot: true, isRCE: false, isLPE: true, hasPoC: true, isKev: false, cvssStr: 'AV:L/AC:L/PR:N/UI:N/C:H/I:H/A:H', score: 8.4 },
-            { cveId: 'CVE-2017-6074', desc: 'DCCP double-free privilege escalation', isRoot: true, isRCE: false, isLPE: true, hasPoC: true, isKev: false, cvssStr: 'AV:L/AC:L/PR:N/UI:N/C:H/I:H/A:H', score: 7.8 }
+    // Base de Secours Intégrée pour Démo et Fallback NVD (ECU Automotive IVC2)
+    const OFFLINE_SBOM_CPE_DATABASE = {
+        "cpe:2.3:o:linux:linux_kernel:3.18.120:*:*:*:*:*:*:*": [
+            {
+                cveId: "CVE-2021-3493",
+                score: 7.8,
+                cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+                description: "Linux kernel overlayfs privilege escalation vulnerability allowing local users to gain root (UID 0).",
+                cwe: "CWE-269",
+                published: "2021-04-17",
+                exploitMaturity: "PoC" // Public PoC available
+            },
+            {
+                cveId: "CVE-2016-5195",
+                score: 7.8,
+                cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+                description: "Dirty COW (Copy-On-Write) race condition in mm/gup.c in Linux kernel allowing local root privilege escalation.",
+                cwe: "CWE-362",
+                published: "2016-11-10",
+                exploitMaturity: "Active" // In KEV
+            },
+            {
+                cveId: "CVE-2017-6074",
+                score: 7.8,
+                cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+                description: "Use-after-free in net/dccp/input.c in Linux kernel allows local root privilege escalation.",
+                cwe: "CWE-416",
+                published: "2017-02-27",
+                exploitMaturity: "PoC"
+            }
         ],
-        'dnsmasq': [
-            { cveId: 'CVE-2020-25681', desc: 'DNSpooq heap buffer overflow RCE', isRoot: true, isRCE: true, isLPE: false, hasPoC: true, isKev: false, cvssStr: 'AV:N/AC:L/PR:N/UI:N/C:H/I:H/A:H', score: 8.1 },
-            { cveId: 'CVE-2020-25682', desc: 'DNSpooq buffer overflow RCE', isRoot: true, isRCE: true, isLPE: false, hasPoC: true, isKev: false, cvssStr: 'AV:N/AC:L/PR:N/UI:N/C:H/I:H/A:H', score: 8.1 }
+        "cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*": [
+            {
+                cveId: "CVE-2017-14491",
+                score: 9.8,
+                cvssVersion: "v3.0",
+                vectorString: "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                description: "DNSmasq before 2.78 heap-based buffer overflow in DNS response handling allowing remote code execution as root.",
+                cwe: "CWE-122",
+                published: "2017-10-04",
+                exploitMaturity: "PoC"
+            },
+            {
+                cveId: "CVE-2020-25684",
+                score: 8.1,
+                cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                description: "DNSpooq DNS cache poisoning vulnerability leading to man-in-the-middle attacks.",
+                cwe: "CWE-330",
+                published: "2021-01-20",
+                exploitMaturity: "PoC"
+            }
         ],
-        'busybox': [
-            { cveId: 'CVE-2016-2148', desc: 'OPT_W integer overflow in udhcp', isRoot: true, isRCE: true, isLPE: false, hasPoC: false, isKev: false, cvssStr: 'AV:N/AC:L/PR:N/UI:N/C:H/I:H/A:H', score: 9.8 }
+        "cpe:2.3:a:strongswan:strongswan:5.9.10:*:*:*:*:*:*:*": [
+            {
+                cveId: "CVE-2023-41913",
+                score: 9.8,
+                cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                description: "Buffer overflow in strongSwan charon daemon X.509 certificate parsing allowing remote code execution as root.",
+                cwe: "CWE-120",
+                published: "2023-09-15",
+                exploitMaturity: "PoC"
+            }
         ],
-        'strongswan': [
-            { cveId: 'CVE-2023-41913', desc: 'Certificate verification bypass', isRoot: true, isRCE: true, isLPE: false, hasPoC: true, isKev: false, cvssStr: 'AV:N/AC:L/PR:N/UI:N/C:H/I:H/A:H', score: 9.8 }
+        "cpe:2.3:a:busybox:busybox:1.24.1:*:*:*:*:*:*:*": [
+            {
+                cveId: "CVE-2016-2148",
+                score: 7.5,
+                cvssVersion: "v3.0",
+                vectorString: "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                description: "Heap-based buffer overflow in busybox OPTION_6RD parsing in udhcp client causing Denial of Service.",
+                cwe: "CWE-122",
+                published: "2016-03-12",
+                exploitMaturity: "None" // Aucun exploit public
+            },
+            {
+                cveId: "CVE-2018-1000517",
+                score: 7.8,
+                cvssVersion: "v3.0",
+                vectorString: "CVSS:3.0/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+                description: "Busybox buffer overflow in wget applet during redirect parsing.",
+                cwe: "CWE-119",
+                published: "2018-06-26",
+                exploitMaturity: "PoC"
+            }
+        ],
+        "cpe:2.3:h:qualcomm:mdm9628:*:*:*:*:*:*:*:*": [
+            {
+                cveId: "CVE-2020-11292",
+                score: 9.8,
+                cvssVersion: "v3.1",
+                vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                description: "Qualcomm Snapdragon Modem memory corruption vulnerability in cellular baseband processing.",
+                cwe: "CWE-787",
+                published: "2021-06-09",
+                exploitMaturity: "Active" // KEV
+            }
         ]
     };
 
-    function renderRootCpeTags() {
-        const c = $("rootCpeTags");
-        c.innerHTML = ROOT_NETWORK_CPES.map((cpe, idx) => `
-            <span class="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-red-950/70 border border-red-800 text-red-300">
-                ${cpe}
-                <button onclick="removeRootCpe(${idx})" class="text-red-400 hover:text-white ml-1 font-bold">&times;</button>
-            </span>
-        `).join('');
-    }
+    const CISA_COORDINATOR_MAPPING = [
+        { E: 'Active', A: 'Yes', TI: 'Total',   PE: 'High', outcome: 'Act' },
+        { E: 'Active', A: 'Yes', TI: 'Total',   PE: 'Low',  outcome: 'Act' },
+        { E: 'Active', A: 'Yes', TI: 'Partial', PE: 'High', outcome: 'Act' },
+        { E: 'Active', A: 'Yes', TI: 'Partial', PE: 'Low',  outcome: 'Attend' },
+        { E: 'Active', A: 'No',  TI: 'Total',   PE: 'High', outcome: 'Act' },
+        { E: 'Active', A: 'No',  TI: 'Total',   PE: 'Low',  outcome: 'Attend' },
+        { E: 'Active', A: 'No',  TI: 'Partial', PE: 'High', outcome: 'Attend' },
+        { E: 'Active', A: 'No',  TI: 'Partial', PE: 'Low',  outcome: 'Attend' },
 
-    window.removeRootCpe = idx => {
-        ROOT_NETWORK_CPES.splice(idx, 1);
-        renderRootCpeTags();
-        reprocessAll();
-    };
+        { E: 'PoC',    A: 'Yes', TI: 'Total',   PE: 'High', outcome: 'Act' },
+        { E: 'PoC',    A: 'Yes', TI: 'Total',   PE: 'Low',  outcome: 'Attend' },
+        { E: 'PoC',    A: 'Yes', TI: 'Partial', PE: 'High', outcome: 'Attend' },
+        { E: 'PoC',    A: 'Yes', TI: 'Partial', PE: 'Low',  outcome: 'Track*' },
+        { E: 'PoC',    A: 'No',  TI: 'Total',   PE: 'High', outcome: 'Attend' },
+        { E: 'PoC',    A: 'No',  TI: 'Total',   PE: 'Low',  outcome: 'Track*' },
+        { E: 'PoC',    A: 'No',  TI: 'Partial', PE: 'High', outcome: 'Track*' },
+        { E: 'PoC',    A: 'No',  TI: 'Partial', PE: 'Low',  outcome: 'Track' },
 
-    $("btnAddRootCpe").onclick = () => {
-        const val = $("newRootCpeInput").value.trim().toLowerCase();
-        if (val && !ROOT_NETWORK_CPES.includes(val)) {
-            ROOT_NETWORK_CPES.push(val);
-            $("newRootCpeInput").value = "";
-            renderRootCpeTags();
-            reprocessAll();
+        { E: 'None',   A: 'Yes', TI: 'Total',   PE: 'High', outcome: 'Attend' },
+        { E: 'None',   A: 'Yes', TI: 'Total',   PE: 'Low',  outcome: 'Track*' },
+        { E: 'None',   A: 'Yes', TI: 'Partial', PE: 'High', outcome: 'Track*' },
+        { E: 'None',   A: 'Yes', TI: 'Partial', PE: 'Low',  outcome: 'Track' },
+        { E: 'None',   A: 'No',  TI: 'Total',   PE: 'High', outcome: 'Track*' },
+        { E: 'None',   A: 'No',  TI: 'Total',   PE: 'Low',  outcome: 'Track' },
+        { E: 'None',   A: 'No',  TI: 'Partial', PE: 'High', outcome: 'Track' },
+        { E: 'None',   A: 'No',  TI: 'Partial', PE: 'Low',  outcome: 'Track' }
+    ];
+
+    window.onload = async () => {
+        initRootServices();
+        try {
+            const resp = await fetch('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json');
+            if (resp.ok) {
+                const data = await resp.json();
+                cisaKevData = data.vulnerabilities || [];
+                console.log(`CISA KEV chargé : ${cisaKevData.length} vulnérabilités.`);
+            }
+        } catch(e) { 
+            console.warn("CISA KEV en ligne non accessible (utilisation du cache interne):", e); 
         }
+        renderTaraGrid();
     };
 
-    function isRootNetwork(cpe) {
-        if (!cpe) return false;
-        const s = cpe.toLowerCase();
-        return ROOT_NETWORK_CPES.some(k => s.includes(k));
+    function initRootServices() {
+        $("rootServicesInput").value = ROOT_NETWORK_CPES.join('\n');
     }
 
-    // Gestion de l'Import Intelligent (SBOM vs VEX)
-    $("fileInput").onchange = e => {
+    function toggleRootModal() {
+        $("rootModal").classList.toggle("hidden");
+    }
+
+    function resetRootServices() {
+        ROOT_NETWORK_CPES = ['linux_kernel', 'mdm9628', 'dnsmasq', 'dhcpcd', 'strongswan', 'wpa_supplicant', 'busybox', 'dlt-daemon'];
+        initRootServices();
+    }
+
+    function saveRootServices() {
+        const lines = $("rootServicesInput").value.split('\n').map(s => s.trim().toLowerCase()).filter(Boolean);
+        if (lines.length > 0) {
+            ROOT_NETWORK_CPES = lines;
+        }
+        toggleRootModal();
+        if (globalAuditResults.length > 0) {
+            recalculateAudit();
+        }
+    }
+
+    function isRootNetworkComponent(cpe) {
+        if (!cpe) return false;
+        const c = cpe.toLowerCase();
+        return ROOT_NETWORK_CPES.some(k => c.includes(k));
+    }
+
+    function checkRCE(cvssData, desc = '', cwe = '') {
+        const av = (cvssData.attackVector || cvssData.AV || '').toUpperCase();
+        const c = (cvssData.confidentialityImpact || cvssData.VC || '').toUpperCase();
+        const i = (cvssData.integrityImpact || cvssData.VI || '').toUpperCase();
+        
+        const isNetwork = (av === 'NETWORK' || av === 'ADJACENT' || av === 'ADJACENT_NETWORK');
+        const isHighImpact = (c === 'HIGH' || i === 'HIGH');
+        
+        const d = desc.toLowerCase();
+        const rceKeywords = d.includes('remote code execution') || d.includes('execute arbitrary code') || d.includes('command injection') || d.includes('buffer overflow');
+        const rceCwes = ['cwe-119', 'cwe-120', 'cwe-122', 'cwe-787', 'cwe-78', 'cwe-94', 'cwe-416', 'cwe-502'];
+        const hasRceCwe = rceCwes.some(x => cwe.toLowerCase().includes(x));
+
+        return isNetwork && (isHighImpact || rceKeywords || hasRceCwe);
+    }
+
+    function checkLPE(cvssData, cpe = '', desc = '', cwe = '') {
+        const av = (cvssData.attackVector || cvssData.AV || '').toUpperCase();
+        const isLocal = (av === 'LOCAL');
+        const isKernel = cpe.toLowerCase().includes('linux_kernel');
+        
+        const d = desc.toLowerCase();
+        const lpeKeywords = d.includes('privilege escalation') || d.includes('gain root') || d.includes('gain privileges') || d.includes('elevation of privilege');
+        const lpeCwes = ['cwe-269', 'cwe-264', 'cwe-284', 'cwe-732', 'cwe-416'].some(x => cwe.toLowerCase().includes(x));
+
+        return (isLocal || isKernel) && (lpeKeywords || lpeCwes || isKernel);
+    }
+
+    function getVulnrichmentUrl(cveId) {
+        const match = cveId.match(/CVE-(\d{4})-(\d+)/);
+        if (!match) return null;
+        const year = match[1];
+        const numStr = match[2];
+        let tranche = '0xxx';
+        if (numStr.length >= 4) {
+            tranche = numStr.substring(0, numStr.length - 3) + 'xxx';
+        }
+        return `https://raw.githubusercontent.com/cisagov/vulnrichment/main/${year}/${tranche}/${cveId}.json`;
+    }
+
+    async function fetchCisaEnrichment(cveId) {
+        const url = getVulnrichmentUrl(cveId);
+        if (!url) return null;
+        try {
+            const resp = await fetch(url);
+            if (!resp.ok) return null;
+            const data = await resp.json();
+            return parseCisaAdp(data, cveId);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function parseCisaAdp(cveJson, cveId) {
+        const adpContainers = cveJson.containers?.adp || [];
+        const cisaAdp = adpContainers.find(c => 
+            c.providerMetadata?.shortName === 'cisa' || 
+            c.providerMetadata?.shortName === 'CISA-ADP' || 
+            (c.title && c.title.toLowerCase().includes('cisa')) ||
+            c.metrics
+        );
+        if (!cisaAdp) return null;
+
+        let ssvcContent = null;
+        let enrichedCvss = null;
+        let enrichedCwe = null;
+
+        if (cisaAdp.metrics) {
+            cisaAdp.metrics.forEach(m => {
+                if (m.type === 'ssvc' && m.content) ssvcContent = m.content;
+                if (m.cvssV4_0 || m.cvssV3_1 || m.cvssV3_0) {
+                    enrichedCvss = m.cvssV4_0 || m.cvssV3_1 || m.cvssV3_0;
+                }
+            });
+        }
+        if (cisaAdp.problemTypes) enrichedCwe = cisaAdp.problemTypes;
+
+        return {
+            enriched: true,
+            ssvc: ssvcContent,
+            cvss: enrichedCvss,
+            cwe: enrichedCwe,
+            dateUpdated: cisaAdp.providerMetadata?.dateUpdated || 'N/A'
+        };
+    }
+
+    function evaluateSSVC(cveId, cvssData, isPubliclyExposed, cisaEnrichment = null, overrideExploit = null) {
+        const isKev = cisaKevData.some(v => v.cveID === cveId) || (overrideExploit === 'Active');
+        
+        let exploitationKey = 'None';
+        if (isKev) {
+            exploitationKey = 'Active';
+        } else if (overrideExploit) {
+            exploitationKey = overrideExploit;
+        } else if (cisaEnrichment?.ssvc?.options) {
+            const expOpt = cisaEnrichment.ssvc.options.find(o => o.exploitation || o.category === 'exploitation');
+            if (expOpt && expOpt.value) {
+                const val = expOpt.value.toLowerCase();
+                if (val.includes('active')) exploitationKey = 'Active';
+                else if (val.includes('poc')) exploitationKey = 'PoC';
+            }
+        }
+
+        const av = cvssData.attackVector || cvssData.AV || '';
+        const ac = cvssData.attackComplexity || cvssData.AC || '';
+        const pr = cvssData.privilegesRequired || cvssData.PR || '';
+        const ui = cvssData.userInteraction || cvssData.UI || '';
+
+        const isAutomatable = (av.toUpperCase() === 'NETWORK' && 
+                               (ac.toUpperCase() === 'LOW' || ac.toUpperCase() === 'L') && 
+                               (pr.toUpperCase() === 'NONE' || pr.toUpperCase() === 'N') && 
+                               (ui.toUpperCase() === 'NONE' || ui.toUpperCase() === 'N'));
+        const autoKey = isAutomatable ? 'Yes' : 'No';
+
+        const c = cvssData.confidentialityImpact || cvssData.VC || '';
+        const i = cvssData.integrityImpact || cvssData.VI || '';
+        const a = cvssData.availabilityImpact || cvssData.VA || '';
+
+        const isTotalImpact = (c.toUpperCase() === 'HIGH' && i.toUpperCase() === 'HIGH' && a.toUpperCase() === 'HIGH');
+        const tiKey = isTotalImpact ? 'Total' : 'Partial';
+        const peKey = isPubliclyExposed ? 'High' : 'Low';
+
+        const rule = CISA_COORDINATOR_MAPPING.find(r => 
+            r.E === exploitationKey && r.A === autoKey && r.TI === tiKey && r.PE === peKey
+        );
+
+        // Validation stricte du PoC : REQUIERT E=PoC ou E=Active ou isKev. JAMAIS isAutomatable seul !
+        const hasValidPoc = (exploitationKey === 'PoC' || exploitationKey === 'Active' || isKev);
+
+        return {
+            outcome: rule ? rule.outcome : 'Track',
+            isKev,
+            isAutomatable,
+            isTotalImpact,
+            hasPoC: hasValidPoc,
+            decisionPoints: { E: exploitationKey, A: autoKey, TI: tiKey, PE: peKey }
+        };
+    }
+
+    // Aiguillage dans les 6 Paniers d'Exploitation (KEV vs PoC vs VEX)
+    function assignAttackBaskets(results) {
+        // Ne considérer que les vulnérabilités actives (non exclues par le VEX)
+        const activeResults = results.filter(r => !r.isVexExcluded);
+
+        const globalKevLpe = activeResults.some(r => r.isLPE && r.ssvc.isKev);
+        const globalPocLpe = activeResults.some(r => r.isLPE && (r.ssvc.hasPoC || r.ssvc.isKev));
+        const globalKevRce = activeResults.some(r => r.isRCE && r.ssvc.isKev);
+        const globalPocRce = activeResults.some(r => r.isRCE && (r.ssvc.hasPoC || r.ssvc.isKev));
+
+        results.forEach(r => {
+            if (r.isVexExcluded) {
+                r.basket = 'VEX_EXCLUDED';
+                r.basketTitle = '🛡️ VEX Exclu (Non Applicable / Fixed)';
+                r.basketDesc = `Vulnérabilité neutralisée selon le VEX (${r.vexJustification || 'Code non atteignable ou corrigé'}).`;
+                r.tara = getTaraQuotation('P4');
+                return;
+            }
+
+            const isKev = r.ssvc.isKev;
+            const hasPoc = r.ssvc.hasPoC; // Strictement validé par E === 'PoC' ou 'Active'
+
+            // 1. RCE ROOT DIRECTE
+            if (r.isRoot && r.isRCE) {
+                if (isKev) {
+                    r.basket = 'P1A';
+                    r.basketTitle = '🔥 Panier 1A : RCE Root Directe avec KEV (Arme Active)';
+                    r.basketDesc = 'Exploit militarisé circulant activement. Prise de contrôle totale instantanée (UID 0, Bus CAN, Modem).';
+                    r.tara = getTaraQuotation('P1A');
+                    return;
+                } else if (hasPoc) {
+                    r.basket = 'P1B';
+                    r.basketTitle = '💀 Panier 1B : RCE Root Directe avec PoC (Exploit Public Validé)';
+                    r.basketDesc = 'PoC public validé sur service root réseau. Prise de contrôle directe à 1 saut sans escalade.';
+                    r.tara = getTaraQuotation('P1B');
+                    return;
+                }
+            }
+
+            // 2. CHAÎNE RCE + LPE (2 SAUTS)
+            // Cas 2A : Au moins l'une des deux vulnérabilités est dans le KEV
+            if (r.isRCE && !r.isRoot && hasPoc && globalPocLpe && (isKev || globalKevLpe)) {
+                r.basket = 'P2A';
+                r.basketTitle = '⚡ Panier 2A : Chaîne RCE + LPE avec KEV (sur au moins un maillon)';
+                r.basketDesc = 'RCE applicative pivotant vers une LPE kernel armée sous KEV.';
+                r.tara = getTaraQuotation('P2A');
+                return;
+            }
+            if (r.isLPE && hasPoc && globalPocRce && (isKev || globalKevRce)) {
+                r.basket = 'P2A';
+                r.basketTitle = '⚡ Panier 2A : Chaîne RCE + LPE avec KEV (sur au moins un maillon)';
+                r.basketDesc = 'Maillon LPE noyau chaînable avec une RCE sous KEV actif.';
+                r.tara = getTaraQuotation('P2A');
+                return;
+            }
+
+            // Cas 2B : Chaîne avec PoCs publics sur les deux maillons (sans KEV)
+            if (r.isRCE && !r.isRoot && hasPoc && globalPocLpe) {
+                r.basket = 'P2B';
+                r.basketTitle = '🔗 Panier 2B : Chaîne RCE + LPE avec PoC (PoC sur les deux maillons)';
+                r.basketDesc = 'RCE applicative + LPE locale avec PoCs publics disponibles (Attaque à 2 sauts).';
+                r.tara = getTaraQuotation('P2B');
+                return;
+            }
+            if (r.isLPE && hasPoc && globalPocRce) {
+                r.basket = 'P2B';
+                r.basketTitle = '🔗 Panier 2B : Chaîne RCE + LPE avec PoC (PoC sur les deux maillons)';
+                r.basketDesc = 'Maillon LPE noyau chaînable avec une RCE applicative disposant de PoC.';
+                r.tara = getTaraQuotation('P2B');
+                return;
+            }
+
+            // 3. PRIMITIVES ISOLÉES AVEC POC (RCE ou LPE Orpheline)
+            if ((r.isRCE && hasPoc && !globalPocLpe) || (r.isLPE && hasPoc && !globalPocRce)) {
+                r.basket = 'P3';
+                r.basketTitle = '🎯 Panier 3 : Primitive Isolée avec PoC (RCE ou LPE Orpheline)';
+                r.basketDesc = r.isRCE 
+                    ? 'Foothold applicatif seul (aucune LPE présente sur l\'ECU pour devenir root).'
+                    : 'Élévation de privilège locale seule (aucun vecteur d\'entrée réseau pour l\'activer).';
+                r.tara = getTaraQuotation('P3');
+                return;
+            }
+
+            // 4. MENACES LATENTES & HYGIÈNE CYBER
+            r.basket = 'P4';
+            r.basketTitle = '🛡️ Panier 4 : Menaces Latentes & Hygiène Cyber';
+            r.basketDesc = 'LPE sans exploit, Déni de service (DoS), fuite mémoire ou vulnérabilités sans PoC.';
+            r.tara = getTaraQuotation('P4');
+        });
+
+        return { hasGlobalLpe: globalPocLpe, hasGlobalKev: (globalKevLpe || globalKevRce) };
+    }
+
+    // Référentiel TARA ISO/SAE 21434 (Annexe G)
+    function getTaraQuotation(basket) {
+        switch(basket) {
+            case 'P1A':
+                return {
+                    elapsedTime: { label: '< 1 day', pts: 0, key: 'time_day' },
+                    expertise: { label: 'Layman', pts: 0, key: 'exp_layman' },
+                    knowledge: { label: 'Public', pts: 0, key: 'know_public' },
+                    opportunity: { label: 'Unlimited', pts: 0, key: 'opp_unlimited' },
+                    equipment: { label: 'Standard', pts: 0, key: 'eq_standard' },
+                    totalPts: 0,
+                    rating: 'High Feasibility / Very Low Effort',
+                    color: 'text-red-400',
+                    bg: 'bg-red-950 border-red-600'
+                };
+            case 'P1B':
+                return {
+                    elapsedTime: { label: '< 1 day', pts: 0, key: 'time_day' },
+                    expertise: { label: 'Proficient', pts: 3, key: 'exp_proficient' },
+                    knowledge: { label: 'Public', pts: 0, key: 'know_public' },
+                    opportunity: { label: 'Easy', pts: 1, key: 'opp_easy' },
+                    equipment: { label: 'Standard', pts: 0, key: 'eq_standard' },
+                    totalPts: 4,
+                    rating: 'High Feasibility / Low Effort',
+                    color: 'text-red-300',
+                    bg: 'bg-red-950/80 border-red-800'
+                };
+            case 'P2A':
+                return {
+                    elapsedTime: { label: '< 1 week', pts: 1, key: 'time_week' },
+                    expertise: { label: 'Proficient', pts: 3, key: 'exp_proficient' },
+                    knowledge: { label: 'Restricted', pts: 3, key: 'know_restricted' },
+                    opportunity: { label: 'Easy', pts: 1, key: 'opp_easy' },
+                    equipment: { label: 'Standard', pts: 0, key: 'eq_standard' },
+                    totalPts: 8,
+                    rating: 'High / Medium Feasibility',
+                    color: 'text-orange-400',
+                    bg: 'bg-orange-950 border-orange-600'
+                };
+            case 'P2B':
+                return {
+                    elapsedTime: { label: '< 1 month', pts: 2, key: 'time_month' },
+                    expertise: { label: 'Proficient', pts: 3, key: 'exp_proficient' },
+                    knowledge: { label: 'Sensitive', pts: 7, key: 'know_sensitive' },
+                    opportunity: { label: 'Moderate', pts: 4, key: 'opp_moderate' },
+                    equipment: { label: 'Standard', pts: 0, key: 'eq_standard' },
+                    totalPts: 16,
+                    rating: 'Medium Feasibility / Moderate Effort',
+                    color: 'text-orange-300',
+                    bg: 'bg-orange-950/60 border-orange-800'
+                };
+            case 'P3':
+                return {
+                    elapsedTime: { label: '> 1 month', pts: 4, key: 'time_6months' },
+                    expertise: { label: 'Expert', pts: 6, key: 'exp_expert' },
+                    knowledge: { label: 'Critical', pts: 11, key: 'know_critical' },
+                    opportunity: { label: 'Difficult', pts: 10, key: 'opp_difficult' },
+                    equipment: { label: 'Specialized', pts: 4, key: 'eq_specialized' },
+                    totalPts: 35,
+                    rating: 'Low Feasibility / High Effort',
+                    color: 'text-amber-400',
+                    bg: 'bg-amber-950 border-amber-600'
+                };
+            case 'P4':
+            default:
+                return {
+                    elapsedTime: { label: '> 6 months', pts: 17, key: 'time_more6months' },
+                    expertise: { label: 'Multiple Experts', pts: 8, key: 'exp_multiple' },
+                    knowledge: { label: 'Critical', pts: 11, key: 'know_critical' },
+                    opportunity: { label: 'Difficult', pts: 10, key: 'opp_difficult' },
+                    equipment: { label: 'Bespoke', pts: 7, key: 'eq_bespoke' },
+                    totalPts: 53,
+                    rating: 'Very Low Feasibility / Extreme Effort',
+                    color: 'text-slate-400',
+                    bg: 'bg-slate-900 border-slate-700'
+                };
+        }
+    }
+
+    // Extraction universelle de composants depuis SBOM (CycloneDX / SPDX / cpeList)
+    function extractComponentsFromSBOM(data) {
+        let cpes = [];
+        
+        // 1. CycloneDX JSON
+        if (data.components && Array.isArray(data.components)) {
+            data.components.forEach(comp => {
+                if (comp.cpe) {
+                    cpes.push(comp.cpe);
+                } else if (comp.purl) {
+                    const p = comp.purl.toLowerCase();
+                    if (p.includes('linux-kernel') || p.includes('kernel')) {
+                        cpes.push(`cpe:2.3:o:linux:linux_kernel:${comp.version || '*'}:*:*:*:*:*:*:*`);
+                    } else if (p.includes('dnsmasq')) {
+                        cpes.push(`cpe:2.3:a:thekelleys:dnsmasq:${comp.version || '*'}:*:*:*:*:*:*:*`);
+                    } else if (p.includes('strongswan')) {
+                        cpes.push(`cpe:2.3:a:strongswan:strongswan:${comp.version || '*'}:*:*:*:*:*:*:*`);
+                    } else if (p.includes('busybox')) {
+                        cpes.push(`cpe:2.3:a:busybox:busybox:${comp.version || '*'}:*:*:*:*:*:*:*`);
+                    } else {
+                        cpes.push(`cpe:2.3:a:*:${comp.name}:${comp.version || '*'}:*:*:*:*:*:*:*`);
+                    }
+                } else if (comp.name) {
+                    const n = comp.name.toLowerCase();
+                    const v = comp.version || '*';
+                    if (n.includes('kernel')) cpes.push(`cpe:2.3:o:linux:linux_kernel:${v}:*:*:*:*:*:*:*`);
+                    else if (n.includes('dnsmasq')) cpes.push(`cpe:2.3:a:thekelleys:dnsmasq:${v}:*:*:*:*:*:*:*`);
+                    else if (n.includes('strongswan')) cpes.push(`cpe:2.3:a:strongswan:strongswan:${v}:*:*:*:*:*:*:*`);
+                    else if (n.includes('busybox')) cpes.push(`cpe:2.3:a:busybox:busybox:${v}:*:*:*:*:*:*:*`);
+                    else cpes.push(`cpe:2.3:a:*:${comp.name}:${v}:*:*:*:*:*:*:*`);
+                }
+            });
+        }
+        
+        // 2. SPDX JSON
+        if (data.packages && Array.isArray(data.packages)) {
+            data.packages.forEach(pkg => {
+                const cpeRef = pkg.externalRefs?.find(r => r.referenceType && r.referenceType.toLowerCase().includes('cpe'));
+                if (cpeRef && cpeRef.referenceLocator) {
+                    cpes.push(cpeRef.referenceLocator);
+                } else if (pkg.name) {
+                    cpes.push(`cpe:2.3:a:*:${pkg.name}:${pkg.versionInfo || '*'}:*:*:*:*:*:*:*`);
+                }
+            });
+        }
+
+        // 3. Format natif cpeList
+        if (data.cpeList && Array.isArray(data.cpeList)) {
+            cpes = cpes.concat(data.cpeList);
+        }
+
+        // 4. Tableau brut
+        if (Array.isArray(data) && typeof data[0] === 'string') {
+            cpes = cpes.concat(data);
+        }
+
+        return [...new Set(cpes.map(c => c.trim()).filter(Boolean))];
+    }
+
+    // Extraction des exclusions VEX (CycloneDX VEX / OpenVEX / CSAF)
+    function extractVexData(data) {
+        let vexMap = new Map();
+
+        // CycloneDX VEX : data.vulnerabilities
+        if (data.vulnerabilities && Array.isArray(data.vulnerabilities)) {
+            data.vulnerabilities.forEach(v => {
+                const cveId = v.id || v.cveId;
+                const state = v.analysis?.state?.toLowerCase() || '';
+                const justification = v.analysis?.justification || v.analysis?.detail || state;
+                if (cveId && (state.includes('not_affected') || state.includes('fixed') || state.includes('false_positive') || state.includes('resolved'))) {
+                    vexMap.set(cveId, { state, justification });
+                }
+            });
+        }
+
+        // OpenVEX / CSAF : data.statements
+        if (data.statements && Array.isArray(data.statements)) {
+            data.statements.forEach(st => {
+                const cveId = st.vulnerability?.name || st.vulnerability?.id;
+                const status = (st.status || '').toLowerCase();
+                const justification = st.justification || st.impact_statement || status;
+                if (cveId && (status.includes('not_affected') || status.includes('fixed') || status.includes('false_positive'))) {
+                    vexMap.set(cveId, { state: status, justification });
+                }
+            });
+        }
+
+        return vexMap;
+    }
+
+    // Exécution du Scan SBOM avec Fallback Intelligent & CISA Vulnrichment
+    async function runAudit(list) {
+        globalAuditResults = [];
+        $("vulnBody").innerHTML = "";
+        $("progressContainer").classList.remove("hidden");
+        $("btnRunFile").classList.add("hidden");
+        $("fileStatus").classList.add("hidden");
+
+        const isPubliclyExposed = $("peToggle").checked;
+        const severityThreshold = parseFloat($("severityThreshold").value);
+        const useVexFilter = $("vexFilterToggle").checked;
+
+        let candidateVulns = [];
+
+        for (let i = 0; i < list.length; i++) {
+            const cpe = list[i].trim();
+            if(!cpe) continue;
+
+            $("progressInner").style.width = `${((i + 1) / list.length) * 45}%`;
+            $("progressText").textContent = `Scan CPE ${i + 1}/${list.length}`;
+            $("statusUpdate").textContent = `Interrogation NVD / Base : ${cpe}`;
+
+            let foundInNvd = false;
+
+            // Tentative NVD API en direct
+            try {
+                const resp = await fetch(`https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(cpe)}`, {
+                    signal: AbortSignal.timeout(4000)
+                });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data.vulnerabilities && data.vulnerabilities.length > 0) {
+                        foundInNvd = true;
+                        for (const item of data.vulnerabilities) {
+                            const cve = item.cve;
+                            const metrics = cve.metrics;
+                            let cvssData = metrics?.cvssMetricV40?.[0]?.cvssData || 
+                                           metrics?.cvssMetricV31?.[0]?.cvssData || 
+                                           metrics?.cvssMetricV30?.[0]?.cvssData;
+
+                            if (!cvssData) continue;
+                            const score = cvssData.baseScore || 0;
+                            if (score >= severityThreshold) {
+                                candidateVulns.push({
+                                    cpe,
+                                    cveId: cve.id,
+                                    score,
+                                    cvssVersion: cvssData.version || 'v3.1',
+                                    cvssData,
+                                    description: cve.descriptions?.[0]?.value || '',
+                                    published: cve.published ? cve.published.split('T')[0] : 'N/A'
+                                });
+                            }
+                        }
+                    }
+                }
+            } catch(e) {
+                // Erreur réseau ou timeout NVD
+            }
+
+            // Fallback intelligent si NVD n'a pas répondu ou est vide
+            if (!foundInNvd) {
+                const matchedCpeKey = Object.keys(OFFLINE_SBOM_CPE_DATABASE).find(k => {
+                    const cleanK = k.split(':').slice(2, 5).join(':');
+                    const cleanC = cpe.split(':').slice(2, 5).join(':');
+                    return cleanC.includes(cleanK) || cleanK.includes(cleanC);
+                });
+
+                if (matchedCpeKey && OFFLINE_SBOM_CPE_DATABASE[matchedCpeKey]) {
+                    OFFLINE_SBOM_CPE_DATABASE[matchedCpeKey].forEach(item => {
+                        if (item.score >= severityThreshold) {
+                            candidateVulns.push({
+                                cpe,
+                                cveId: item.cveId,
+                                score: item.score,
+                                cvssVersion: item.cvssVersion,
+                                cvssData: {
+                                    baseScore: item.score,
+                                    vectorString: item.vectorString,
+                                    attackVector: item.vectorString.includes('AV:N') ? 'NETWORK' : 'LOCAL',
+                                    attackComplexity: 'LOW',
+                                    privilegesRequired: item.vectorString.includes('PR:N') ? 'NONE' : 'LOW',
+                                    userInteraction: 'NONE',
+                                    confidentialityImpact: 'HIGH',
+                                    integrityImpact: 'HIGH',
+                                    availabilityImpact: 'HIGH'
+                                },
+                                description: item.description,
+                                cwe: item.cwe,
+                                published: item.published,
+                                overrideExploit: item.exploitMaturity
+                            });
+                        }
+                    });
+                }
+            }
+        }
+
+        const totalCandidates = candidateVulns.length;
+        $("statusUpdate").textContent = `Enrichissement CISA ADP & Corrélation (${totalCandidates} CVE)...`;
+
+        for (let j = 0; j < candidateVulns.length; j++) {
+            const vuln = candidateVulns[j];
+            $("progressInner").style.width = `${45 + ((j + 1) / totalCandidates) * 55}%`;
+            $("progressText").textContent = `Enrichissement ${j + 1}/${totalCandidates}`;
+            $("statusUpdate").textContent = `CISA Vulnrichment : ${vuln.cveId}`;
+
+            const cisaEnrichment = await fetchCisaEnrichment(vuln.cveId);
+
+            let finalCvssData = vuln.cvssData;
+            let finalScore = vuln.score;
+            if (cisaEnrichment?.cvss) {
+                finalCvssData = cisaEnrichment.cvss;
+                if (finalCvssData.baseScore) finalScore = finalCvssData.baseScore;
+            }
+
+            const ssvc = evaluateSSVC(vuln.cveId, finalCvssData, isPubliclyExposed, cisaEnrichment, vuln.overrideExploit);
+            const isRoot = isRootNetworkComponent(vuln.cpe);
+            const isRCE = checkRCE(finalCvssData, vuln.description, vuln.cwe || '');
+            const isLPE = checkLPE(finalCvssData, vuln.cpe, vuln.description, vuln.cwe || '');
+
+            // Vérification VEX
+            const isVexExcluded = useVexFilter && vexExclusions.has(vuln.cveId);
+            const vexInfo = vexExclusions.get(vuln.cveId);
+
+            globalAuditResults.push({
+                cpe: vuln.cpe,
+                cveId: vuln.cveId,
+                score: finalScore,
+                cvssVersion: vuln.cvssVersion,
+                vectorString: finalCvssData.vectorString || '',
+                published: vuln.published,
+                description: vuln.description,
+                cisaEnriched: !!cisaEnrichment,
+                isRoot,
+                isRCE,
+                isLPE,
+                ssvc,
+                isVexExcluded,
+                vexState: vexInfo?.state || 'affected',
+                vexJustification: vexInfo?.justification || ''
+            });
+
+            await new Promise(r => setTimeout(r, 60));
+        }
+
+        const chainState = assignAttackBaskets(globalAuditResults);
+        updateChainBanner(chainState);
+
+        $("statusUpdate").textContent = "Analyse terminée avec succès.";
+        $("btnExportJSON").classList.remove("hidden");
+        renderAuditResults();
+        renderTaraGrid();
+    }
+
+    function recalculateAudit() {
+        const isPubliclyExposed = $("peToggle").checked;
+        const useVexFilter = $("vexFilterToggle").checked;
+
+        globalAuditResults.forEach(r => {
+            r.isRoot = isRootNetworkComponent(r.cpe);
+            r.isVexExcluded = useVexFilter && vexExclusions.has(r.cveId);
+            r.ssvc = evaluateSSVC(r.cveId, { attackVector: r.isRCE ? 'NETWORK' : 'LOCAL', confidentialityImpact: 'HIGH', integrityImpact: 'HIGH', availabilityImpact: 'HIGH' }, isPubliclyExposed);
+        });
+
+        const chainState = assignAttackBaskets(globalAuditResults);
+        updateChainBanner(chainState);
+        renderAuditResults();
+        renderTaraGrid();
+    }
+
+    function updateChainBanner(state) {
+        const banner = $("chainStatusBanner");
+        banner.classList.remove("hidden");
+        if (state.hasGlobalKev) {
+            banner.className = "text-xs px-3 py-1.5 rounded-lg font-mono border bg-rose-950/90 border-rose-600 text-rose-200 block";
+            banner.innerHTML = "🔥 <b>ALERTE KEV ACTIVE :</b> Une arme active en milieu réel est détectée sur la chaîne d'attaque de l'ECU !";
+        } else if (state.hasGlobalLpe) {
+            banner.className = "text-xs px-3 py-1.5 rounded-lg font-mono border bg-amber-950/80 border-amber-600 text-amber-200 block";
+            banner.innerHTML = "⚠️ <b>ALERTE CHAÎNAGE :</b> LPE locale avec PoC détectée. Chaînage vers Root réalisable sans 0-day.";
+        } else {
+            banner.className = "text-xs px-3 py-1.5 rounded-lg font-mono border bg-emerald-950/80 border-emerald-700 text-emerald-300 block";
+            banner.innerHTML = "🛡️ <b>RÉSILIENT EN KERNEL :</b> Aucune LPE exploitable active. Risque confiné au niveau applicatif.";
+        }
+    }
+
+    // Rendu de la Grille de Cotation TARA ISO/SAE 21434 (Annexe G)
+    function renderTaraGrid() {
+        const activeVulns = globalAuditResults.filter(r => !r.isVexExcluded);
+        const totalActive = activeVulns.length;
+
+        // Comptage par critère TARA
+        let counts = {
+            time: { day: 0, week: 0, month: 0, sixMonths: 0, moreSixMonths: 0 },
+            exp: { layman: 0, proficient: 0, expert: 0, multiple: 0 },
+            know: { public: 0, restricted: 0, sensitive: 0, critical: 0 },
+            opp: { unlimited: 0, easy: 0, moderate: 0, difficult: 0 },
+            eq: { standard: 0, specialized: 0, bespoke: 0 }
+        };
+
+        let worstCaseScore = 0;
+        let worstBasket = 'P4';
+
+        if (totalActive > 0) {
+            activeVulns.forEach(r => {
+                const t = r.tara;
+                if (!t) return;
+
+                if (t.elapsedTime.pts === 0) counts.time.day++;
+                else if (t.elapsedTime.pts === 1) counts.time.week++;
+                else if (t.elapsedTime.pts === 2) counts.time.month++;
+                else if (t.elapsedTime.pts === 4) counts.time.sixMonths++;
+                else counts.time.moreSixMonths++;
+
+                if (t.expertise.pts === 0) counts.exp.layman++;
+                else if (t.expertise.pts === 3) counts.exp.proficient++;
+                else if (t.expertise.pts === 6) counts.exp.expert++;
+                else counts.exp.multiple++;
+
+                if (t.knowledge.pts === 0) counts.know.public++;
+                else if (t.knowledge.pts === 3) counts.know.restricted++;
+                else if (t.knowledge.pts === 7) counts.know.sensitive++;
+                else counts.know.critical++;
+
+                if (t.opportunity.pts === 0) counts.opp.unlimited++;
+                else if (t.opportunity.pts === 1) counts.opp.easy++;
+                else if (t.opportunity.pts === 4) counts.opp.moderate++;
+                else counts.opp.difficult++;
+
+                if (t.equipment.pts === 0) counts.eq.standard++;
+                else if (t.equipment.pts === 4) counts.eq.specialized++;
+                else counts.eq.bespoke++;
+            });
+
+            // Identification du pire panier présent
+            if (activeVulns.some(r => r.basket === 'P1A')) worstBasket = 'P1A';
+            else if (activeVulns.some(r => r.basket === 'P1B')) worstBasket = 'P1B';
+            else if (activeVulns.some(r => r.basket === 'P2A')) worstBasket = 'P2A';
+            else if (activeVulns.some(r => r.basket === 'P2B')) worstBasket = 'P2B';
+            else if (activeVulns.some(r => r.basket === 'P3')) worstBasket = 'P3';
+            else worstBasket = 'P4';
+
+            worstCaseScore = getTaraQuotation(worstBasket).totalPts;
+        }
+
+        // Rendu de la bannière Worst-Case AFR
+        const afrBadge = $("worstCaseAfrBadge");
+        if (totalActive === 0) {
+            afrBadge.className = "p-2.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-400 font-mono text-xs";
+            afrBadge.innerHTML = "<span>En attente de données SBOM / VEX</span>";
+        } else {
+            const worstTara = getTaraQuotation(worstBasket);
+            afrBadge.className = `p-2.5 rounded-lg border ${worstTara.bg} font-mono text-xs flex items-center gap-3`;
+            afrBadge.innerHTML = `
+                <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-300 block">Pire Cas ECU (AFR Global)</span>
+                    <span class="text-sm font-black ${worstTara.color}">${worstTara.rating} (${worstTara.totalPts} pts)</span>
+                </div>
+                <div class="text-[11px] bg-black/40 px-2 py-1 rounded border border-white/10 text-slate-300">
+                    Gouverné par : <b>${worstBasket}</b>
+                </div>
+            `;
+        }
+
+        // Génération du tableau TARA
+        const tbody = $("taraGridBody");
+        tbody.innerHTML = `
+            <!-- 1. Elapsed Time -->
+            <tr class="hover:bg-slate-900/40">
+                <td class="p-3 font-semibold text-slate-300 bg-slate-900/60">
+                    ⏱️ Elapsed Time
+                    <span class="block text-[10px] text-slate-500 font-sans">Temps d'exploitation</span>
+                </td>
+                <td class="p-2 text-center ${counts.time.day > 0 ? 'bg-red-950/40 text-red-300 font-bold border border-red-800' : 'text-slate-500'}">
+                    &lt; 1 jour [0 pt]<br><span class="text-xs">${counts.time.day} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.time.week > 0 ? 'bg-orange-950/40 text-orange-300 font-bold border border-orange-800' : 'text-slate-500'}">
+                    &lt; 1 sem [1 pt]<br><span class="text-xs">${counts.time.week} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.time.month > 0 ? 'bg-amber-950/30 text-amber-300 font-bold border border-amber-800' : 'text-slate-500'}">
+                    &lt; 1 mois [2 pts]<br><span class="text-xs">${counts.time.month} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.time.sixMonths > 0 ? 'bg-slate-800 text-slate-300 font-bold' : 'text-slate-500'}">
+                    &lt; 6 mois [4 pts]<br><span class="text-xs">${counts.time.sixMonths} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.time.moreSixMonths > 0 ? 'bg-slate-800 text-slate-300 font-bold' : 'text-slate-500'}">
+                    &gt; 6 mois [17 pts]<br><span class="text-xs">${counts.time.moreSixMonths} vuln</span>
+                </td>
+            </tr>
+
+            <!-- 2. Specialist Expertise -->
+            <tr class="hover:bg-slate-900/40">
+                <td class="p-3 font-semibold text-slate-300 bg-slate-900/60">
+                    🧠 Specialist Expertise
+                    <span class="block text-[10px] text-slate-500 font-sans">Compétence requise</span>
+                </td>
+                <td class="p-2 text-center ${counts.exp.layman > 0 ? 'bg-red-950/40 text-red-300 font-bold border border-red-800' : 'text-slate-500'}">
+                    Layman [0 pt]<br><span class="text-xs">${counts.exp.layman} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.exp.proficient > 0 ? 'bg-orange-950/40 text-orange-300 font-bold border border-orange-800' : 'text-slate-500'}">
+                    Proficient [3 pts]<br><span class="text-xs">${counts.exp.proficient} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.exp.expert > 0 ? 'bg-amber-950/30 text-amber-300 font-bold border border-amber-800' : 'text-slate-500'}">
+                    Expert [6 pts]<br><span class="text-xs">${counts.exp.expert} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.exp.multiple > 0 ? 'bg-slate-800 text-slate-300 font-bold' : 'text-slate-500'}">
+                    Multiple [8 pts]<br><span class="text-xs">${counts.exp.multiple} vuln</span>
+                </td>
+                <td class="p-2 text-center text-slate-700 bg-black/20">-</td>
+            </tr>
+
+            <!-- 3. Knowledge of Target -->
+            <tr class="hover:bg-slate-900/40">
+                <td class="p-3 font-semibold text-slate-300 bg-slate-900/60">
+                    📖 Knowledge of Target
+                    <span class="block text-[10px] text-slate-500 font-sans">Connaissance système</span>
+                </td>
+                <td class="p-2 text-center ${counts.know.public > 0 ? 'bg-red-950/40 text-red-300 font-bold border border-red-800' : 'text-slate-500'}">
+                    Public [0 pt]<br><span class="text-xs">${counts.know.public} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.know.restricted > 0 ? 'bg-orange-950/40 text-orange-300 font-bold border border-orange-800' : 'text-slate-500'}">
+                    Restricted [3 pts]<br><span class="text-xs">${counts.know.restricted} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.know.sensitive > 0 ? 'bg-amber-950/30 text-amber-300 font-bold border border-amber-800' : 'text-slate-500'}">
+                    Sensitive [7 pts]<br><span class="text-xs">${counts.know.sensitive} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.know.critical > 0 ? 'bg-slate-800 text-slate-300 font-bold' : 'text-slate-500'}">
+                    Critical [11 pts]<br><span class="text-xs">${counts.know.critical} vuln</span>
+                </td>
+                <td class="p-2 text-center text-slate-700 bg-black/20">-</td>
+            </tr>
+
+            <!-- 4. Window of Opportunity -->
+            <tr class="hover:bg-slate-900/40">
+                <td class="p-3 font-semibold text-slate-300 bg-slate-900/60">
+                    🚪 Window of Opportunity
+                    <span class="block text-[10px] text-slate-500 font-sans">Accès & exposition</span>
+                </td>
+                <td class="p-2 text-center ${counts.opp.unlimited > 0 ? 'bg-red-950/40 text-red-300 font-bold border border-red-800' : 'text-slate-500'}">
+                    Unlimited [0 pt]<br><span class="text-xs">${counts.opp.unlimited} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.opp.easy > 0 ? 'bg-orange-950/40 text-orange-300 font-bold border border-orange-800' : 'text-slate-500'}">
+                    Easy [1 pt]<br><span class="text-xs">${counts.opp.easy} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.opp.moderate > 0 ? 'bg-amber-950/30 text-amber-300 font-bold border border-amber-800' : 'text-slate-500'}">
+                    Moderate [4 pts]<br><span class="text-xs">${counts.opp.moderate} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.opp.difficult > 0 ? 'bg-slate-800 text-slate-300 font-bold' : 'text-slate-500'}">
+                    Difficult [10 pts]<br><span class="text-xs">${counts.opp.difficult} vuln</span>
+                </td>
+                <td class="p-2 text-center text-slate-700 bg-black/20">-</td>
+            </tr>
+
+            <!-- 5. Equipment -->
+            <tr class="hover:bg-slate-900/40">
+                <td class="p-3 font-semibold text-slate-300 bg-slate-900/60">
+                    🛠️ Equipment
+                    <span class="block text-[10px] text-slate-500 font-sans">Outillage matériel/logiciel</span>
+                </td>
+                <td class="p-2 text-center ${counts.eq.standard > 0 ? 'bg-red-950/40 text-red-300 font-bold border border-red-800' : 'text-slate-500'}">
+                    Standard [0 pt]<br><span class="text-xs">${counts.eq.standard} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.eq.specialized > 0 ? 'bg-amber-950/30 text-amber-300 font-bold border border-amber-800' : 'text-slate-500'}">
+                    Specialized [4 pts]<br><span class="text-xs">${counts.eq.specialized} vuln</span>
+                </td>
+                <td class="p-2 text-center ${counts.eq.bespoke > 0 ? 'bg-slate-800 text-slate-300 font-bold' : 'text-slate-500'}">
+                    Bespoke [7 pts]<br><span class="text-xs">${counts.eq.bespoke} vuln</span>
+                </td>
+                <td class="p-2 text-center text-slate-700 bg-black/20">-</td>
+                <td class="p-2 text-center text-slate-700 bg-black/20">-</td>
+            </tr>
+        `;
+    }
+
+    function renderAuditResults() {
+        const tableSearch = $("tableSearch").value.toLowerCase().trim();
+        const filterBasket = $("filterBasket").value;
+        const filterSSVC = $("filterSSVC").value;
+        const sortOption = $("sortSelect").value;
+
+        const activeVulns = globalAuditResults.filter(r => !r.isVexExcluded);
+        const total = activeVulns.length;
+        const excludedCount = globalAuditResults.filter(r => r.isVexExcluded).length;
+
+        let scoreLow = 0, scoreMed = 0, scoreHigh = 0;
+        let kevCount = 0, pocCount = 0, rootVulnCount = 0;
+        let countAct = 0, countAttend = 0, countTrackStar = 0, countTrack = 0;
+        let countP1A = 0, countP1B = 0, countP2A = 0, countP2B = 0, countP3 = 0, countP4 = 0;
+
+        activeVulns.forEach(r => {
+            if (r.score <= 7.0) scoreLow++;
+            else if (r.score <= 9.0) scoreMed++;
+            else scoreHigh++;
+
+            if (r.ssvc.isKev) kevCount++;
+            if (r.ssvc.hasPoC) pocCount++;
+            if (r.isRoot) rootVulnCount++;
+
+            switch(r.basket) {
+                case 'P1A': countP1A++; break;
+                case 'P1B': countP1B++; break;
+                case 'P2A': countP2A++; break;
+                case 'P2B': countP2B++; break;
+                case 'P3':  countP3++;  break;
+                case 'P4':  countP4++;  break;
+            }
+
+            switch(r.ssvc.outcome) {
+                case 'Act':       countAct++; break;
+                case 'Attend':    countAttend++; break;
+                case 'Track*':    countTrackStar++; break;
+                case 'Track':     countTrack++; break;
+            }
+        });
+
+        $("kpiTotalVulns").textContent = total;
+        $("kpiScoreLow").textContent = scoreLow;
+        $("kpiScoreMed").textContent = scoreMed;
+        $("kpiScoreHigh").textContent = scoreHigh;
+
+        $("kpiKevCount").textContent = kevCount;
+        $("kpiPocCount").textContent = pocCount;
+        $("kpiRootVulnCount").textContent = rootVulnCount;
+
+        $("kpiBasketP1A").textContent = countP1A;
+        $("kpiBasketP1B").textContent = countP1B;
+        $("kpiBasketP2A").textContent = countP2A;
+        $("kpiBasketP2B").textContent = countP2B;
+        $("kpiBasketP3").textContent = countP3;
+        $("kpiBasketP4").textContent = countP4;
+
+        $("kpiAct").textContent = countAct;
+        $("kpiAttend").textContent = countAttend;
+        $("kpiTrackStar").textContent = countTrackStar;
+        $("kpiTrack").textContent = countTrack;
+
+        $("vexExcludedKpi").textContent = `${excludedCount} neutralisé(s) par VEX`;
+
+        if (total > 0) {
+            $("barAct").style.width       = `${(countAct / total) * 100}%`;
+            $("barAttend").style.width    = `${(countAttend / total) * 100}%`;
+            $("barTrackStar").style.width = `${(countTrackStar / total) * 100}%`;
+            $("barTrack").style.width     = `${(countTrack / total) * 100}%`;
+        }
+
+        let filtered = globalAuditResults.filter(r => {
+            const matchesText = r.cveId.toLowerCase().includes(tableSearch) || r.cpe.toLowerCase().includes(tableSearch);
+            const matchesBasket = (filterBasket === 'ALL') || (r.basket === filterBasket);
+            const matchesSSVC = (filterSSVC === 'ALL') || (r.ssvc.outcome === filterSSVC);
+            return matchesText && matchesBasket && matchesSSVC;
+        });
+
+        const ssvcPriorityMap = { 'Act': 4, 'Attend': 3, 'Track*': 2, 'Track': 1 };
+        const basketPriorityMap = { 'P1A': 6, 'P1B': 5, 'P2A': 4, 'P2B': 3, 'P3': 2, 'P4': 1, 'VEX_EXCLUDED': 0 };
+
+        filtered.sort((a, b) => {
+            if (sortOption === 'basket-asc') return (basketPriorityMap[b.basket] || 0) - (basketPriorityMap[a.basket] || 0);
+            if (sortOption === 'score-desc') return b.score - a.score;
+            if (sortOption === 'ssvc-desc') return (ssvcPriorityMap[b.ssvc.outcome] || 0) - (ssvcPriorityMap[a.ssvc.outcome] || 0);
+            if (sortOption === 'cve-asc') return a.cveId.localeCompare(b.cveId);
+            return 0;
+        });
+
+        const tbody = $("vulnBody");
+        tbody.innerHTML = "";
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="p-6 text-center text-slate-500 font-sans italic">
+                        ${globalAuditResults.length === 0 ? "Aucune donnée analysée. Chargez une SBOM ou lancez la démo." : "Aucune vulnérabilité ne correspond aux filtres appliqués."}
+                    </td>
+                </tr>`;
+            return;
+        }
+
+        filtered.forEach(r => {
+            const ssvcBadgeClass = {
+                'Act':       'badge-act',
+                'Attend':    'badge-attend',
+                'Track*':    'badge-trackstar',
+                'Track':     'badge-track'
+            }[r.ssvc.outcome] || 'badge-track';
+
+            const basketBadge = {
+                'P1A': '<span class="px-2 py-0.5 rounded bg-red-950 text-red-200 border border-red-600 font-black text-[10px]">🔥 P1A : Root Direct (KEV)</span>',
+                'P1B': '<span class="px-2 py-0.5 rounded bg-red-950/80 text-red-300 border border-red-800 font-bold text-[10px]">💀 P1B : Root Direct (PoC)</span>',
+                'P2A': '<span class="px-2 py-0.5 rounded bg-orange-950 text-orange-200 border border-orange-600 font-bold text-[10px]">⚡ P2A : RCE+LPE (KEV)</span>',
+                'P2B': '<span class="px-2 py-0.5 rounded bg-orange-950/60 text-orange-300 border border-orange-800 font-bold text-[10px]">🔗 P2B : RCE+LPE (PoC)</span>',
+                'P3':  '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700 font-bold text-[10px]">🎯 P3 : Isolée (PoC)</span>',
+                'P4':  '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 font-bold text-[10px]">🛡️ P4 : Latente & Hygiène</span>',
+                'VEX_EXCLUDED': '<span class="px-2 py-0.5 rounded bg-purple-950/60 text-purple-300 border border-purple-800 font-bold text-[10px]">🛡️ Exclu par VEX</span>'
+            }[r.basket] || '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 font-bold text-[10px]">Non classé</span>';
+
+            const tr = document.createElement("tr");
+            tr.className = r.isVexExcluded ? "opacity-50 bg-slate-950/40 hover:opacity-100 transition" : "hover:bg-slate-900/50 transition";
+            tr.innerHTML = `
+                <td class="p-3">
+                    <div class="text-[10px] text-slate-400 font-mono truncate max-w-[200px]" title="${r.cpe}">${r.cpe}</div>
+                    <div class="text-sm font-bold text-white mt-0.5 flex items-center gap-1.5">
+                        ${r.cveId}
+                        ${r.isVexExcluded ? '<span class="text-[9px] px-1 py-0.2 rounded bg-purple-900 text-purple-200">VEX: ' + r.vexState + '</span>' : ''}
+                    </div>
+                    <div class="text-[10px] text-slate-500">Publié: ${r.published}</div>
+                </td>
+                <td class="p-3">
+                    <div>${basketBadge}</div>
+                    <div class="text-[10px] text-slate-400 font-sans mt-1 leading-tight">${r.basketDesc}</div>
+                </td>
+                <td class="p-3">
+                    <div class="flex items-center gap-1.5">
+                        <span class="inline-block px-2 py-0.5 rounded font-mono font-bold text-xs ${r.score >= 9 ? 'bg-red-950 text-red-300 border border-red-800' : (r.score >= 7 ? 'bg-amber-950 text-amber-300 border border-amber-800' : 'bg-slate-800 text-slate-300 border border-slate-700')}">
+                            ${r.score.toFixed(1)}
+                        </span>
+                        <span class="text-[10px] text-cyan-400 font-mono">(${r.cvssVersion})</span>
+                    </div>
+                </td>
+                <td class="p-3">
+                    <div class="flex flex-wrap gap-1">
+                        ${r.ssvc.isKev ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-900 text-red-100 border border-red-500 font-black">🔥 CISA KEV</span>` : ''}
+                        ${r.ssvc.hasPoC && !r.ssvc.isKev ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 font-semibold">🧪 PoC Public</span>` : ''}
+                        ${!r.ssvc.hasPoC && !r.ssvc.isKev ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-500 border border-slate-800">Aucun PoC</span>` : ''}
+                        ${r.isRoot ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-900/50 text-white border border-red-700">Root Svc</span>` : ''}
+                    </div>
+                </td>
+                <td class="p-3">
+                    <div class="grid grid-cols-2 gap-1 text-[10px] font-mono">
+                        <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">E: <b class="${r.ssvc.decisionPoints.E === 'Active' ? 'text-red-400' : (r.ssvc.decisionPoints.E === 'PoC' ? 'text-amber-400' : 'text-slate-400')}">${r.ssvc.decisionPoints.E}</b></span>
+                        <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">A: <b class="${r.ssvc.decisionPoints.A === 'Yes' ? 'text-amber-400' : 'text-slate-400'}">${r.ssvc.decisionPoints.A}</b></span>
+                        <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">TI: <b class="${r.ssvc.decisionPoints.TI === 'Total' ? 'text-rose-400' : 'text-slate-400'}">${r.ssvc.decisionPoints.TI}</b></span>
+                        <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">PE: <b class="${r.ssvc.decisionPoints.PE === 'High' ? 'text-emerald-400' : 'text-slate-400'}">${r.ssvc.decisionPoints.PE}</b></span>
+                    </div>
+                </td>
+                <td class="p-3">
+                    <div class="inline-block px-2.5 py-1 rounded text-xs font-bold ${ssvcBadgeClass}">
+                        ${r.ssvc.outcome}
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function filterByBasket(basketKey) {
+        $("filterBasket").value = basketKey;
+        renderAuditResults();
+    }
+
+    // GESTION DU MODULE ANALYSE UNITAIRE D'UNE CVE
+    let lastUnitAnalyzedVuln = null;
+
+    $("btnAnalyzeUnit").onclick = async () => {
+        const cveId = $("unitCveInput").value.trim().toUpperCase();
+        const cpe = $("unitCpeInput").value.trim();
+        const card = $("unitResultCard");
+
+        if (!cveId) {
+            alert("Veuillez saisir un identifiant CVE valide.");
+            return;
+        }
+
+        card.classList.remove("hidden");
+        card.innerHTML = `<div class="p-3 text-center text-cyan-300">Analyse de ${cveId} et interrogation CISA KEV / Vulnrichment en cours...</div>`;
+
+        // 1. Détection KEV
+        const isKev = cisaKevData.some(v => v.cveID === cveId);
+
+        // 2. Récupération CISA Vulnrichment (ADP)
+        const cisaEnrichment = await fetchCisaEnrichment(cveId);
+
+        // 3. Récupération CVSS
+        let cvssData = {
+            baseScore: 9.8,
+            version: 'v3.1',
+            vectorString: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',
+            attackVector: 'NETWORK',
+            attackComplexity: 'LOW',
+            privilegesRequired: 'NONE',
+            userInteraction: 'NONE',
+            confidentialityImpact: 'HIGH',
+            integrityImpact: 'HIGH',
+            availabilityImpact: 'HIGH'
+        };
+
+        let description = "Description non disponible ou CVE récente.";
+
+        // Recherche dans base locale d'abord
+        for (const cpeKey in OFFLINE_SBOM_CPE_DATABASE) {
+            const found = OFFLINE_SBOM_CPE_DATABASE[cpeKey].find(v => v.cveId === cveId);
+            if (found) {
+                cvssData = found.cvssData || cvssData;
+                cvssData.baseScore = found.score;
+                description = found.description;
+                break;
+            }
+        }
+
+        if (cisaEnrichment?.cvss) {
+            cvssData = cisaEnrichment.cvss;
+        }
+
+        // Évaluation SSVC
+        const isPubliclyExposed = $("peToggle").checked;
+        const ssvc = evaluateSSVC(cveId, cvssData, isPubliclyExposed, cisaEnrichment);
+        const isRoot = isRootNetworkComponent(cpe);
+        const isRCE = checkRCE(cvssData, description);
+        const isLPE = checkLPE(cvssData, cpe, description);
+
+        // Aiguillage dans le Panier Unitaire
+        let basket = 'P4';
+        let basketTitle = '🛡️ Panier 4 : Menaces Latentes & Hygiène Cyber';
+        let basketDesc = 'Vulnérabilité sans exploit public validé ou d\'impact secondaire.';
+        let whyJustification = "";
+
+        if (isRoot && isRCE) {
+            if (isKev) {
+                basket = 'P1A';
+                basketTitle = '🔥 Panier 1A : RCE Root Directe avec KEV (Arme Active)';
+                basketDesc = 'Exploit armé actif sur service Root réseau.';
+                whyJustification = `<b>Pourquoi Panier 1A ?</b> Le composant ciblé (<code>${cpe}</code>) est identifié dans la Liste Rouge des services Root réseau. Le vecteur d'attaque est distant (<code>AV:N</code>) avec impact direct sur l'exécution (RCE), et la vulnérabilité est répertoriée dans le catalogue <b>CISA KEV</b>. L'attaquant obtient immédiatement un shell root sans aucune étape intermédiaire.`;
+            } else if (ssvc.hasPoC) {
+                basket = 'P1B';
+                basketTitle = '💀 Panier 1B : RCE Root Directe avec PoC (Exploit Public Validé)';
+                basketDesc = 'PoC public validé sur service Root réseau (Non KEV).';
+                whyJustification = `<b>Pourquoi Panier 1B ?</b> Le composant (<code>${cpe}</code>) s'exécute en root sur le réseau. Un <b>PoC public fonctionnel</b> a été validé (CISA Vulnrichment / Exploit-DB), bien que non encore répertorié sous attaque active KEV. L'attaquant peut adapter ce code pour compromettre directement l'ECU.`;
+            }
+        } else if (isRCE && !isRoot && ssvc.hasPoC) {
+            basket = 'P3';
+            basketTitle = '🎯 Panier 3 : Primitive Isolée avec PoC (RCE Orpheline)';
+            basketDesc = 'PoC disponible mais confiné dans un compte applicatif non privilégié.';
+            whyJustification = `<b>Pourquoi Panier 3 ?</b> Il s'agit d'une RCE avec PoC disponible, mais le processus ciblé ne tourne <b>pas en root</b>. En l'absence de LPE locale kernel sur le système, l'attaquant reste confiné dans un compte utilisateur restreint sans accès au bus CAN.`;
+        } else if (isLPE && ssvc.hasPoC) {
+            basket = 'P3';
+            basketTitle = '🎯 Panier 3 : Primitive Isolée avec PoC (LPE Orpheline)';
+            basketDesc = 'Élévation de privilège locale avec PoC, mais aucun vecteur d\'entrée réseau pour l\'activer.';
+            whyJustification = `<b>Pourquoi Panier 3 ?</b> Il s'agit d'une faille d'élévation locale de privilèges (LPE) avec PoC disponible (ex: noyau Linux). Cependant, elle ne peut pas être invoquée directement depuis le réseau sans foothold applicatif préalable.`;
+        } else {
+            whyJustification = `<b>Pourquoi Panier 4 ?</b> Aucun exploit public validé n'a été détecté (<code>E: None</code>), ou la vulnérabilité est de type Déni de Service (DoS) / fuite mémoire sans capacité de contrôle d'exécution.`;
+        }
+
+        const tara = getTaraQuotation(basket);
+
+        lastUnitAnalyzedVuln = {
+            cpe: cpe || 'cpe:2.3:custom',
+            cveId,
+            score: cvssData.baseScore || 7.5,
+            cvssVersion: cvssData.version || 'v3.1',
+            vectorString: cvssData.vectorString || '',
+            published: '2024-XX-XX',
+            description,
+            cisaEnriched: !!cisaEnrichment,
+            isRoot,
+            isRCE,
+            isLPE,
+            ssvc,
+            isVexExcluded: false,
+            basket,
+            basketTitle,
+            basketDesc,
+            tara
+        };
+
+        $("btnInjectUnit").classList.remove("hidden");
+
+        card.innerHTML = `
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-brand-border/80 pb-3">
+                <div>
+                    <span class="text-xs text-slate-400 font-sans">Diagnostic d'Affectation Unitaire :</span>
+                    <h3 class="text-base font-bold text-white flex items-center gap-2 mt-0.5">
+                        ${cveId}
+                        <span class="text-xs px-2 py-0.5 rounded ${tara.bg} ${tara.color} font-mono">${basketTitle}</span>
+                    </h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 font-bold">
+                        Score CVSS: ${cvssData.baseScore} (${cvssData.version || 'v3.1'})
+                    </span>
+                    <span class="px-2.5 py-1 rounded ${ssvc.outcome === 'Act' ? 'badge-act' : (ssvc.outcome === 'Attend' ? 'badge-attend' : 'badge-track')} font-bold">
+                        SSVC: ${ssvc.outcome}
+                    </span>
+                </div>
+            </div>
+
+            <div class="bg-black/30 p-3 rounded-lg border border-brand-border/60 text-slate-300 font-sans leading-relaxed">
+                ${whyJustification}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                <div class="bg-slate-950 p-2.5 rounded border border-slate-800">
+                    <span class="text-slate-400 font-bold block mb-1">Maturité d'Exploit & Privilèges :</span>
+                    <ul class="space-y-1 text-slate-300">
+                        <li>• CISA KEV (Arme Active) : <b>${isKev ? 'OUI 🔥' : 'NON'}</b></li>
+                        <li>• PoC Validé (Exploit-DB/ADP) : <b>${ssvc.hasPoC ? 'OUI 🧪' : 'NON'}</b></li>
+                        <li>• Service Root Réseau : <b>${isRoot ? 'OUI (UID 0) 💀' : 'NON (Compte restreint)'}</b></li>
+                        <li>• Vecteur RCE Réseau : <b>${isRCE ? 'OUI' : 'NON'}</b></li>
+                        <li>• Vecteur LPE Kernel : <b>${isLPE ? 'OUI' : 'NON'}</b></li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-950 p-2.5 rounded border border-slate-800">
+                    <span class="text-slate-400 font-bold block mb-1">Facteurs SSVC Coordinateur CISA :</span>
+                    <ul class="space-y-1 text-slate-300">
+                        <li>• Exploitation (E) : <b>${ssvc.decisionPoints.E}</b></li>
+                        <li>• Automatisable (A) : <b>${ssvc.decisionPoints.A} (${ssvc.isAutomatable ? 'AV:N/AC:L/PR:N/UI:N' : 'Non'})</b></li>
+                        <li>• Impact Technique (TI) : <b>${ssvc.decisionPoints.TI}</b></li>
+                        <li>• Exposition Système (PE) : <b>${ssvc.decisionPoints.PE}</b></li>
+                        <li>• Décision Finale : <b class="text-brand-blue">${ssvc.outcome}</b></li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-950 p-2.5 rounded border border-slate-800">
+                    <span class="text-slate-400 font-bold block mb-1">Cotation TARA ISO/SAE 21434 :</span>
+                    <ul class="space-y-1 text-slate-300">
+                        <li>• Elapsed Time : <b>${tara.elapsedTime.label} [${tara.elapsedTime.pts} pt]</b></li>
+                        <li>• Specialist Expertise : <b>${tara.expertise.label} [${tara.expertise.pts} pts]</b></li>
+                        <li>• Knowledge of Target : <b>${tara.knowledge.label} [${tara.knowledge.pts} pts]</b></li>
+                        <li>• Window of Opportunity : <b>${tara.opportunity.label} [${tara.opportunity.pts} pts]</b></li>
+                        <li>• Equipment : <b>${tara.equipment.label} [${tara.equipment.pts} pts]</b></li>
+                        <li class="pt-1 text-brand-blue font-bold">• Faisabilité (AFR) : ${tara.rating}</li>
+                    </ul>
+                </div>
+            </div>
+        `;
+    };
+
+    $("btnInjectUnit").onclick = () => {
+        if (!lastUnitAnalyzedVuln) return;
+        const exists = globalAuditResults.find(r => r.cveId === lastUnitAnalyzedVuln.cveId);
+        if (exists) {
+            alert(`La vulnérabilité ${lastUnitAnalyzedVuln.cveId} est déjà présente dans l'audit.`);
+            return;
+        }
+        globalAuditResults.unshift(lastUnitAnalyzedVuln);
+        const chainState = assignAttackBaskets(globalAuditResults);
+        updateChainBanner(chainState);
+        renderAuditResults();
+        renderTaraGrid();
+        alert(`Vulnérabilité ${lastUnitAnalyzedVuln.cveId} injectée avec succès dans l'audit global.`);
+    };
+
+    // GESTION DU CHARGEMENT DE FICHIER (SBOM / VEX / AUDIT JSON)
+    $("fileImport").onchange = (e) => {
         const file = e.target.files[0];
+        const status = $("fileStatus");
         if (!file) return;
+
         const reader = new FileReader();
-        reader.onload = ev => {
+        reader.onload = (ev) => {
             try {
                 const data = JSON.parse(ev.target.result);
-                parseUploadedJson(data, file.name);
-            } catch(err) {
-                alert("Erreur JSON : " + err.message);
+
+                // Cas 1 : Ingestion VEX
+                const vexData = extractVexData(data);
+                if (vexData.size > 0) {
+                    vexExclusions = vexData;
+                    $("vexStatusIndicator").classList.remove("hidden");
+                    $("vexStatusIndicator").textContent = `VEX Inclus : ${vexExclusions.size} règles de statut`;
+                }
+
+                // Cas 2 : SBOM (CycloneDX / SPDX / cpeList)
+                const components = extractComponentsFromSBOM(data);
+                if (components.length > 0) {
+                    pendingCpeList = components;
+                    status.classList.remove("hidden");
+                    status.className = "mt-3 p-3 rounded-lg text-xs font-mono bg-emerald-950/60 border border-emerald-800 text-emerald-300";
+                    status.textContent = `✅ Fichier SBOM valide : ${components.length} composants/CPEs identifiés. Prêt pour l'analyse CISA & NVD.`;
+                    $("btnRunFile").classList.remove("hidden");
+                    return;
+                }
+
+                // Cas 3 : Fichier d'Audit Précalculé
+                if (data.results || data.vulnerabilities || Array.isArray(data)) {
+                    const rawList = data.results || data.vulnerabilities || data;
+                    globalAuditResults = rawList.map(item => {
+                        const cvssData = item.cvssData || {
+                            attackVector: item.attack_vector || (item.vectorString?.includes('AV:N') ? 'NETWORK' : 'LOCAL'),
+                            confidentialityImpact: 'HIGH',
+                            integrityImpact: 'HIGH',
+                            availabilityImpact: 'HIGH'
+                        };
+                        const cpe = item.cpe || item.cpe_name || 'cpe:unknown';
+                        const desc = item.description || item.summary || '';
+                        const isRoot = isRootNetworkComponent(cpe);
+                        const isRCE = checkRCE(cvssData, desc, item.cwe || '');
+                        const isLPE = checkLPE(cvssData, cpe, desc, item.cwe || '');
+                        const cveId = item.cve || item.cveId || item.id;
+                        const ssvc = item.ssvc || evaluateSSVC(cveId, cvssData, true);
+
+                        const isVexExcluded = $("vexFilterToggle").checked && vexExclusions.has(cveId);
+                        const vexInfo = vexExclusions.get(cveId);
+
+                        return {
+                            cpe,
+                            cveId,
+                            score: item.score || item.baseScore || (cvssData.baseScore || 7.5),
+                            cvssVersion: item.cvssVersion || 'v3.1',
+                            vectorString: item.vectorString || '',
+                            published: item.published || 'N/A',
+                            description: desc,
+                            cisaEnriched: true,
+                            isRoot,
+                            isRCE,
+                            isLPE,
+                            ssvc,
+                            isVexExcluded,
+                            vexState: vexInfo?.state || 'affected',
+                            vexJustification: vexInfo?.justification || ''
+                        };
+                    });
+
+                    const chainState = assignAttackBaskets(globalAuditResults);
+                    updateChainBanner(chainState);
+
+                    status.classList.remove("hidden");
+                    status.className = "mt-3 p-3 rounded-lg text-xs font-mono bg-emerald-950/60 border border-emerald-800 text-emerald-300";
+                    status.textContent = `✅ Audit complet chargé : ${globalAuditResults.length} vulnérabilités réparties dans les 6 paniers d'attaque.`;
+                    
+                    $("btnExportJSON").classList.remove("hidden");
+                    renderAuditResults();
+                    renderTaraGrid();
+                } else {
+                    throw new Error("Format JSON non reconnu (attendu : CycloneDX 'components', SPDX 'packages', 'cpeList' ou 'results').");
+                }
+            } catch (err) {
+                status.classList.remove("hidden");
+                status.className = "mt-3 p-3 rounded-lg text-xs font-mono bg-rose-950/60 border border-rose-800 text-rose-300";
+                status.textContent = `❌ Erreur lors du chargement : ${err.message}`;
+                $("btnRunFile").classList.add("hidden");
             }
         };
         reader.readAsText(file);
     };
 
-    $("modeVex").onchange = reprocessAll;
-    $("modeSbom").onchange = reprocessAll;
+    $("btnRunFile").onclick = () => runAudit(pendingCpeList);
 
-    // Détection universelle du format de fichier
-    function parseUploadedJson(jsonObj, fileName) {
-        $("fileNameBadge").innerText = `📄 ${fileName}`;
-        $("sbomActionBanner").classList.add("hidden");
-        detectedComponents = [];
-        allLoadedVulns = [];
-
-        // CAS 1 : Fichier avec vulnérabilités (VEX, CycloneDX enrichi, ou Audit Coordinator)
-        if (jsonObj.vulnerabilities || jsonObj.results || jsonObj.findings) {
-            allLoadedVulns = jsonObj.vulnerabilities || jsonObj.results || jsonObj.findings;
-            reprocessAll();
-            return;
-        }
-
-        // CAS 2 : SBOM CycloneDX de composants (components)
-        if (jsonObj.components && Array.isArray(jsonObj.components)) {
-            detectedComponents = jsonObj.components.map(c => c.cpe || `cpe:2.3:a:${c.name}:${c.name}:${c.version || '*'}:*:*:*:*:*:*:*`);
-        }
-        // CAS 3 : SBOM SPDX de packages (packages)
-        else if (jsonObj.packages && Array.isArray(jsonObj.packages)) {
-            detectedComponents = jsonObj.packages.map(p => {
-                const cpeRef = p.externalRefs?.find(r => r.referenceType === 'cpe23Type')?.referenceLocator;
-                return cpeRef || `cpe:2.3:a:${p.name}:${p.name}:${p.versionInfo || '*'}:*:*:*:*:*:*:*`;
-            });
-        }
-        // CAS 4 : Liste brute de CPEs (cpeList)
-        else if (jsonObj.cpeList && Array.isArray(jsonObj.cpeList)) {
-            detectedComponents = jsonObj.cpeList;
-        }
-        // CAS 5 : Array direct
-        else if (Array.isArray(jsonObj)) {
-            if (jsonObj[0]?.cveId || jsonObj[0]?.cve) {
-                allLoadedVulns = jsonObj;
-                reprocessAll();
-                return;
-            } else if (typeof jsonObj[0] === 'string') {
-                detectedComponents = jsonObj;
-            }
-        }
-
-        if (detectedComponents.length > 0) {
-            // Afficher le bandeau d'action pour lancer le scan
-            $("sbomActionBanner").classList.remove("hidden");
-            $("sbomComponentCountText").innerText = `${detectedComponents.length} composants / CPEs identifiés dans la SBOM. Cliquez pour lancer la résolution des vulnérabilités.`;
-            return;
-        }
-
-        alert("Format non reconnu. Assurez-vous d'importer une SBOM CycloneDX/SPDX ou un VEX valide.");
-    }
-
-    // Résolution des vulnérabilités pour une SBOM de composants
-    $("btnScanNvd").onclick = async () => {
-        const btn = $("btnScanNvd");
-        btn.disabled = true;
-        btn.innerText = "⏳ Scan en cours...";
-        $("scanProgressBar").classList.remove("hidden");
-
-        allLoadedVulns = [];
-
-        for (let i = 0; i < detectedComponents.length; i++) {
-            const cpe = detectedComponents[i];
-            const pct = Math.round(((i + 1) / detectedComponents.length) * 100);
-            $("scanProgressInner").style.width = `${pct}%`;
-            $("scanPercentText").innerText = `${pct}%`;
-            $("scanStatusText").innerText = `Scan du composant : ${cpe.split(':')[4] || cpe}`;
-
-            // 1. Vérifier dans la base locale d'abord
-            let foundInLocal = false;
-            Object.keys(KNOWN_IVC_VULNS).forEach(key => {
-                if (cpe.toLowerCase().includes(key)) {
-                    KNOWN_IVC_VULNS[key].forEach(v => {
-                        allLoadedVulns.push({ cpe, ...v });
-                    });
-                    foundInLocal = true;
-                }
-            });
-
-            // 2. Si non présent et connectivité OK, appel NVD en léger différé
-            if (!foundInLocal) {
-                try {
-                    const resp = await fetch(`https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(cpe)}`);
-                    if (resp.ok) {
-                        const data = await resp.json();
-                        (data.vulnerabilities || []).slice(0, 5).forEach(item => {
-                            const cve = item.cve;
-                            allLoadedVulns.push({
-                                cpe,
-                                cveId: cve.id,
-                                desc: cve.descriptions?.[0]?.value || '',
-                                score: cve.metrics?.cvssMetricV31?.[0]?.cvssData?.baseScore || 7.0,
-                                cvssStr: cve.metrics?.cvssMetricV31?.[0]?.cvssData?.vectorString || '',
-                                hasPoC: false
-                            });
-                        });
-                    }
-                } catch(e) {}
-            }
-        }
-
-        $("scanProgressBar").classList.add("hidden");
-        $("sbomActionBanner").classList.add("hidden");
-        btn.disabled = false;
-        btn.innerText = "🚀 Lancer Scan NVD & CISA";
-
-        reprocessAll();
-    };
-
-    function reprocessAll() {
-        const isVexMode = $("modeVex").checked;
-        let excludedCount = 0;
-        activeEcuVulns = [];
-
-        allLoadedVulns.forEach(item => {
-            const status = (item.analysis?.state || item.vex_status || item.status || '').toLowerCase();
-            
-            if (isVexMode && (status === 'fixed' || status === 'resolved' || status === 'not_affected' || status === 'false_positive')) {
-                excludedCount++;
-                return;
-            }
-
-            const cpe = item.cpe || item.cpe_name || item.affects?.[0]?.ref || 'cpe:unknown';
-            const cveId = item.cve || item.cveId || item.id;
-            const desc = item.desc || item.description || item.summary || '';
-            const cvssStr = item.cvssStr || item.cvssData?.vectorString || item.vectorString || '';
-
-            const isRoot = item.isRoot !== undefined ? item.isRoot : isRootNetwork(cpe);
-            const isRCE = item.isRCE !== undefined ? item.isRCE : ((cvssStr.includes('AV:N') || cvssStr.includes('AV:A') || item.isRCE) && (desc.toLowerCase().includes('remote') || desc.toLowerCase().includes('code execution') || cvssStr.includes('C:H')));
-            const isLPE = item.isLPE !== undefined ? item.isLPE : ((cvssStr.includes('AV:L') || cpe.includes('linux_kernel')) && (desc.toLowerCase().includes('privilege') || cpe.includes('linux_kernel')));
-            
-            const hasPoC = item.hasPoC !== undefined ? item.hasPoC : (item.has_poc === true || item.exploit_maturity === 'poc' || item.ssvc?.decisionPoints?.E === 'PoC' || item.ssvc?.decisionPoints?.E === 'Active');
-            const isKev = item.isKev !== undefined ? item.isKev : (item.ssvc?.isKev === true || item.is_kev === true);
-
-            activeEcuVulns.push({
-                cpe,
-                cveId,
-                desc,
-                isRoot,
-                isRCE,
-                isLPE,
-                hasPoC,
-                isKev,
-                cvssStr,
-                score: item.score || item.baseScore || 7.5
-            });
-        });
-
-        $("ingestStats").classList.remove("hidden");
-        $("statTotal").innerText = allLoadedVulns.length;
-        $("statExcluded").innerText = excludedCount;
-        $("statActive").innerText = activeEcuVulns.length;
-        $("statArmed").innerText = activeEcuVulns.filter(v => (v.isRCE || v.isLPE) && v.hasPoC).length;
-        $("totalActiveBasketBadge").innerText = `${activeEcuVulns.length} vulnérabilité(s) active(s)`;
-
-        classifyAndComputeTara();
-    }
-
-    function classifyAndComputeTara() {
-        const globalPocLpe = activeEcuVulns.some(v => v.isLPE && v.hasPoC);
-        const globalKevLpe = activeEcuVulns.some(v => v.isLPE && v.isKev);
-        const globalPocRce = activeEcuVulns.some(v => v.isRCE && v.hasPoC);
-        const globalKevRce = activeEcuVulns.some(v => v.isRCE && v.isKev);
-
-        const counts = { P1A: 0, P1B: 0, P2A: 0, P2B: 0, P3: 0, P4: 0 };
-        const taraParams = {
-            time: { day: 0, week: 0, month: 0, '6months': 0, years: 0 },
-            exp: { layman: 0, proficient: 0, expert: 0, multiple: 0 },
-            know: { public: 0, restricted: 0, sensitive: 0, critical: 0 },
-            win: { unlimited: 0, easy: 0, moderate: 0, difficult: 0 },
-            eq: { standard: 0, specialized: 0, bespoke: 0 }
-        };
-
-        let worstDef = null;
-
-        activeEcuVulns.forEach(v => {
-            let bKey = 'P4';
-
-            if (v.isRoot && v.isRCE) {
-                if (v.isKev) bKey = 'P1A';
-                else if (v.hasPoC) bKey = 'P1B';
-            }
-            else if (v.isRCE && !v.isRoot && v.hasPoC && globalPocLpe) {
-                if (v.isKev || globalKevLpe) bKey = 'P2A';
-                else bKey = 'P2B';
-            }
-            else if (v.isLPE && v.hasPoC && globalPocRce) {
-                if (v.isKev || globalKevRce) bKey = 'P2A';
-                else bKey = 'P2B';
-            }
-            else if ((v.isRCE && v.hasPoC) || (v.isLPE && v.hasPoC)) {
-                bKey = 'P3';
-            }
-
-            counts[bKey]++;
-            const def = BASKET_DEFINITIONS[bKey];
-
-            // Distribution dans les 5 paramètres TARA
-            taraParams.time[def.time]++;
-            taraParams.exp[def.exp]++;
-            taraParams.know[def.know]++;
-            taraParams.win[def.win]++;
-            taraParams.eq[def.eq]++;
-
-            if (!worstDef || def.severityRank > worstDef.severityRank) {
-                worstDef = def;
-            }
-        });
-
-        // Mise à jour des compteurs de paniers
-        $("countP1A").innerText = counts.P1A;
-        $("countP1B").innerText = counts.P1B;
-        $("countP2A").innerText = counts.P2A;
-        $("countP2B").innerText = counts.P2B;
-        $("countP3").innerText = counts.P3;
-        $("countP4").innerText = counts.P4;
-
-        // Mise à jour de la grille TARA détaillée (les 5 paramètres)
-        $("param_time_day").innerText = taraParams.time.day;
-        $("param_time_week").innerText = taraParams.time.week;
-        $("param_time_month").innerText = taraParams.time.month;
-        $("param_time_6months").innerText = taraParams.time['6months'];
-        $("param_time_years").innerText = taraParams.time.years;
-
-        $("param_exp_layman").innerText = taraParams.exp.layman;
-        $("param_exp_proficient").innerText = taraParams.exp.proficient;
-        $("param_exp_expert").innerText = taraParams.exp.expert;
-        $("param_exp_multiple").innerText = taraParams.exp.multiple;
-
-        $("param_know_public").innerText = taraParams.know.public;
-        $("param_know_restricted").innerText = taraParams.know.restricted;
-        $("param_know_sensitive").innerText = taraParams.know.sensitive;
-        $("param_know_critical").innerText = taraParams.know.critical;
-
-        $("param_win_unlimited").innerText = taraParams.win.unlimited;
-        $("param_win_easy").innerText = taraParams.win.easy;
-        $("param_win_moderate").innerText = taraParams.win.moderate;
-        $("param_win_difficult").innerText = taraParams.win.difficult;
-
-        $("param_eq_standard").innerText = taraParams.eq.standard;
-        $("param_eq_specialized").innerText = taraParams.eq.specialized;
-        $("param_eq_bespoke").innerText = taraParams.eq.bespoke;
-
-        // Pire Faisabilité TARA
-        if (worstDef && activeEcuVulns.length > 0) {
-            $("worstAfrLabel").innerText = worstDef.afr;
-            $("worstAfrPoints").innerText = `Potentiel TARA : ${worstDef.points}`;
-            $("worstAfrBadge").innerText = worstDef.code;
-            $("worstAfrBadge").className = `w-12 h-12 rounded-xl flex items-center justify-center font-mono font-black text-xl border ${worstDef.badgeClass}`;
-        } else {
-            $("worstAfrLabel").innerText = "Aucun risque actif";
-            $("worstAfrPoints").innerText = "Potentiel : -";
-            $("worstAfrBadge").innerText = "-";
-            $("worstAfrBadge").className = "w-12 h-12 rounded-xl flex items-center justify-center font-mono font-black text-xl bg-slate-800 text-slate-500 border border-slate-700";
-        }
-    }
-
-    // Triage Détaillé d'une Vulnérabilité avec Explication Complète
-    $("btnTriageSingle").onclick = () => {
-        const cpe = $("inputNewCpe").value.trim();
-        const cve = $("inputNewCve").value.trim();
-        if (!cpe || !cve) return alert("Renseignez un CPE et une CVE.");
-
-        $("singleTriageResult").classList.remove("hidden");
-
-        const isRoot = isRootNetwork(cpe);
-        const isRCE = cpe.includes('dnsmasq') || cpe.includes('strongswan') || cve === 'CVE-2020-25681';
-        const hasPoC = true;
-        const isKev = false;
-        const cvssScore = 8.1;
-        const cvssVector = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N";
-        const isAutomatable = true;
-
-        let basketKey = 'P4';
-        let whyText = "";
-
-        if (isRoot && isRCE) {
-            if (isKev) {
-                basketKey = 'P1A';
-                whyText = `Cette vulnérabilité est affectée au <b>Panier 1A</b> car le composant <code>${cpe.split(':')[4] || cpe}</code> appartient à la Liste Rouge des services Root Réseau, la faille est une RCE réseau sans authentification, et elle fait l'objet d'une arme active en milieu réel documentée dans le catalogue CISA KEV.`;
-            } else if (hasPoC) {
-                basketKey = 'P1B';
-                whyText = `Cette vulnérabilité est affectée au <b>Panier 1B (RCE Root Directe avec PoC)</b> car le composant <code>${cpe.split(':')[4] || cpe}</code> tourne nativement en UID 0 (root) sur une interface réseau (Liste Rouge), la faille est une RCE exploitable à distance (<code>AV:N</code>), et un PoC public fonctionnel est disponible (hors KEV). L'attaquant obtient directement un shell root sans étape intermédiaire.`;
-            }
-        } else if (isRCE && hasPoC) {
-            basketKey = 'P3';
-            whyText = `Cette vulnérabilité est affectée au <b>Panier 3 (Primitive Isolée avec PoC)</b> car le composant est applicatif (non-root), la faille est une RCE avec PoC public, mais aucune LPE n'est associée. L'attaquant obtient un point d'ancrage utilisateur isolé sans prise de contrôle root.`;
-        } else {
-            basketKey = 'P4';
-            whyText = `Cette vulnérabilité est affectée au <b>Panier 4 (Menaces Latentes)</b> car elle ne dispose pas de PoC public exploitable ou est confinée sans capacité d'exécution directe de code.`;
-        }
-
-        const def = BASKET_DEFINITIONS[basketKey];
-
-        $("resBasketFullName").innerHTML = `<span class="${def.badgeClass.split(' ')[1]} font-bold">${def.fullName}</span>`;
-        $("resSsvcBadge").innerText = isRoot && hasPoC ? "SSVC : ACT" : "SSVC : ATTEND";
-        $("resAfrBadge").innerText = `TARA : ${def.afr.split('/')[0].trim()}`;
-
-        $("resCvssScore").innerText = `${cvssScore} / 10`;
-        $("resCvssVector").innerText = cvssVector;
-
-        $("resIsAutomatable").innerText = isAutomatable ? "Oui (Automatable)" : "Non";
-        $("resAutoReason").innerText = isAutomatable ? "AV:N + AC:L + PR:N + UI:N" : "Nécessite PR/UI";
-
-        $("resIsRoot").innerText = isRoot ? "Oui (Liste Rouge)" : "Non (Applicatif)";
-        $("resIsRoot").className = isRoot ? "font-bold text-sm text-red-400 block" : "font-bold text-sm text-slate-300 block";
-
-        $("resExploitMaturity").innerText = hasPoC ? "PoC Public Validé" : "Aucun PoC";
-        $("resExploitSource").innerText = "E: PoC (GitHub / Exploit-DB)";
-
-        $("resWhyExplanation").innerHTML = whyText;
-    };
-
-    // Chargement d'Exemple IVC2
-    $("btnLoadSample").onclick = () => {
-        const sampleData = [
-            { cpe: 'cpe:2.3:o:linux:linux_kernel:3.18.120', cve: 'CVE-2016-5195', desc: 'Dirty COW LPE', isRoot: true, isRCE: false, isLPE: true, has_poc: true, status: 'affected' },
-            { cpe: 'cpe:2.3:o:linux:linux_kernel:3.18.120', cve: 'CVE-2017-6074', desc: 'DCCP double-free LPE', isRoot: true, isRCE: false, isLPE: true, has_poc: true, status: 'affected' },
-            { cpe: 'cpe:2.3:a:thekelleys:dnsmasq:2.79', cve: 'CVE-2020-25681', desc: 'DNSpooq heap overflow RCE', isRoot: true, isRCE: true, isLPE: false, has_poc: true, status: 'affected' },
-            { cpe: 'cpe:2.3:a:busybox:busybox:1.24.1', cve: 'CVE-2016-2148', desc: 'OPT_W integer overflow', isRoot: true, isRCE: true, isLPE: false, has_poc: false, status: 'affected' },
-            { cpe: 'cpe:2.3:a:openssl:openssl:1.0.2', cve: 'CVE-2016-0800', desc: 'DROWN attack', isRoot: false, isRCE: false, isLPE: false, has_poc: false, status: 'fixed' },
-            { cpe: 'cpe:2.3:a:sqlite:sqlite:3.8.10', cve: 'CVE-2015-3416', desc: 'SQL parser issue', isRoot: false, isRCE: false, isLPE: false, has_poc: false, status: 'not_affected' }
+    // Démo SBOM ECU IVC2
+    $("btnLoadSampleSbom").onclick = () => {
+        const demoCpeList = [
+            "cpe:2.3:o:linux:linux_kernel:3.18.120:*:*:*:*:*:*:*",
+            "cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*",
+            "cpe:2.3:a:strongswan:strongswan:5.9.10:*:*:*:*:*:*:*",
+            "cpe:2.3:a:busybox:busybox:1.24.1:*:*:*:*:*:*:*",
+            "cpe:2.3:h:qualcomm:mdm9628:*:*:*:*:*:*:*:*"
         ];
-        allLoadedVulns = sampleData;
-        $("fileNameBadge").innerText = "📄 IVC2_Sample_Baseline.json";
-        reprocessAll();
+        // Exemple de VEX simulant que CVE-2016-2148 est fixé ou non applicable
+        vexExclusions.set("CVE-2016-2148", { state: "fixed", justification: "Patch appliqué dans le build firmware Yocto" });
+        $("vexStatusIndicator").classList.remove("hidden");
+        $("vexStatusIndicator").textContent = "VEX Démo Actif (CVE-2016-2148 neutralisée)";
+        runAudit(demoCpeList);
     };
 
-    renderRootCpeTags();
+    $("btnDownloadTemplate").onclick = () => {
+        const template = {
+            bomFormat: "CycloneDX",
+            specVersion: "1.4",
+            components: [
+                {
+                    name: "linux-kernel",
+                    version: "3.18.120",
+                    cpe: "cpe:2.3:o:linux:linux_kernel:3.18.120:*:*:*:*:*:*:*"
+                },
+                {
+                    name: "dnsmasq",
+                    version: "2.79",
+                    cpe: "cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*"
+                },
+                {
+                    name: "strongswan",
+                    version: "5.9.10",
+                    cpe: "cpe:2.3:a:strongswan:strongswan:5.9.10:*:*:*:*:*:*:*"
+                }
+            ],
+            vulnerabilities: [
+                {
+                    id: "CVE-2016-2148",
+                    analysis: {
+                        state: "not_affected",
+                        justification: "code_not_reachable"
+                    }
+                }
+            ]
+        };
+        const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "ecu_sbom_vex_template.cdx.json";
+        a.click();
+    };
+
+    $("btnExportJSON").onclick = () => {
+        const exportData = {
+            timestamp: new Date().toISOString(),
+            engine: "OOAC ECU Kill Chains & TARA ISO/SAE 21434 Engine V5.0",
+            totalEvaluated: globalAuditResults.length,
+            activeEvaluated: globalAuditResults.filter(r => !r.isVexExcluded).length,
+            vexExcluded: globalAuditResults.filter(r => r.isVexExcluded).length,
+            basketsSummary: {
+                P1A_DirectRoot_KEV: globalAuditResults.filter(r => r.basket === 'P1A').length,
+                P1B_DirectRoot_PoC: globalAuditResults.filter(r => r.basket === 'P1B').length,
+                P2A_RCE_LPE_KEV: globalAuditResults.filter(r => r.basket === 'P2A').length,
+                P2B_RCE_LPE_PoC: globalAuditResults.filter(r => r.basket === 'P2B').length,
+                P3_Isolated_PoC: globalAuditResults.filter(r => r.basket === 'P3').length,
+                P4_Latent_CyberHygiene: globalAuditResults.filter(r => r.basket === 'P4').length,
+                VEX_Excluded: globalAuditResults.filter(r => r.basket === 'VEX_EXCLUDED').length
+            },
+            results: globalAuditResults
+        };
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `audit_tara_ecu_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+    };
+
+    $("tableSearch").oninput = renderAuditResults;
+    $("filterBasket").onchange = renderAuditResults;
+    $("filterSSVC").onchange = renderAuditResults;
+    $("sortSelect").onchange = renderAuditResults;
+
+    $("peToggle").onchange = recalculateAudit;
+    $("vexFilterToggle").onchange = recalculateAudit;
+    $("severityThreshold").onchange = () => {
+        if (pendingCpeList.length > 0) runAudit(pendingCpeList);
+        else recalculateAudit();
+    };
 </script>
 </body>
 </html>
