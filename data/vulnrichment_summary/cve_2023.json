@@ -472932,6 +472932,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2023-54424": {
+    "cveId": "CVE-2023-54424",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2023-54424",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "poc"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-01T21:33:01.838891Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2023-54419": {
     "cveId": "CVE-2023-54419",
     "metrics": [
@@ -587119,7 +587148,7 @@
             "role": "CISA Coordinator",
             "options": [
               {
-                "Exploitation": "active"
+                "Exploitation": "none"
               },
               {
                 "Automatable": "no"
@@ -587129,7 +587158,7 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2026-11-25T20:15:14.073311Z"
+            "timestamp": "2024-10-03T19:42:57.224088Z"
           }
         }
       }
@@ -811858,6 +811887,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2024-08-14T18:32:38.219388Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2023-7341": {
+    "cveId": "CVE-2023-7341",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2023-7341",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "total"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-02T15:27:20.831657Z"
           }
         }
       }

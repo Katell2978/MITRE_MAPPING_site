@@ -1267574,6 +1267574,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2025-7377": {
+    "cveId": "CVE-2025-7377",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-7377",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-01T14:15:32.199032Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2025-7721": {
     "cveId": "CVE-2025-7721",
     "metrics": [
