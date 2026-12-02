@@ -176,7 +176,6 @@
                 🧪 Démo ECU IVC2 (Audit + VEX)
             </button>
 
-            
             <button id="btnExportJSON" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2">
                 💾 Exporter l'Audit Complet (JSON)
             </button>
@@ -378,7 +377,7 @@
         </div>
     </section>
 
-    <!-- SECTION 5 : COTATION  Attack Feasibility Rating  -->
+    <!-- SECTION 5 : COTATION Attack Feasibility Rating -->
     <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg">
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
             <div>
@@ -613,6 +612,7 @@
 <script>
     const $ = id => document.getElementById(id);
     let cisaKevData = [];
+    let allAuditResults = [];
     let globalAuditResults = [];
     let vexExclusions = new Map();
     let pendingCpeList = [];
@@ -623,76 +623,7 @@
         'strongswan', 'wpa_supplicant', 'busybox', 'dlt-daemon'
     ];
 
-
-    const OFFLINE_SBOM_CPE_DATABASE = {
-        "cpe:2.3:o:linux:linux_kernel:3.18.120:*:*:*:*:*:*:*": [
-            {
-                cveId: "CVE-2021-3493", score: 7.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
-                description: "Linux kernel overlayfs privilege escalation vulnerability allowing local users to gain root (UID 0).",
-                cwe: "CWE-269", published: "2021-04-17", exploitMaturity: "PoC"
-            },
-            {
-                cveId: "CVE-2016-5195", score: 7.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
-                description: "Dirty COW race condition in mm/gup.c in Linux kernel allowing local root privilege escalation.",
-                cwe: "CWE-362", published: "2016-11-10", exploitMaturity: "PoC"
-            },
-            {
-                cveId: "CVE-2017-6074", score: 7.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
-                description: "Use-after-free in DCCP protocol in net/dccp/input.c allowing root escalation.",
-                cwe: "CWE-416", published: "2017-02-18", exploitMaturity: "PoC"
-            }
-        ],
-        "cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*": [
-            {
-                cveId: "CVE-2017-14491", score: 9.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-                description: "Heap-based buffer overflow in dnsmasq DNS subsystem allowing remote unauthenticated code execution as root.",
-                cwe: "CWE-122", published: "2017-10-04", exploitMaturity: "PoC"
-            },
-            {
-                cveId: "CVE-2020-25684", score: 8.1, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
-                description: "DNSpooq DNS cache poisoning vulnerability leading to man-in-the-middle attacks.",
-                cwe: "CWE-330", published: "2021-01-20", exploitMaturity: "PoC"
-            }
-        ],
-        "cpe:2.3:a:strongswan:strongswan:5.9.10:*:*:*:*:*:*:*": [
-            {
-                cveId: "CVE-2023-41913", score: 9.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-                description: "Buffer overflow in strongSwan charon daemon X.509 certificate parsing allowing remote code execution as root.",
-                cwe: "CWE-120", published: "2023-09-15", exploitMaturity: "PoC"
-            }
-        ],
-        "cpe:2.3:a:busybox:busybox:1.24.1:*:*:*:*:*:*:*": [
-            {
-                cveId: "CVE-2016-2148", score: 9.8, cvssVersion: "v3.0",
-                vectorString: "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-                description: "Heap-based buffer overflow in busybox OPTION_6RD parsing in udhcp client allowing remote code execution.",
-                cwe: "CWE-122", published: "2016-03-12", exploitMaturity: "PoC"
-            },
-            {
-                cveId: "CVE-2018-1000517", score: 7.8, cvssVersion: "v3.0",
-                vectorString: "CVSS:3.0/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
-                description: "Busybox buffer overflow in wget applet during redirect parsing.",
-                cwe: "CWE-119", published: "2018-06-26", exploitMaturity: "PoC"
-            }
-        ],
-        "cpe:2.3:h:qualcomm:mdm9628:*:*:*:*:*:*:*:*": [
-            {
-                cveId: "CVE-2020-11292", score: 9.8, cvssVersion: "v3.1",
-                vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-                description: "Qualcomm Snapdragon Modem memory corruption vulnerability in cellular baseband processing.",
-                cwe: "CWE-787", published: "2021-06-09", exploitMaturity: "Active"
-            }
-        ]
-    };
-
-
-const CISA_COORDINATOR_MAPPING = [
+    const CISA_COORDINATOR_MAPPING = [
         { E: 'Active', A: 'Yes', TI: 'Total',   PE: 'High', outcome: 'Act' },
         { E: 'Active', A: 'Yes', TI: 'Total',   PE: 'Low',  outcome: 'Act' },
         { E: 'Active', A: 'Yes', TI: 'Partial', PE: 'High', outcome: 'Act' },
@@ -721,21 +652,23 @@ const CISA_COORDINATOR_MAPPING = [
         { E: 'None',   A: 'No',  TI: 'Partial', PE: 'Low',  outcome: 'Track' }
     ];
 
-    // CISA KEV : cisa.gov n'envoie pas d'en-tête CORS (bloqué depuis github.io) -> on utilise d'abord
-    // le miroir officiel cisagov/kev-data sur raw.githubusercontent.com (CORS ouvert), puis cisa.gov, puis le cache local.
     const KEV_SOURCES = [
         'https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json',
         'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
     ];
+
     function setKevBadge(kind, text) {
         const b = $("kevStatusBadge");
         if (!b) return;
-        const cls = { ok: 'bg-emerald-950 border-emerald-800 text-emerald-300',
-                      cache: 'bg-amber-950 border-amber-700 text-amber-300',
-                      ko: 'bg-red-950 border-red-800 text-red-300' }[kind];
+        const cls = {
+            ok: 'bg-emerald-950 border-emerald-800 text-emerald-300',
+            cache: 'bg-amber-950 border-amber-700 text-amber-300',
+            ko: 'bg-red-950 border-red-800 text-red-300'
+        }[kind];
         b.className = `inline-block mt-2 text-[10px] px-2 py-0.5 rounded font-mono border ${cls}`;
         b.textContent = text;
     }
+
     async function loadKevCatalog() {
         for (const url of KEV_SOURCES) {
             try {
@@ -770,7 +703,7 @@ const CISA_COORDINATOR_MAPPING = [
         initRootServices();
         renderTaraGrid();
         await loadKevCatalog();
-        if (globalAuditResults.length > 0) recalculateAudit();
+        if (allAuditResults.length > 0) recalculateAudit();
     };
 
     function initRootServices() {
@@ -790,7 +723,7 @@ const CISA_COORDINATOR_MAPPING = [
         const lines = $("rootServicesInput").value.split('\n').map(s => s.trim().toLowerCase()).filter(Boolean);
         if (lines.length > 0) ROOT_NETWORK_CPES = lines;
         toggleRootModal();
-        if (globalAuditResults.length > 0) recalculateAudit();
+        if (allAuditResults.length > 0) recalculateAudit();
     }
 
     function isRootNetworkComponent(cpe) {
@@ -800,24 +733,24 @@ const CISA_COORDINATOR_MAPPING = [
     }
 
     function checkRCE(cvssData, desc = '', cwe = '') {
-        const av = (cvssData.attackVector || cvssData.AV || '').toUpperCase();
-        const c = (cvssData.confidentialityImpact || cvssData.VC || '').toUpperCase();
-        const i = (cvssData.integrityImpact || cvssData.VI || '').toUpperCase();
+        const av = (cvssData?.attackVector || cvssData?.AV || '').toUpperCase();
+        const c = (cvssData?.confidentialityImpact || cvssData?.VC || '').toUpperCase();
+        const i = (cvssData?.integrityImpact || cvssData?.VI || '').toUpperCase();
         const isNetwork = (av === 'NETWORK' || av === 'ADJACENT' || av === 'ADJACENT_NETWORK');
         const isHighImpact = (c === 'HIGH' || i === 'HIGH');
-        const d = desc.toLowerCase();
+        const d = (desc || '').toLowerCase();
         const rceKeywords = d.includes('remote code execution') || d.includes('execute arbitrary code') || d.includes('command injection') || d.includes('buffer overflow');
-        const rceCwes = ['cwe-119', 'cwe-120', 'cwe-122', 'cwe-787', 'cwe-78', 'cwe-94', 'cwe-416', 'cwe-502'].some(x => cwe.toLowerCase().includes(x));
+        const rceCwes = ['cwe-119', 'cwe-120', 'cwe-122', 'cwe-787', 'cwe-78', 'cwe-94', 'cwe-416', 'cwe-502'].some(x => (cwe || '').toLowerCase().includes(x));
         return isNetwork && (isHighImpact || rceKeywords || rceCwes);
     }
 
     function checkLPE(cvssData, cpe = '', desc = '', cwe = '') {
-        const av = (cvssData.attackVector || cvssData.AV || '').toUpperCase();
+        const av = (cvssData?.attackVector || cvssData?.AV || '').toUpperCase();
         const isLocal = (av === 'LOCAL');
-        const isKernel = cpe.toLowerCase().includes('linux_kernel') || cpe.toLowerCase().includes('kernel');
-        const d = desc.toLowerCase();
+        const isKernel = (cpe || '').toLowerCase().includes('linux_kernel') || (cpe || '').toLowerCase().includes('kernel');
+        const d = (desc || '').toLowerCase();
         const lpeKeywords = d.includes('privilege escalation') || d.includes('gain root') || d.includes('gain privileges') || d.includes('elevation of privilege');
-        const lpeCwes = ['cwe-269', 'cwe-264', 'cwe-284', 'cwe-732', 'cwe-416'].some(x => cwe.toLowerCase().includes(x));
+        const lpeCwes = ['cwe-269', 'cwe-264', 'cwe-284', 'cwe-732', 'cwe-416'].some(x => (cwe || '').toLowerCase().includes(x));
         return (isLocal || isKernel) && (lpeKeywords || lpeCwes || isKernel);
     }
 
@@ -841,10 +774,9 @@ const CISA_COORDINATOR_MAPPING = [
         } catch (e) { return null; }
     }
 
-    function parseCisaAdp(cveJson, cveId) {
+    function parseCisaAdp(cveJson) {
         const adpContainers = cveJson.containers?.adp || [];
         const isCisa = c => /cisa/i.test(c.providerMetadata?.shortName || '') || /cisa/i.test(c.title || '');
-        // On privilégie strictement le conteneur CISA ; sinon repli sur un ADP qui porte des metrics
         const cisaAdp = adpContainers.find(isCisa) || adpContainers.find(c => Array.isArray(c.metrics) && c.metrics.length);
         if (!cisaAdp) return null;
 
@@ -853,10 +785,9 @@ const CISA_COORDINATOR_MAPPING = [
         let enrichedCwe = null;
 
         (cisaAdp.metrics || []).forEach(m => {
-            // Format réel Vulnrichment : { "other": { "type": "ssvc", "content": { "options": [ {"Exploitation":"poc"}, ... ] } } }
             const other = m.other;
             if (other && other.type === 'ssvc' && other.content) ssvcContent = other.content;
-            else if (m.type === 'ssvc' && m.content) ssvcContent = m.content;   // tolérance ancien format
+            else if (m.type === 'ssvc' && m.content) ssvcContent = m.content;
             const cv = m.cvssV4_0 || m.cvssV3_1 || m.cvssV3_0;
             if (cv) enrichedCvss = normalizeCvssFields(cv);
         });
@@ -871,24 +802,18 @@ const CISA_COORDINATOR_MAPPING = [
         };
     }
 
-    // ---- Preuves d'exploit : chaque signal garde sa SOURCE ----
-    //  KEV    : CVE présent dans le catalogue CISA KEV (exploitation avérée)            -> seul cas où isKev = true
-    //  CISA   : CISA Vulnrichment, SSVC « Exploitation » = poc | active
-    //  NVD    : référence NVD étiquetée « Exploit » (lien vers un exploit / PoC, contenu non vérifié par cette page)
-    //  MANUAL : valeur saisie à la main (base hors-ligne) ou reprise d'un audit importé -> NON VÉRIFIÉ, plafonné à « PoC »
     const EXPLOIT_SRC_PRIORITY = { KEV: 0, CISA: 1, NVD: 2, MANUAL: 3 };
     const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    function evaluateSSVC(cveId, cvssData, isPubliclyExposed, cisaEnrichment = null, hints = null) {
-        if (typeof hints === 'string') hints = { manual: hints, manualOrigin: 'OFFLINE', manualNote: 'base hors-ligne interne (sans source)' };
+    function evaluateSSVC(cveId, cvssData = {}, isPubliclyExposed = true, cisaEnrichment = null, hints = null) {
+        if (typeof hints === 'string') hints = { manual: hints, manualOrigin: 'IMPORT', manualNote: 'source importée non vérifiée' };
         hints = hints || {};
+        cvssData = cvssData || {};
         const evidence = [];
 
-        // 1. KEV : uniquement le vrai catalogue
         const isKev = cisaKevData.some(v => v.cveID === cveId);
         if (isKev) evidence.push({ source: 'KEV', level: 'Active', detail: 'Catalogue CISA KEV' });
 
-        // 2. CISA Vulnrichment : options = [ {Exploitation:'none|poc|active'}, {Automatable:...}, {'Technical Impact':...} ]
         const opts = cisaEnrichment?.ssvc?.options;
         if (Array.isArray(opts)) {
             const expOpt = opts.find(o => o && (o.Exploitation !== undefined || o.exploitation !== undefined));
@@ -897,19 +822,16 @@ const CISA_COORDINATOR_MAPPING = [
             else if (val.includes('poc')) evidence.push({ source: 'CISA', level: 'PoC', detail: 'CISA Vulnrichment : Exploitation = poc' });
         }
 
-        // 3. Références NVD étiquetées « Exploit »
         const nvdRefs = Array.isArray(hints.nvdRefs) ? hints.nvdRefs.filter(Boolean) : [];
         if (nvdRefs.length > 0) evidence.push({ source: 'NVD', level: 'PoC', detail: `${nvdRefs.length} référence(s) NVD « Exploit »`, refs: nvdRefs.slice(0, 5) });
 
-        // 4. Saisie manuelle / import : jamais « Active » ni « KEV » sans preuve -> plafonné à PoC, marqué non vérifié
         if (hints.manual === 'PoC' || hints.manual === 'Active') {
             evidence.push({
-                source: 'MANUAL', level: 'PoC', claimed: hints.manual, origin: hints.manualOrigin || 'OFFLINE',
-                detail: `PoC non vérifié (${hints.manualNote || 'saisie manuelle'})`
+                source: 'MANUAL', level: 'PoC', claimed: hints.manual, origin: hints.manualOrigin || 'IMPORT',
+                detail: `PoC non vérifié (${hints.manualNote || 'audit importé'})`
             });
         }
 
-        // E = niveau le plus élevé ; à niveau égal, la source la plus fiable
         const levelRank = { Active: 2, PoC: 1 };
         const best = [...evidence].sort((x, y) => (levelRank[y.level] - levelRank[x.level]) || (EXPLOIT_SRC_PRIORITY[x.source] - EXPLOIT_SRC_PRIORITY[y.source]))[0] || null;
         const exploitationKey = best ? best.level : 'None';
@@ -937,9 +859,8 @@ const CISA_COORDINATOR_MAPPING = [
             r.E === exploitationKey && r.A === autoKey && r.TI === tiKey && r.PE === peKey
         );
 
-        // PoC uniquement si une source l'indique. Aucune déduction à partir du seul vecteur CVSS.
-        const hasSourcedPoc = evidence.some(e => e.source !== 'MANUAL');          // KEV / CISA / NVD
-        const hasUnverifiedPoc = evidence.length > 0 && !hasSourcedPoc;           // uniquement saisie manuelle / import
+        const hasSourcedPoc = evidence.some(e => e.source !== 'MANUAL');
+        const hasUnverifiedPoc = evidence.length > 0 && !hasSourcedPoc;
         const hasPoC = evidence.length > 0;
 
         return {
@@ -950,7 +871,7 @@ const CISA_COORDINATOR_MAPPING = [
             hasPoC,
             hasSourcedPoc,
             hasUnverifiedPoc,
-            exploitSource: best ? best.source : 'NONE',                            // source retenue pour E
+            exploitSource: best ? best.source : 'NONE',
             exploitSources: [...new Set(evidence.map(e => e.source))],
             exploitRefs: nvdRefs.slice(0, 5),
             evidence,
@@ -958,7 +879,6 @@ const CISA_COORDINATOR_MAPPING = [
         };
     }
 
-    // ---- Affichage de la source d'exploit (badges distincts) ----
     function exploitBadgesHtml(ssvc) {
         const ev = ssvc.evidence || [];
         const base = 'inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-semibold';
@@ -974,16 +894,17 @@ const CISA_COORDINATOR_MAPPING = [
                 const tip = (e.refs || []).join('\n');
                 out.push(`<span class="${base} bg-indigo-950 text-indigo-200 border-indigo-800" title="${escHtml(tip)}">🔗 Exploit référencé (NVD) ×${(e.refs || []).length}</span>`);
             } else {
-                out.push(`<span class="${base} bg-amber-950 text-amber-300 border-amber-800" title="${escHtml(e.detail)}">⚠️ PoC non vérifié — ${escHtml(e.origin === 'IMPORT' ? 'audit importé' : 'base interne')}</span>`);
+                out.push(`<span class="${base} bg-amber-950 text-amber-300 border-amber-800" title="${escHtml(e.detail)}">⚠️ PoC non vérifié — audit importé</span>`);
             }
         });
         if (out.length === 0) out.push('<span class="text-[10px] text-slate-500 italic" title="Ni KEV, ni CISA Vulnrichment, ni référence NVD « Exploit ». Cela ne prouve pas l\'absence d\'exploit.">∅ Aucun signal d\'exploit connu</span>');
         return out.join('\n');
     }
+
     function exploitSourceText(ssvc) {
         const best = (ssvc.evidence || []).slice().sort((x, y) => EXPLOIT_SRC_PRIORITY[x.source] - EXPLOIT_SRC_PRIORITY[y.source])[0];
         if (!best) return 'aucune source (KEV / CISA / NVD)';
-        return ({ KEV: 'CISA KEV', CISA: 'CISA Vulnrichment', NVD: 'référence NVD « Exploit »', MANUAL: 'non vérifié : ' + (best.origin === 'IMPORT' ? 'audit importé' : 'base interne') })[best.source];
+        return ({ KEV: 'CISA KEV', CISA: 'CISA Vulnrichment', NVD: 'référence NVD « Exploit »', MANUAL: 'non vérifié : audit importé' })[best.source];
     }
 
     function assignAttackBaskets(results) {
@@ -1147,7 +1068,7 @@ const CISA_COORDINATOR_MAPPING = [
                 };
             case 'P3':
                 return {
-                    elapsedTime: { label: '> 1 month', pts: 4, key: 'time_6months' },
+                    elapsedTime: { label: '< 6 months', pts: 4, key: 'time_6months' },
                     expertise: { label: 'Expert', pts: 6, key: 'exp_expert' },
                     knowledge: { label: 'Critical', pts: 11, key: 'know_critical' },
                     opportunity: { label: 'Difficult', pts: 10, key: 'opp_difficult' },
@@ -1234,24 +1155,25 @@ const CISA_COORDINATOR_MAPPING = [
         return vexMap;
     }
 
-    // ---- Helpers SBOM (logique alignée sur la page cumulée) ----
-    function buildCvssFromVector(vector, score) {
+    function buildCvssFromVector(vector, score = 0) {
         const v = vector || '';
         const m = k => { const r = v.match(new RegExp('(?:^|/)' + k + ':([A-Z])')); return r ? r[1] : null; };
         const AV = m('AV'), AC = m('AC'), PR = m('PR'), UI = m('UI');
         const C = m('VC') || m('C'), I = m('VI') || m('I'), A = m('VA') || m('A');
         const imp = x => x === 'N' ? 'NONE' : (x === 'L' ? 'LOW' : 'HIGH');
         return {
-            baseScore: score, vectorString: v,
-            attackVector: AV === 'N' ? 'NETWORK' : (AV === 'A' ? 'ADJACENT_NETWORK' : (AV === 'P' ? 'PHYSICAL' : 'LOCAL')),
-            attackComplexity: AC === 'H' ? 'HIGH' : 'LOW',
-            privilegesRequired: PR === 'H' ? 'HIGH' : (PR === 'L' ? 'LOW' : 'NONE'),
-            userInteraction: (UI === null || UI === 'N') ? 'NONE' : 'REQUIRED',
-            confidentialityImpact: imp(C), integrityImpact: imp(I), availabilityImpact: imp(A)
+            baseScore: score,
+            vectorString: v,
+            attackVector: AV === 'N' ? 'NETWORK' : (AV === 'A' ? 'ADJACENT_NETWORK' : (AV === 'P' ? 'PHYSICAL' : (AV === 'L' ? 'LOCAL' : ''))),
+            attackComplexity: AC === 'H' ? 'HIGH' : (AC === 'L' ? 'LOW' : ''),
+            privilegesRequired: PR === 'H' ? 'HIGH' : (PR === 'L' ? 'LOW' : (PR === 'N' ? 'NONE' : '')),
+            userInteraction: UI === null ? '' : (UI === 'N' ? 'NONE' : 'REQUIRED'),
+            confidentialityImpact: C ? imp(C) : '',
+            integrityImpact: I ? imp(I) : '',
+            availabilityImpact: A ? imp(A) : ''
         };
     }
 
-    // CVSS v4 : NVD / CISA nomment les impacts vulnConfidentialityImpact... ; le moteur lit confidentialityImpact...
     function normalizeCvssFields(cv) {
         if (!cv) return cv;
         const o = { ...cv };
@@ -1270,18 +1192,6 @@ const CISA_COORDINATOR_MAPPING = [
         return null;
     }
 
-    // Correspondance CPE -> base hors-ligne : produit + éditeur + VERSION (ou joker)
-    function findOfflineCpeKey(cpe) {
-        const c = cpe.toLowerCase().split(':');
-        return Object.keys(OFFLINE_SBOM_CPE_DATABASE).find(key => {
-            const k = key.toLowerCase().split(':');
-            return c[4] === k[4]
-                && (c[3] === k[3] || c[3] === '*' || k[3] === '*')
-                && (c[5] === k[5] || c[5] === '*' || k[5] === '*' || !c[5]);
-        });
-    }
-
-    // NVD exige part/vendor/produit/version <> "*" et une syntaxe CPE valide ; sinon HTTP 404/400.
     function normalizeCpeForNvd(cpe) {
         const parts = String(cpe || '').trim().split(/(?<!\\):/);
         if (parts.length !== 13 || parts[0].toLowerCase() !== 'cpe' || parts[1] !== '2.3') return null;
@@ -1294,13 +1204,10 @@ const CISA_COORDINATOR_MAPPING = [
         return p.join(':');
     }
 
-    // ---- Limitation de débit NVD (sans clé API : 5 requêtes / 30 s, souvent PARTAGÉES par toute l'IP du réseau d'entreprise) ----
-    // Important : la réponse 429 de NVD n'a pas d'en-tête CORS -> le navigateur l'affiche comme "blocked by CORS policy"
-    // et fetch() lève une TypeError (status inconnu). On traite donc toute erreur réseau comme un 429 probable : pause + reprise.
-    const NVD_GAP_MS = 6500;          // intervalle mini entre 2 requêtes
-    const NVD_BACKOFF_MS = 35000;     // pause après un refus (> fenêtre glissante de 30 s)
+    const NVD_GAP_MS = 6500;
+    const NVD_BACKOFF_MS = 35000;
     const NVD_MAX_ATTEMPTS = 3;
-    const NVD_CACHE_KEY = 'nvdCacheV3';   // V3 : les entrées contiennent désormais exploitRefs
+    const NVD_CACHE_KEY = 'nvdCacheV3';
     const NVD_CACHE_TTL_MS = 7 * 24 * 3600 * 1000;
     let nvdCache = {};
     let nvdNextSlot = 0;
@@ -1326,11 +1233,11 @@ const CISA_COORDINATOR_MAPPING = [
     function saveNvdCache() {
         const attempt = () => localStorage.setItem(NVD_CACHE_KEY, JSON.stringify(nvdCache));
         try { attempt(); } catch (e) {
-            try {   // quota dépassé : on purge la moitié la plus ancienne
+            try {
                 const keys = Object.keys(nvdCache).sort((a, b) => (nvdCache[a].ts || 0) - (nvdCache[b].ts || 0));
                 keys.slice(0, Math.ceil(keys.length / 2)).forEach(k => delete nvdCache[k]);
                 attempt();
-            } catch (e2) { /* cache indisponible : sans conséquence */ }
+            } catch (e2) {}
         }
     }
     function nvdCacheGet(q, threshold) {
@@ -1339,9 +1246,7 @@ const CISA_COORDINATOR_MAPPING = [
         return (e.minScore <= threshold) ? e : null;
     }
 
-    // Retourne { status, data } ; status 0 = erreur réseau / CORS (429 probable)
-    async function nvdFetchOnce(q) {
-        const url = `https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(q)}`;
+    async function nvdFetchOnce(url) {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 30000);
         try {
@@ -1355,39 +1260,55 @@ const CISA_COORDINATOR_MAPPING = [
         }
     }
 
-    // Retourne { items } (items = CVE >= seuil) ou null si NVD n'a pas pu répondre malgré les reprises
-    async function nvdLookup(q, threshold, cpeLabel) {
+    function parseNvdVulnerability(v) {
+        const cve = v.cve;
+        const picked = pickNvdCvss(cve.metrics);
+        const score = picked ? (picked.cvssData.baseScore || 0) : 0;
+        const enDesc = (cve.descriptions || []).find(d => d.lang === 'en') || cve.descriptions?.[0];
+        return {
+            cveId: cve.id,
+            score,
+            cvssVersion: picked ? picked.cvssVersion : 'N/A',
+            cvssData: picked ? picked.cvssData : {},
+            description: (enDesc?.value || '').slice(0, 600),
+            cwe: (cve.weaknesses || []).flatMap(w => w.description || []).map(d => d.value).join(','),
+            published: cve.published ? cve.published.split('T')[0] : 'N/A',
+            exploitRefs: (cve.references || []).filter(r => Array.isArray(r.tags) && r.tags.includes('Exploit')).map(r => r.url).slice(0, 5)
+        };
+    }
+
+    async function nvdLookupByCve(cveId) {
+        await nvdThrottle();
+        const url = `https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=${encodeURIComponent(cveId)}`;
+        const { status, data } = await nvdFetchOnce(url);
+        if (status === 200 && data?.vulnerabilities?.length) {
+            return parseNvdVulnerability(data.vulnerabilities[0]);
+        }
+        return null;
+    }
+
+    async function nvdLookup(q, threshold) {
         for (let attempt = 1; attempt <= NVD_MAX_ATTEMPTS; attempt++) {
             await nvdThrottle();
             $("statusUpdate").textContent = `Interrogation NVD : ${q}` + (attempt > 1 ? ` (essai ${attempt}/${NVD_MAX_ATTEMPTS})` : '');
-            const { status, data } = await nvdFetchOnce(q);
+            const url = `https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(q)}`;
+            const { status, data } = await nvdFetchOnce(url);
 
             if (status === 200 && data) {
                 const items = [];
                 for (const v of (data.vulnerabilities || [])) {
-                    const cve = v.cve;
-                    const picked = pickNvdCvss(cve.metrics);
-                    if (!picked) continue;
-                    const score = picked.cvssData.baseScore || 0;
-                    if (score < threshold) continue;
-                    const enDesc = (cve.descriptions || []).find(d => d.lang === 'en') || cve.descriptions?.[0];
-                    items.push({
-                        cveId: cve.id, score, cvssVersion: picked.cvssVersion, cvssData: picked.cvssData,
-                        description: (enDesc?.value || '').slice(0, 600),
-                        cwe: (cve.weaknesses || []).flatMap(w => w.description || []).map(d => d.value).join(','),
-                        published: cve.published ? cve.published.split('T')[0] : 'N/A',
-                        exploitRefs: (cve.references || []).filter(r => Array.isArray(r.tags) && r.tags.includes('Exploit')).map(r => r.url).slice(0, 5)
-                    });
+                    const parsed = parseNvdVulnerability(v);
+                    if (parsed.score < threshold) continue;
+                    items.push(parsed);
                 }
                 const hadVulns = (data.vulnerabilities || []).length > 0;
                 nvdCache[q] = { ts: Date.now(), minScore: hadVulns ? threshold : 0, items };
                 return { items };
             }
-            if (status === 404 || status === 400) {          // CPE inconnue de NVD : réponse définitive, pas une erreur
+            if (status === 404 || status === 400) {
                 nvdCache[q] = { ts: Date.now(), minScore: 0, items: [] };
                 return { items: [] };
             }
-            // 0 (429 masqué par CORS / réseau), 403, 429, 5xx : on patiente puis on réessaie
             if (attempt < NVD_MAX_ATTEMPTS) {
                 await sleepWithCountdown(NVD_BACKOFF_MS, `NVD limite le débit (HTTP ${status || '429 ?'}) – reprise automatique`);
                 nvdNextSlot = Date.now();
@@ -1399,12 +1320,11 @@ const CISA_COORDINATOR_MAPPING = [
     function makeAuditEntry(vuln, finalCvssData, finalScore, cisaEnrichment, ssvc, isRoot, isRCE, isLPE) {
         const entry = {
             cpe: vuln.cpe, cveId: vuln.cveId, score: finalScore,
-            cvssVersion: vuln.cvssVersion, vectorString: finalCvssData.vectorString || vuln.cvssData?.vectorString || '',
+            cvssVersion: vuln.cvssVersion, vectorString: finalCvssData?.vectorString || vuln.cvssData?.vectorString || '',
             published: vuln.published, description: vuln.description,
             cisaEnriched: !!cisaEnrichment, isRoot, isRCE, isLPE, ssvc,
             isVexExcluded: false, vexState: 'affected', vexJustification: ''
         };
-        // Contexte réel conservé pour les recalculs (non exporté dans le JSON)
         Object.defineProperty(entry, '_ctx', {
             value: { cvssData: finalCvssData, cisa: cisaEnrichment, hints: vuln.hints || null, cwe: vuln.cwe || '' },
             enumerable: false, writable: true
@@ -1413,6 +1333,7 @@ const CISA_COORDINATOR_MAPPING = [
     }
 
     async function runAudit(list) {
+        allAuditResults = [];
         globalAuditResults = [];
         $("vulnBody").innerHTML = "";
         $("progressContainer").classList.remove("hidden");
@@ -1425,13 +1346,12 @@ const CISA_COORDINATOR_MAPPING = [
             loadNvdCache();
             nvdNextSlot = 0;
 
-            // Composants logiciels / OS d'abord, matériel (h) en dernier : si NVD limite le débit, l'essentiel est déjà traité
             const cleaned = [...new Set((list || []).map(c => String(c || '').trim()).filter(Boolean))];
             const rank = c => ((c.split(':')[2] || '').toLowerCase() === 'h') ? 1 : 0;
             const queue = cleaned.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map(x => x.c);
 
             let candidateVulns = [];
-            const st = { ok: 0, cached: 0, empty: 0, skipped: 0, pending: 0, offline: 0 };
+            const st = { ok: 0, cached: 0, empty: 0, skipped: 0, pending: 0 };
             let consecutiveFail = 0, anySuccess = false, nvdBlocked = false;
 
             for (let i = 0; i < queue.length; i++) {
@@ -1440,11 +1360,10 @@ const CISA_COORDINATOR_MAPPING = [
                 $("progressText").textContent = `Scan CPE ${i + 1}/${queue.length}`;
 
                 try {
-                    let foundInNvd = false;
                     const q = normalizeCpeForNvd(cpe);
 
                     if (!q) {
-                        st.skipped++;                                   // CPE générique / invalide : inutile d'appeler NVD
+                        st.skipped++;
                     } else {
                         let res = nvdCacheGet(q, severityThreshold);
                         if (res) {
@@ -1456,10 +1375,9 @@ const CISA_COORDINATOR_MAPPING = [
                             if (!res) {
                                 st.pending++;
                                 consecutiveFail++;
-                                // Aucun succès depuis le début, ou 2 échecs de suite : NVD bloque cette IP (ou le réseau filtre l'accès)
                                 if (!anySuccess || consecutiveFail >= 2) {
                                     nvdBlocked = true;
-                                    $("statusUpdate").textContent = "NVD refuse les requêtes (quota partagé ou réseau filtré) : suite de l'analyse avec le cache et la base hors-ligne.";
+                                    $("statusUpdate").textContent = "NVD refuse les requêtes (quota partagé ou réseau filtré) : poursuite avec les données déjà collectées.";
                                 }
                             } else {
                                 consecutiveFail = 0; anySuccess = true;
@@ -1468,39 +1386,17 @@ const CISA_COORDINATOR_MAPPING = [
                             }
                         }
                         if (res && res.items.length > 0) {
-                            foundInNvd = true;
                             res.items.forEach(it => {
                                 if (it.score >= severityThreshold) candidateVulns.push({ cpe, ...it, hints: { nvdRefs: it.exploitRefs || [] } });
                             });
                         }
                     }
-
-                    // Repli hors-ligne uniquement si NVD n'a rien donné pour cette CPE
-                    if (!foundInNvd) {
-                        const matchedCpeKey = findOfflineCpeKey(cpe);
-                        if (matchedCpeKey) {
-                            st.offline++;
-                            OFFLINE_SBOM_CPE_DATABASE[matchedCpeKey].forEach(item => {
-                                if (item.score >= severityThreshold) {
-                                    candidateVulns.push({
-                                        cpe, cveId: item.cveId, score: item.score,
-                                        cvssVersion: item.cvssVersion,
-                                        cvssData: buildCvssFromVector(item.vectorString, item.score),
-                                        description: item.description, cwe: item.cwe,
-                                        published: item.published,
-                                        hints: { manual: item.exploitMaturity, manualOrigin: 'OFFLINE', manualNote: 'base hors-ligne interne, sans source' }
-                                    });
-                                }
-                            });
-                        }
-                    }
                 } catch (cpeErr) {
-                    console.error(`Erreur sur la CPE ${cpe} :`, cpeErr);   // une CPE en erreur ne bloque pas l'audit
+                    console.error(`Erreur sur la CPE ${cpe} :`, cpeErr);
                 }
             }
             saveNvdCache();
 
-            // Dédoublonnage CPE + CVE
             const seen = new Set();
             candidateVulns = candidateVulns.filter(v => {
                 const k = v.cpe + '|' + v.cveId;
@@ -1514,17 +1410,17 @@ const CISA_COORDINATOR_MAPPING = [
 
             for (let j = 0; j < candidateVulns.length; j++) {
                 const vuln = candidateVulns[j];
-                $("progressInner").style.width = `${45 + ((j + 1) / totalCandidates) * 55}%`;
+                $("progressInner").style.width = `${45 + ((j + 1) / Math.max(1, totalCandidates)) * 55}%`;
                 $("progressText").textContent = `Enrichissement ${j + 1}/${totalCandidates}`;
                 $("statusUpdate").textContent = `CISA Vulnrichment : ${vuln.cveId}`;
 
                 const cisaEnrichment = await fetchCisaEnrichment(vuln.cveId);
 
-                let finalCvssData = vuln.cvssData;
-                let finalScore = vuln.score;
+                let finalCvssData = vuln.cvssData || {};
+                let finalScore = vuln.score || 0;
                 if (cisaEnrichment?.cvss) {
                     finalCvssData = cisaEnrichment.cvss;
-                    if (finalCvssData.baseScore) finalScore = finalCvssData.baseScore;
+                    if (typeof finalCvssData.baseScore === 'number') finalScore = finalCvssData.baseScore;
                 }
 
                 const ssvc = evaluateSSVC(vuln.cveId, finalCvssData, isPubliclyExposed, cisaEnrichment, vuln.hints);
@@ -1532,17 +1428,18 @@ const CISA_COORDINATOR_MAPPING = [
                 const isRCE = checkRCE(finalCvssData, vuln.description, vuln.cwe || '');
                 const isLPE = checkLPE(finalCvssData, vuln.cpe, vuln.description, vuln.cwe || '');
 
-                globalAuditResults.push(makeAuditEntry(vuln, finalCvssData, finalScore, cisaEnrichment, ssvc, isRoot, isRCE, isLPE));
+                allAuditResults.push(makeAuditEntry(vuln, finalCvssData, finalScore, cisaEnrichment, ssvc, isRoot, isRCE, isLPE));
                 await new Promise(r => setTimeout(r, 25));
             }
 
+            globalAuditResults = allAuditResults.filter(r => r.score >= severityThreshold);
             const chainState = assignAttackBaskets(globalAuditResults);
             updateChainBanner(chainState);
             updateAttackPathsSummary(chainState);
 
             $("statusUpdate").textContent =
-                `Analyse terminée : ${totalCandidates} CVE ≥ ${severityThreshold} — NVD : ${st.ok} CPE avec CVE, ${st.empty} sans, ${st.cached} en cache, ` +
-                `${st.skipped} non interrogeables, ${st.pending} non traitées (quota) ; base hors-ligne : ${st.offline}.`;
+                `Analyse terminée : ${globalAuditResults.length} CVE ≥ ${severityThreshold} — NVD : ${st.ok} CPE avec CVE, ${st.empty} sans, ${st.cached} en cache, ` +
+                `${st.skipped} non interrogeables, ${st.pending} non traitées (quota).`;
             $("progressText").textContent = `${queue.length}/${queue.length}`;
             $("btnExportJSON").classList.remove("hidden");
             renderAuditResults();
@@ -1562,20 +1459,22 @@ const CISA_COORDINATOR_MAPPING = [
         }
     }
 
-    // Recalcul à partir des vraies données CVSS / exploit collectées (et non plus d'un vecteur fictif)
     function recalculateAudit() {
         const isPubliclyExposed = $("peToggle").checked;
-        globalAuditResults.forEach(r => {
+        const severityThreshold = parseFloat($("severityThreshold").value);
+
+        allAuditResults.forEach(r => {
             r.isRoot = isRootNetworkComponent(r.cpe);
             const ctx = r._ctx || {};
             const cvssData = ctx.cvssData || buildCvssFromVector(r.vectorString, r.score);
             r.ssvc = evaluateSSVC(r.cveId, cvssData, isPubliclyExposed, ctx.cisa || null, ctx.hints || null);
-            if (r._ctx) {   // la liste root peut avoir changé : on recalcule aussi RCE/LPE
+            if (r._ctx) {
                 r.isRCE = checkRCE(cvssData, r.description, ctx.cwe || '');
                 r.isLPE = checkLPE(cvssData, r.cpe, r.description, ctx.cwe || '');
             }
         });
 
+        globalAuditResults = allAuditResults.filter(r => (r.score || 0) >= severityThreshold);
         const chainState = assignAttackBaskets(globalAuditResults);
         updateChainBanner(chainState);
         updateAttackPathsSummary(chainState);
@@ -1810,12 +1709,10 @@ const CISA_COORDINATOR_MAPPING = [
         $("kpiTrackStar").textContent = countTrackStar;
         $("kpiTrack").textContent = countTrack;
 
-        if (active.length > 0) {
-            $("barAct").style.width       = `${(countAct / active.length) * 100}%`;
-            $("barAttend").style.width    = `${(countAttend / active.length) * 100}%`;
-            $("barTrackStar").style.width = `${(countTrackStar / active.length) * 100}%`;
-            $("barTrack").style.width     = `${(countTrack / active.length) * 100}%`;
-        }
+        $("barAct").style.width       = active.length > 0 ? `${(countAct / active.length) * 100}%` : '0%';
+        $("barAttend").style.width    = active.length > 0 ? `${(countAttend / active.length) * 100}%` : '0%';
+        $("barTrackStar").style.width = active.length > 0 ? `${(countTrackStar / active.length) * 100}%` : '0%';
+        $("barTrack").style.width     = active.length > 0 ? `${(countTrack / active.length) * 100}%` : '0%';
 
         let filtered = globalAuditResults.filter(r => {
             const matchesText = r.cveId.toLowerCase().includes(tableSearch) || r.cpe.toLowerCase().includes(tableSearch);
@@ -1864,21 +1761,21 @@ const CISA_COORDINATOR_MAPPING = [
             
             tr.innerHTML = `
                 <td class="p-3">
-                    <div class="text-[10px] text-slate-400 font-mono truncate max-w-[200px]" title="${r.cpe}">${r.cpe}</div>
+                    <div class="text-[10px] text-slate-400 font-mono truncate max-w-[200px]" title="${escHtml(r.cpe)}">${escHtml(r.cpe)}</div>
                     <div class="text-sm font-bold text-white mt-0.5 flex items-center gap-1.5">
-                        ${r.cveId}
+                        ${escHtml(r.cveId)}
                         ${r.isRoot ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-red-950 text-red-300 border border-red-800">ROOT</span>' : '<span class="text-[9px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">USER</span>'}
                     </div>
-                    <div class="text-[10px] text-slate-500">Publié: ${r.published}</div>
+                    <div class="text-[10px] text-slate-500">Publié: ${escHtml(r.published)}</div>
                 </td>
                 <td class="p-3">
                     <div class="flex items-center gap-1.5">
                         <span class="inline-block px-2 py-0.5 rounded font-mono font-bold text-xs ${r.score >= 9 ? 'bg-red-950 text-red-300 border border-red-800' : (r.score >= 7 ? 'bg-amber-950 text-amber-300 border border-amber-800' : 'bg-slate-800 text-slate-300 border border-slate-700')}">
                             ${r.score.toFixed(1)}
                         </span>
-                        <span class="text-[10px] text-cyan-400 font-mono">(${r.cvssVersion})</span>
+                        <span class="text-[10px] text-cyan-400 font-mono">(${escHtml(r.cvssVersion)})</span>
                     </div>
-                    <div class="text-[9px] text-slate-400 mt-1 truncate max-w-[170px]" title="${r.vectorString}">${r.vectorString || 'Vecteur non spécifié'}</div>
+                    <div class="text-[9px] text-slate-400 mt-1 truncate max-w-[170px]" title="${escHtml(r.vectorString)}">${escHtml(r.vectorString || 'Vecteur non spécifié')}</div>
                     <div class="flex gap-1 mt-1">
                         ${r.isRCE ? '<span class="text-[9px] px-1 rounded bg-rose-950 text-rose-300 border border-rose-800">RCE</span>' : ''}
                         ${r.isLPE ? '<span class="text-[9px] px-1 rounded bg-orange-950 text-orange-300 border border-orange-800">LPE</span>' : ''}
@@ -1911,15 +1808,15 @@ const CISA_COORDINATOR_MAPPING = [
                 <td class="p-3">
                     ${r.isVexExcluded ? `
                         <span class="inline-block px-2 py-0.5 rounded text-[10px] bg-purple-950 text-purple-300 border border-purple-800 font-bold">
-                            🛡️ VEX Exclu (${r.vexState})
+                            🛡️ VEX Exclu (${escHtml(r.vexState)})
                         </span>
-                        <div class="text-[9px] text-slate-400 mt-1 font-sans">${r.vexJustification || 'Composant corrigé'}</div>
+                        <div class="text-[9px] text-slate-400 mt-1 font-sans">${escHtml(r.vexJustification || 'Composant corrigé')}</div>
                     ` : `
                         <div class="font-bold text-xs ${r.tara?.color || 'text-slate-200'}">
-                            ${r.basketTitle}
+                            ${escHtml(r.basketTitle)}
                         </div>
-                        <div class="text-[10px] text-slate-400 font-sans mt-0.5">${r.basketDesc}</div>
-                        <div class="text-[10px] text-cyan-400 mt-1 font-mono">AFR: ${r.tara?.rating || 'N/A'} [${r.tara?.totalPts ?? 0} pts]</div>
+                        <div class="text-[10px] text-slate-400 font-sans mt-0.5">${escHtml(r.basketDesc)}</div>
+                        <div class="text-[10px] text-cyan-400 mt-1 font-mono">AFR: ${escHtml(r.tara?.rating || 'N/A')} [${r.tara?.totalPts ?? 0} pts]</div>
                     `}
                 </td>
             `;
@@ -1930,93 +1827,106 @@ const CISA_COORDINATOR_MAPPING = [
     function filterByBasket(b) {
         $("filterBasket").value = b;
         renderAuditResults();
+        $("vulnTable").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     $("btnAnalyzeUnit").onclick = async () => {
         const cveId = $("unitCveInput").value.trim().toUpperCase();
-        const cpe = $("unitCpeInput").value.trim();
+        const cpe = $("unitCpeInput").value.trim() || 'cpe:2.3:a:*:*:*:*:*:*:*:*:*:*';
         const card = $("unitResultCard");
 
-        if (!cveId) {
-            alert("Veuillez saisir un identifiant CVE (ex: CVE-2017-14491).");
+        if (!/^CVE-\d{4}-\d{4,}$/.test(cveId)) {
+            card.classList.remove("hidden");
+            card.innerHTML = `<div class="text-rose-300">Identifiant CVE invalide (format attendu : CVE-YYYY-NNNN).</div>`;
             return;
         }
 
         card.classList.remove("hidden");
-        card.innerHTML = `<div class="text-cyan-300 animate-pulse">Interrogation de CISA Vulnrichment & NVD pour ${cveId}...</div>`;
+        card.innerHTML = `<div class="text-cyan-300 animate-pulse">Interrogation de CISA Vulnrichment & NVD pour ${escHtml(cveId)}...</div>`;
 
-        let vulnData = null;
-        for (const cpeKey in OFFLINE_SBOM_CPE_DATABASE) {
-            const found = OFFLINE_SBOM_CPE_DATABASE[cpeKey].find(v => v.cveId === cveId);
-            if (found) {
-                vulnData = { ...found, cpe: cpe || cpeKey };
-                break;
-            }
-        }
+        const [nvdItem, cisaEnrichment] = await Promise.all([
+            nvdLookupByCve(cveId),
+            fetchCisaEnrichment(cveId)
+        ]);
 
-        if (!vulnData) {
-            vulnData = {
-                cveId,
-                cpe: cpe || 'cpe:2.3:o:linux:linux_kernel:*:*:*:*:*:*:*:*',
-                score: 9.8,
-                cvssVersion: 'v3.1',
-                vectorString: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',
-                description: 'Vulnérabilité d\'exécution de code à distance sans authentification.',
-                cwe: 'CWE-119',
-                published: 'N/A'
-            };
-        }
-
-        const cisaEnrichment = await fetchCisaEnrichment(cveId);
-        let cvssData = vulnData.cvssData || buildCvssFromVector(vulnData.vectorString, vulnData.score);
+        let cvssData = nvdItem?.cvssData ? { ...nvdItem.cvssData } : {};
+        let score = nvdItem?.score ?? 0;
+        let cvssVersion = nvdItem?.cvssVersion || 'N/A';
+        let description = nvdItem?.description || (cisaEnrichment ? 'Données issues de CISA Vulnrichment.' : 'Aucune fiche CVE trouvée sur NVD ou CISA Vulnrichment.');
+        let cwe = nvdItem?.cwe || '';
+        let published = nvdItem?.published || 'N/A';
+        const hints = { nvdRefs: nvdItem?.exploitRefs || [] };
 
         if (cisaEnrichment?.cvss) {
-            cvssData = cisaEnrichment.cvss;
-            if (cvssData.baseScore) vulnData.score = cvssData.baseScore;
+            cvssData = { ...cvssData, ...cisaEnrichment.cvss };
+            if (typeof cvssData.baseScore === 'number') score = cvssData.baseScore;
+            if (cvssVersion === 'N/A') cvssVersion = cvssData.vectorString?.startsWith('CVSS:4.0') ? 'v4.0' : (cvssData.vectorString?.startsWith('CVSS:3.0') ? 'v3.0' : 'v3.1');
         }
 
         const isPE = $("peToggle").checked;
-        const unitHints = vulnData.exploitMaturity ? { manual: vulnData.exploitMaturity, manualOrigin: 'OFFLINE', manualNote: 'base hors-ligne interne, sans source' } : null;
-        const ssvc = evaluateSSVC(cveId, cvssData, isPE, cisaEnrichment, unitHints);
-        const isRoot = isRootNetworkComponent(vulnData.cpe);
-        const isRCE = checkRCE(cvssData, vulnData.description, vulnData.cwe || '');
-        const isLPE = checkLPE(cvssData, vulnData.cpe, vulnData.description, vulnData.cwe || '');
+        const ssvc = evaluateSSVC(cveId, cvssData, isPE, cisaEnrichment, hints);
+        const isRoot = isRootNetworkComponent(cpe);
+        const isRCE = checkRCE(cvssData, description, cwe);
+        const isLPE = checkLPE(cvssData, cpe, description, cwe);
+
+        const activeContext = globalAuditResults.filter(r => !r.isVexExcluded && !(r.cveId === cveId && r.cpe === cpe));
+        const hasOtherKevLpe = activeContext.some(r => r.isLPE && r.ssvc.isKev);
+        const hasOtherPocLpe = activeContext.some(r => r.isLPE && (r.ssvc.hasPoC || r.ssvc.isKev));
+        const hasOtherKevRce = activeContext.some(r => r.isRCE && r.ssvc.isKev);
+        const hasOtherPocRce = activeContext.some(r => r.isRCE && (r.ssvc.hasPoC || r.ssvc.isKev));
 
         let basket = 'P4';
         let basketTitle = '🛡️ Panier 4 : Menaces Latentes & Hygiène Cyber';
-        let basketReason = 'Vulnérabilité locale sans chaîne d\'élévation, déni de service ou RCE sans signal d\'exploit connu (KEV, CISA, NVD).';
+        let basketReason = 'Vulnérabilité sans chaîne d\'exploitation directe ou pivotée identifiée avec preuve d\'exploit (KEV, CISA, NVD).';
 
-        if (isRoot && isRCE) {
-            if (ssvc.isKev) {
-                basket = 'P1A';
-                basketTitle = '🔥 Panier 1A : RCE Root Directe avec KEV (Arme Active)';
-                basketReason = 'Composant Root Réseau cible + Exécution de code à distance (RCE) + Arme active documentée sous CISA KEV.';
-            } else if (ssvc.hasPoC) {
-                basket = 'P1B';
-                basketTitle = '💀 Panier 1B : RCE Root Directe avec PoC / exploit connu';
-                basketReason = `Composant Root Réseau cible + RCE réseau + PoC / exploit connu (source : ${exploitSourceText(ssvc)}).`;
-            }
-        } else if (isRCE && !isRoot && ssvc.hasPoC) {
+        if (isRoot && isRCE && ssvc.isKev) {
+            basket = 'P1A';
+            basketTitle = '🔥 Panier 1A : RCE Root Directe avec KEV (Arme Active)';
+            basketReason = 'Composant Root Réseau cible + RCE réseau + exploitation avérée sous CISA KEV.';
+        } else if (isRoot && isRCE && ssvc.hasPoC) {
+            basket = 'P1B';
+            basketTitle = '💀 Panier 1B : RCE Root Directe avec PoC / exploit connu';
+            basketReason = `Composant Root Réseau cible + RCE réseau + PoC / exploit connu (source : ${exploitSourceText(ssvc)}).`;
+        } else if (isRCE && !isRoot && ssvc.hasPoC && hasOtherPocLpe && (ssvc.isKev || hasOtherKevLpe)) {
+            basket = 'P2A';
+            basketTitle = '⚡ Panier 2A : Chaîne RCE + LPE avec KEV (sur au moins un maillon)';
+            basketReason = 'RCE applicative chaînable avec une LPE présente dans l\'audit dont au moins un maillon est sous KEV.';
+        } else if (isLPE && ssvc.hasPoC && hasOtherPocRce && (ssvc.isKev || hasOtherKevRce)) {
+            basket = 'P2A';
+            basketTitle = '⚡ Panier 2A : Chaîne RCE + LPE avec KEV (sur au moins un maillon)';
+            basketReason = 'LPE chaînable avec une RCE présente dans l\'audit dont au moins un maillon est sous KEV.';
+        } else if (isRCE && !isRoot && ssvc.hasPoC && hasOtherPocLpe) {
+            basket = 'P2B';
+            basketTitle = '🔗 Panier 2B : Chaîne RCE + LPE avec PoC (PoC sur les deux maillons)';
+            basketReason = 'RCE applicative et LPE avec PoC / exploit connu identifiées dans l\'audit (pivot à 2 sauts).';
+        } else if (isLPE && ssvc.hasPoC && hasOtherPocRce) {
+            basket = 'P2B';
+            basketTitle = '🔗 Panier 2B : Chaîne RCE + LPE avec PoC (PoC sur les deux maillons)';
+            basketReason = 'LPE et RCE avec PoC / exploit connu identifiées dans l\'audit (pivot à 2 sauts).';
+        } else if (isRCE && ssvc.hasPoC) {
             basket = 'P3';
             basketTitle = '🎯 Panier 3 : Primitive Isolée avec PoC (RCE Orpheline)';
-            basketReason = 'RCE présente avec PoC sur un composant applicatif, mais aucune LPE n\'est encore chaînée dans l\'audit pour devenir root.';
+            basketReason = 'RCE avec PoC / exploit connu, mais aucune LPE complémentaire avec PoC n\'est présente dans l\'audit.';
         } else if (isLPE && ssvc.hasPoC) {
             basket = 'P3';
             basketTitle = '🎯 Panier 3 : Primitive Isolée avec PoC (LPE Orpheline)';
-            basketReason = 'Élévation de privilège locale (LPE) avec PoC disponible, mais aucun point d\'entrée réseau n\'est chaîné pour l\'atteindre à distance.';
+            basketReason = 'LPE avec PoC / exploit connu, mais aucune RCE complémentaire avec PoC n\'est présente dans l\'audit.';
         }
 
         const tara = getTaraQuotation(basket);
 
         lastUnitAnalyzedVuln = {
-            cpe: vulnData.cpe, cveId, score: vulnData.score, cvssVersion: vulnData.cvssVersion,
-            vectorString: cvssData.vectorString || vulnData.vectorString,
-            published: vulnData.published, description: vulnData.description,
+            cpe, cveId, score, cvssVersion,
+            vectorString: cvssData.vectorString || '',
+            published, description,
             cisaEnriched: !!cisaEnrichment, isRoot, isRCE, isLPE, ssvc,
             basket, basketTitle, basketDesc: basketReason, tara,
             isVexExcluded: false, vexState: 'affected', vexJustification: ''
         };
-        Object.defineProperty(lastUnitAnalyzedVuln, '_ctx', { value: { cvssData, cisa: cisaEnrichment, hints: unitHints, cwe: vulnData.cwe || '' }, enumerable: false, writable: true });
+        Object.defineProperty(lastUnitAnalyzedVuln, '_ctx', {
+            value: { cvssData, cisa: cisaEnrichment, hints, cwe },
+            enumerable: false, writable: true
+        });
 
         $("btnInjectUnit").classList.remove("hidden");
 
@@ -2025,19 +1935,19 @@ const CISA_COORDINATOR_MAPPING = [
                 <div>
                     <span class="text-[10px] text-slate-400">RÉSULTAT DU TRIAGE UNITAIRE</span>
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
-                        ${cveId} sur <span class="text-cyan-300">${vulnData.cpe}</span>
+                        ${escHtml(cveId)} sur <span class="text-cyan-300">${escHtml(cpe)}</span>
                     </h3>
                 </div>
                 <div class="px-3 py-1 rounded-lg border font-bold text-xs ${tara.bg} ${tara.color}">
-                    ${basketTitle}
+                    ${escHtml(basketTitle)}
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
                 <div class="bg-slate-950/60 p-3 rounded-lg border border-slate-800 space-y-1">
                     <span class="text-[10px] uppercase font-bold text-slate-400 block">1. Métriques CVSS</span>
-                    <div>Score : <b class="text-white text-sm">${vulnData.score.toFixed(1)}</b> (${vulnData.cvssVersion})</div>
-                    <div class="text-[10px] text-cyan-400 truncate" title="${cvssData.vectorString || vulnData.vectorString}">${cvssData.vectorString || vulnData.vectorString}</div>
+                    <div>Score : <b class="text-white text-sm">${Number(score).toFixed(1)}</b> (${escHtml(cvssVersion)})</div>
+                    <div class="text-[10px] text-cyan-400 truncate" title="${escHtml(cvssData.vectorString || '')}">${escHtml(cvssData.vectorString || 'Vecteur non disponible')}</div>
                     <div class="pt-1 text-[11px]">
                         Automatisable : <b class="${ssvc.isAutomatable ? 'text-amber-400' : 'text-slate-400'}">${ssvc.isAutomatable ? 'Oui (AV:N + AC:L + PR:N + UI:N)' : 'Non'}</b>
                     </div>
@@ -2058,7 +1968,7 @@ const CISA_COORDINATOR_MAPPING = [
                 <div class="bg-slate-950/60 p-3 rounded-lg border border-slate-800 space-y-1">
                     <span class="text-[10px] uppercase font-bold text-slate-400 block">3. Contexte Embarqué ECU</span>
                     <div>Privilèges : <b class="${isRoot ? 'text-red-400' : 'text-slate-300'}">${isRoot ? 'Root Réseau (UID 0)' : 'Compte Utilisateur'}</b></div>
-                    <div>Primitive : <b class="${isRCE ? 'text-rose-400' : (isLPE ? 'text-orange-400' : 'text-slate-400')}">${isRCE ? 'RCE (Réseau)' : (isLPE ? 'LPE (Local Root)' : 'DoS / Autre')}</b></div>
+                    <div>Primitive : <b class="${isRCE ? 'text-rose-400' : (isLPE ? 'text-orange-400' : 'text-slate-400')}">${isRCE ? 'RCE (Réseau)' : (isLPE ? 'LPE (Local Root)' : 'Autre / Non classé')}</b></div>
                     <div class="pt-1 text-[10px] text-slate-400">
                         ${isRoot ? 'Accès direct SocketCAN / Modem' : 'Sandbox / Nécessite pivot LPE'}
                     </div>
@@ -2068,7 +1978,7 @@ const CISA_COORDINATOR_MAPPING = [
             <div class="bg-slate-950/80 p-3 rounded-lg border border-slate-800 space-y-1.5">
                 <span class="text-[10px] uppercase font-bold text-brand-blue block">📋 Explication du Diagnostic d'Aiguillage :</span>
                 <p class="text-slate-300 leading-relaxed font-sans text-xs">
-                    ${basketReason}
+                    ${escHtml(basketReason)}
                 </p>
                 <div class="border-t border-slate-800/80 pt-2 text-[11px] text-slate-400 font-sans">
                     <b>Cotation TARA ISO/SAE 21434 (Annexe G) :</b>
@@ -2087,17 +1997,14 @@ const CISA_COORDINATOR_MAPPING = [
 
     $("btnInjectUnit").onclick = () => {
         if (!lastUnitAnalyzedVuln) return;
-        const exists = globalAuditResults.find(r => r.cveId === lastUnitAnalyzedVuln.cveId);
+        const exists = allAuditResults.find(r => r.cveId === lastUnitAnalyzedVuln.cveId && r.cpe === lastUnitAnalyzedVuln.cpe);
         if (exists) {
-            alert(`La vulnérabilité ${lastUnitAnalyzedVuln.cveId} est déjà présente dans l'audit.`);
+            alert(`La vulnérabilité ${lastUnitAnalyzedVuln.cveId} pour ce CPE est déjà présente dans l'audit.`);
             return;
         }
-        globalAuditResults.unshift(lastUnitAnalyzedVuln);
-        const chainState = assignAttackBaskets(globalAuditResults);
-        updateChainBanner(chainState);
-        updateAttackPathsSummary(chainState);
-        renderAuditResults();
-        renderTaraGrid();
+        allAuditResults.unshift(lastUnitAnalyzedVuln);
+        recalculateAudit();
+        $("btnExportJSON").classList.remove("hidden");
         alert(`Vulnérabilité ${lastUnitAnalyzedVuln.cveId} injectée avec succès dans l'audit global.`);
     };
 
@@ -2117,19 +2024,20 @@ const CISA_COORDINATOR_MAPPING = [
                     vexExclusions = vexData;
                     $("vexStatusIndicator").classList.remove("hidden");
                     $("vexStatusIndicator").textContent = `VEX Inclus : ${vexExclusions.size} règles de statut`;
+                    if (allAuditResults.length > 0) recalculateAudit();
                 }
 
                 // 2. Format Audit JSON complet (results ou vulnerabilities)
                 if (data.results || (data.vulnerabilities && data.vulnerabilities.length > 0 && (data.vulnerabilities[0].score || data.vulnerabilities[0].cvssData || data.vulnerabilities[0].ssvc || data.vulnerabilities[0].cveId)) || (Array.isArray(data) && data[0]?.cveId)) {
                     const rawList = data.results || data.vulnerabilities || data;
-                    const useVexFilter = $("vexFilterToggle").checked;
-
                     const isPE = $("peToggle").checked;
-                    globalAuditResults = rawList.map(item => {
+                    const severityThreshold = parseFloat($("severityThreshold").value);
+
+                    allAuditResults = rawList.map(item => {
                         const cveId = item.cve || item.cveId || item.id;
                         const vs = item.vectorString || '';
                         const baseScore = item.score || item.baseScore || item.cvssData?.baseScore || 0;
-                        const cvssData = item.cvssData || buildCvssFromVector(vs, baseScore);
+                        const cvssData = item.cvssData ? normalizeCvssFields(item.cvssData) : buildCvssFromVector(vs, baseScore);
                         if (item.attack_vector) cvssData.attackVector = item.attack_vector;
                         const cpe = item.cpe || item.cpe_name || 'cpe:unknown';
                         const desc = item.description || item.summary || '';
@@ -2137,8 +2045,6 @@ const CISA_COORDINATOR_MAPPING = [
                         const isRCE = item.isRCE !== undefined ? item.isRCE : (item.ssvc?.isRCE !== undefined ? item.ssvc.isRCE : checkRCE(cvssData, desc, item.cwe || ''));
                         const isLPE = item.isLPE !== undefined ? item.isLPE : (item.ssvc?.isLPE !== undefined ? item.ssvc.isLPE : checkLPE(cvssData, cpe, desc, item.cwe || ''));
 
-                        // Un audit importé n'est PAS une preuve : tout PoC annoncé est marqué « non vérifié ».
-                        // Le KEV est en revanche re-vérifié en direct par evaluateSSVC.
                         const E = item.ssvc?.decisionPoints?.E || item.exploit_maturity || '';
                         const claimsExploit = E === 'Active' || E === 'PoC' || item.ssvc?.isKev || item.ssvc?.hasPoC === true ||
                                               item.hasPoC === true || item.has_poc === true || item.hasEuvdProof;
@@ -2149,16 +2055,15 @@ const CISA_COORDINATOR_MAPPING = [
                             : null;
 
                         const ssvc = evaluateSSVC(cveId, cvssData, isPE, null, hints);
-                        const isVexExcluded = useVexFilter && vexExclusions.has(cveId);
                         const vexInfo = vexExclusions.get(cveId);
 
                         const entry = {
-                            cpe, cveId, score: baseScore || 7.5,
+                            cpe, cveId, score: baseScore || 0,
                             cvssVersion: item.cvssVersion || 'v3.1',
                             vectorString: vs,
                             published: item.published || 'N/A',
                             description: desc, cisaEnriched: false,
-                            isRoot, isRCE, isLPE, ssvc, isVexExcluded,
+                            isRoot, isRCE, isLPE, ssvc, isVexExcluded: false,
                             vexState: vexInfo?.state || 'affected',
                             vexJustification: vexInfo?.justification || ''
                         };
@@ -2166,13 +2071,14 @@ const CISA_COORDINATOR_MAPPING = [
                         return entry;
                     });
 
+                    globalAuditResults = allAuditResults.filter(r => r.score >= severityThreshold);
                     const chainState = assignAttackBaskets(globalAuditResults);
                     updateChainBanner(chainState);
                     updateAttackPathsSummary(chainState);
 
                     status.classList.remove("hidden");
                     status.className = "mt-3 p-3 rounded-lg text-xs font-mono bg-emerald-950/60 border border-emerald-800 text-emerald-300";
-                    status.textContent = `✅ Audit chargé avec succès : ${globalAuditResults.length} vulnérabilités réparties dans les 6 paniers d'attaque.`;
+                    status.textContent = `✅ Audit chargé avec succès : ${allAuditResults.length} vulnérabilités chargées (${globalAuditResults.length} ≥ seuil ${severityThreshold}).`;
                     
                     $("btnExportJSON").classList.remove("hidden");
                     $("btnRunFile").classList.add("hidden");
@@ -2281,8 +2187,8 @@ const CISA_COORDINATOR_MAPPING = [
     $("peToggle").onchange = recalculateAudit;
     $("vexFilterToggle").onchange = recalculateAudit;
     $("severityThreshold").onchange = () => {
-        if (pendingCpeList.length > 0) runAudit(pendingCpeList);
-        else recalculateAudit();
+        if (allAuditResults.length > 0) recalculateAudit();
+        else if (pendingCpeList.length > 0) runAudit(pendingCpeList);
     };
 </script>
 </body>
