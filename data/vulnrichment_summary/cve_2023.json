@@ -472816,6 +472816,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2023-54425": {
+    "cveId": "CVE-2023-54425",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2023-54425",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "total"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-03T15:06:55.278083Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2023-54400": {
     "cveId": "CVE-2023-54400",
     "metrics": [
@@ -576916,6 +576945,15 @@
             "timestamp": "2026-11-25T20:15:08.560472Z"
           }
         }
+      },
+      {
+        "other": {
+          "type": "kev",
+          "content": {
+            "dateAdded": "2026-11-25",
+            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2023-25914"
+          }
+        }
       }
     ],
     "problemTypes": [],
@@ -587148,7 +587186,7 @@
             "role": "CISA Coordinator",
             "options": [
               {
-                "Exploitation": "none"
+                "Exploitation": "active"
               },
               {
                 "Automatable": "no"
@@ -587158,7 +587196,16 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2024-10-03T19:42:57.224088Z"
+            "timestamp": "2026-11-25T20:15:14.073311Z"
+          }
+        }
+      },
+      {
+        "other": {
+          "type": "kev",
+          "content": {
+            "dateAdded": "2026-11-25",
+            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2023-25915"
           }
         }
       }

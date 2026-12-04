@@ -15596,6 +15596,35 @@
     ],
     "other": {}
   },
+  "CVE-2017-20291": {
+    "cveId": "CVE-2017-20291",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2017-20291",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-02T19:53:39.838933Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2017-20211": {
     "cveId": "CVE-2017-20211",
     "metrics": [
