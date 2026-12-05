@@ -3823,35 +3823,6 @@
     ],
     "other": {}
   },
-  "CVE-2016-20037": {
-    "cveId": "CVE-2016-20037",
-    "metrics": [
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2016-20037",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "poc"
-              },
-              {
-                "Automatable": "no"
-              },
-              {
-                "Technical Impact": "total"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2026-03-30T12:49:09.700652Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [],
-    "other": {}
-  },
   "CVE-2016-20044": {
     "cveId": "CVE-2016-20044",
     "metrics": [
