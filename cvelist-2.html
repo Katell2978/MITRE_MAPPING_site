@@ -715,7 +715,8 @@
         const year = match[1];
         const numStr = match[2];
         const tranche = numStr.length >= 4 ? numStr.substring(0, numStr.length - 3) + 'xxx' : '0xxx';
-        return `https://raw.githubusercontent.com/cisagov/vulnrichment/main/${year}/${tranche}/${cveId}.json`;
+        // return `https://raw.githubusercontent.com/cisagov/vulnrichment/main/${year}/${tranche}/${cveId}.json`;
+        return `https://github.com/cisagov/vulnrichment/blob/develop/${year}/${tranche}/${cveId}.json`;
     }
 
     async function fetchVulnrichment(cveId) {
