@@ -897,13 +897,13 @@
             const hasSignal = item.ssvc.hasExploitSignal;
             if (item.isRoot && item.isRCE && item.isKev) {
                 item.basket = 'P1A';
-                item.basketLabel = '🔥 Panier 1A : RCE Root Directe (KEV)';
+                item.basketLabel = '🔥 Panier 1A : RCE Root Directe (KEV) sur CPE Exposé (Liste Rouge)';
             } else if (item.isRoot && item.isRCE && hasSignal) {
                 item.basket = 'P1B';
-                item.basketLabel = '💀 Panier 1B : RCE Root Directe (PoC/Exploit)';
+                item.basketLabel = '💀 Panier 1B : RCE Root Directe (PoC/Exploit) sur CPE Exposé (Liste Rouge)';
             } else if (item.isRCE && !item.isRoot && hasSignal && hasAnyPocLpe && (item.isKev || hasAnyKevLpe)) {
                 item.basket = 'P2A';
-                item.basketLabel = '⚡ Panier 2A : Chaîne RCE + LPE (KEV)';
+                item.basketLabel = '⚡ Panier 2A : Chaîne RCE + LPE (KEV) ';
             } else if (item.isLPE && hasSignal && hasAnyPocRce && (item.isKev || hasAnyKevRce)) {
                 item.basket = 'P2A';
                 item.basketLabel = '⚡ Panier 2A : Chaîne RCE + LPE (KEV)';
