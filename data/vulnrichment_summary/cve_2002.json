@@ -1,4 +1,60 @@
 {
+  "CVE-2002-2024": {
+    "cveId": "CVE-2002-2024",
+    "metrics": [
+      {
+        "cvssV3_1": {
+          "scope": "UNCHANGED",
+          "version": "3.1",
+          "baseScore": 5.3,
+          "attackVector": "NETWORK",
+          "baseSeverity": "MEDIUM",
+          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+          "integrityImpact": "NONE",
+          "userInteraction": "NONE",
+          "attackComplexity": "LOW",
+          "availabilityImpact": "NONE",
+          "privilegesRequired": "NONE",
+          "confidentialityImpact": "LOW"
+        }
+      },
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2002-2024",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2024-08-08T14:02:22.048868Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-219",
+            "description": "CWE-219 Storage of File with Sensitive Data Under Web Root"
+          }
+        ]
+      }
+    ],
+    "other": {}
+  },
   "CVE-2002-20002": {
     "cveId": "CVE-2002-20002",
     "metrics": [
@@ -28,51 +84,22 @@
     "problemTypes": [],
     "other": {}
   },
-  "CVE-2002-1117": {
-    "cveId": "CVE-2002-1117",
-    "metrics": [
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2002-1117",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "no"
-              },
-              {
-                "Technical Impact": "partial"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2026-10-09T18:46:34.583413Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [],
-    "other": {}
-  },
-  "CVE-2002-1796": {
-    "cveId": "CVE-2002-1796",
+  "CVE-2002-1657": {
+    "cveId": "CVE-2002-1657",
     "metrics": [
       {
         "cvssV3_1": {
           "scope": "UNCHANGED",
           "version": "3.1",
-          "baseScore": 7.8,
-          "attackVector": "LOCAL",
+          "baseScore": 7.5,
+          "attackVector": "NETWORK",
           "baseSeverity": "HIGH",
-          "vectorString": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
-          "integrityImpact": "HIGH",
+          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "integrityImpact": "NONE",
           "userInteraction": "NONE",
           "attackComplexity": "LOW",
-          "availabilityImpact": "HIGH",
-          "privilegesRequired": "LOW",
+          "availabilityImpact": "NONE",
+          "privilegesRequired": "NONE",
           "confidentialityImpact": "HIGH"
         }
       },
@@ -80,21 +107,21 @@
         "other": {
           "type": "ssvc",
           "content": {
-            "id": "CVE-2002-1796",
+            "id": "CVE-2002-1657",
             "role": "CISA Coordinator",
             "options": [
               {
                 "Exploitation": "none"
               },
               {
-                "Automatable": "no"
+                "Automatable": "yes"
               },
               {
-                "Technical Impact": "total"
+                "Technical Impact": "partial"
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2024-02-09T17:57:39.682936Z"
+            "timestamp": "2025-01-16T18:06:18.971030Z"
           }
         }
       }
@@ -105,8 +132,8 @@
           {
             "lang": "en",
             "type": "CWE",
-            "cweId": "CWE-347",
-            "description": "CWE-347 Improper Verification of Cryptographic Signature"
+            "cweId": "CWE-916",
+            "description": "CWE-916 Use of Password Hash With Insufficient Computational Effort"
           }
         ]
       }
@@ -163,62 +190,6 @@
             "type": "CWE",
             "cweId": "CWE-252",
             "description": "CWE-252 Unchecked Return Value"
-          }
-        ]
-      }
-    ],
-    "other": {}
-  },
-  "CVE-2002-1657": {
-    "cveId": "CVE-2002-1657",
-    "metrics": [
-      {
-        "cvssV3_1": {
-          "scope": "UNCHANGED",
-          "version": "3.1",
-          "baseScore": 7.5,
-          "attackVector": "NETWORK",
-          "baseSeverity": "HIGH",
-          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-          "integrityImpact": "NONE",
-          "userInteraction": "NONE",
-          "attackComplexity": "LOW",
-          "availabilityImpact": "NONE",
-          "privilegesRequired": "NONE",
-          "confidentialityImpact": "HIGH"
-        }
-      },
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2002-1657",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "yes"
-              },
-              {
-                "Technical Impact": "partial"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2025-01-16T18:06:18.971030Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [
-      {
-        "descriptions": [
-          {
-            "lang": "en",
-            "type": "CWE",
-            "cweId": "CWE-916",
-            "description": "CWE-916 Use of Password Hash With Insufficient Computational Effort"
           }
         ]
       }
@@ -337,140 +308,28 @@
     ],
     "other": {}
   },
-  "CVE-2002-2024": {
-    "cveId": "CVE-2002-2024",
+  "CVE-2002-1117": {
+    "cveId": "CVE-2002-1117",
     "metrics": [
-      {
-        "cvssV3_1": {
-          "scope": "UNCHANGED",
-          "version": "3.1",
-          "baseScore": 5.3,
-          "attackVector": "NETWORK",
-          "baseSeverity": "MEDIUM",
-          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
-          "integrityImpact": "NONE",
-          "userInteraction": "NONE",
-          "attackComplexity": "LOW",
-          "availabilityImpact": "NONE",
-          "privilegesRequired": "NONE",
-          "confidentialityImpact": "LOW"
-        }
-      },
       {
         "other": {
           "type": "ssvc",
           "content": {
-            "id": "CVE-2002-2024",
+            "id": "CVE-2002-1117",
             "role": "CISA Coordinator",
             "options": [
               {
                 "Exploitation": "none"
               },
               {
-                "Automatable": "yes"
+                "Automatable": "no"
               },
               {
                 "Technical Impact": "partial"
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2024-08-08T14:02:22.048868Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [
-      {
-        "descriptions": [
-          {
-            "lang": "en",
-            "type": "CWE",
-            "cweId": "CWE-219",
-            "description": "CWE-219 Storage of File with Sensitive Data Under Web Root"
-          }
-        ]
-      }
-    ],
-    "other": {}
-  },
-  "CVE-2002-0391": {
-    "cveId": "CVE-2002-0391",
-    "metrics": [
-      {
-        "cvssV3_1": {
-          "scope": "UNCHANGED",
-          "version": "3.1",
-          "baseScore": 9.8,
-          "attackVector": "NETWORK",
-          "baseSeverity": "CRITICAL",
-          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-          "integrityImpact": "HIGH",
-          "userInteraction": "NONE",
-          "attackComplexity": "LOW",
-          "availabilityImpact": "HIGH",
-          "privilegesRequired": "NONE",
-          "confidentialityImpact": "HIGH"
-        }
-      },
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2002-0391",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "yes"
-              },
-              {
-                "Technical Impact": "total"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2024-02-08T19:26:07.645774Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [
-      {
-        "descriptions": [
-          {
-            "lang": "en",
-            "type": "CWE",
-            "cweId": "CWE-190",
-            "description": "CWE-190 Integer Overflow or Wraparound"
-          }
-        ]
-      }
-    ],
-    "other": {}
-  },
-  "CVE-2002-0478": {
-    "cveId": "CVE-2002-0478",
-    "metrics": [
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2002-0478",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "yes"
-              },
-              {
-                "Technical Impact": "partial"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2026-10-09T19:03:00.766409Z"
+            "timestamp": "2026-10-09T18:46:34.583413Z"
           }
         }
       }
@@ -478,8 +337,8 @@
     "problemTypes": [],
     "other": {}
   },
-  "CVE-2002-0051": {
-    "cveId": "CVE-2002-0051",
+  "CVE-2002-1796": {
+    "cveId": "CVE-2002-1796",
     "metrics": [
       {
         "cvssV3_1": {
@@ -501,7 +360,7 @@
         "other": {
           "type": "ssvc",
           "content": {
-            "id": "CVE-2002-0051",
+            "id": "CVE-2002-1796",
             "role": "CISA Coordinator",
             "options": [
               {
@@ -515,7 +374,7 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2025-01-16T17:12:27.298249Z"
+            "timestamp": "2024-02-09T17:57:39.682936Z"
           }
         }
       }
@@ -526,12 +385,41 @@
           {
             "lang": "en",
             "type": "CWE",
-            "cweId": "CWE-667",
-            "description": "CWE-667 Improper Locking"
+            "cweId": "CWE-347",
+            "description": "CWE-347 Improper Verification of Cryptographic Signature"
           }
         ]
       }
     ],
+    "other": {}
+  },
+  "CVE-2002-0109": {
+    "cveId": "CVE-2002-0109",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2002-0109",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-10-09T18:48:10.512196Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
     "other": {}
   },
   "CVE-2002-0367": {
@@ -599,64 +487,6 @@
     ],
     "other": {}
   },
-  "CVE-2002-0109": {
-    "cveId": "CVE-2002-0109",
-    "metrics": [
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2002-0109",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "yes"
-              },
-              {
-                "Technical Impact": "partial"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2026-10-09T18:48:10.512196Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [],
-    "other": {}
-  },
-  "CVE-2002-0510": {
-    "cveId": "CVE-2002-0510",
-    "metrics": [
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2002-0510",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "yes"
-              },
-              {
-                "Technical Impact": "partial"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2026-10-09T19:03:30.663672Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [],
-    "other": {}
-  },
   "CVE-2002-0485": {
     "cveId": "CVE-2002-0485",
     "metrics": [
@@ -711,6 +541,176 @@
         ]
       }
     ],
+    "other": {}
+  },
+  "CVE-2002-0391": {
+    "cveId": "CVE-2002-0391",
+    "metrics": [
+      {
+        "cvssV3_1": {
+          "scope": "UNCHANGED",
+          "version": "3.1",
+          "baseScore": 9.8,
+          "attackVector": "NETWORK",
+          "baseSeverity": "CRITICAL",
+          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "integrityImpact": "HIGH",
+          "userInteraction": "NONE",
+          "attackComplexity": "LOW",
+          "availabilityImpact": "HIGH",
+          "privilegesRequired": "NONE",
+          "confidentialityImpact": "HIGH"
+        }
+      },
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2002-0391",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "total"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2024-02-08T19:26:07.645774Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-190",
+            "description": "CWE-190 Integer Overflow or Wraparound"
+          }
+        ]
+      }
+    ],
+    "other": {}
+  },
+  "CVE-2002-0051": {
+    "cveId": "CVE-2002-0051",
+    "metrics": [
+      {
+        "cvssV3_1": {
+          "scope": "UNCHANGED",
+          "version": "3.1",
+          "baseScore": 7.8,
+          "attackVector": "LOCAL",
+          "baseSeverity": "HIGH",
+          "vectorString": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "integrityImpact": "HIGH",
+          "userInteraction": "NONE",
+          "attackComplexity": "LOW",
+          "availabilityImpact": "HIGH",
+          "privilegesRequired": "LOW",
+          "confidentialityImpact": "HIGH"
+        }
+      },
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2002-0051",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "total"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2025-01-16T17:12:27.298249Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-667",
+            "description": "CWE-667 Improper Locking"
+          }
+        ]
+      }
+    ],
+    "other": {}
+  },
+  "CVE-2002-0478": {
+    "cveId": "CVE-2002-0478",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2002-0478",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-10-09T19:03:00.766409Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2002-0510": {
+    "cveId": "CVE-2002-0510",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2002-0510",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-10-09T19:03:30.663672Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
     "other": {}
   }
 }
