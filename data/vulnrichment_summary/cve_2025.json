@@ -217720,7 +217720,18 @@
         }
       }
     ],
-    "problemTypes": [],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-787",
+            "description": "CWE-787 Out-of-bounds Write"
+          }
+        ]
+      }
+    ],
     "other": {}
   },
   "CVE-2025-71434": {
@@ -372684,6 +372695,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2025-58363": {
+    "cveId": "CVE-2025-58363",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-58363",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-08T14:39:12.754500Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2025-58748": {
     "cveId": "CVE-2025-58748",
     "metrics": [
@@ -413512,6 +413552,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2026-01-05T21:10:27.418343Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2025-15660": {
+    "cveId": "CVE-2025-15660",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-15660",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "total"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-08T18:18:47.042696Z"
           }
         }
       }
@@ -674085,7 +674154,7 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2025-10-07T13:38:50.155795Z"
+            "timestamp": "2025-10-08T03:55:10.734755Z"
           }
         }
       }
