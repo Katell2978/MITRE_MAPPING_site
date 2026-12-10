@@ -1,0 +1,200 @@
+Le fichier d3fend_attack_matrix.json correspond quant à lui à la matrice de correspondance canonique entre l'ontologie défensive MITRE D3FEND et le cadre offensif MITRE ATT&CK (Enterprise & ICS/Automotive).
+
+1. Contenu et Structure de d3fend_attack_matrix.json
+Principe du Modèle de Données
+Dans l'ontologie MITRE, D3FEND ne mappe pas toujours ATT&CK de façon arbitraire ou statique : la mise en relation s'effectue au travers de la DAO (Digital Artifact Ontology).
+
+Une technique ATT&CK (Txxxx ou AML.Txxxx) produit, altère, exécute ou bloque un artefact numérique (d3f:Artifact, ex. InboundNetworkTraffic, ExecutableBinary, DigitalMessage, ProcessMemory).
+Une technique D3FEND (D3-xxxx) protège, vérifie, analyse, isole ou filtre ce même artefact.
+Schéma et Extrait JSON Type
+code
+
+
+{
+  "D3-BMA": {
+    "d3fend_id": "D3-BMA",
+    "d3fend_label": "Bus Message Authentication",
+    "tactic": "Verify",
+    "definition": "Cryptographically authenticating messages transmitted over serial communication buses (e.g., CAN, FlexRay, Automotive Ethernet) using Message Authentication Codes.",
+    "pivot_artifacts": [
+      "d3f:DigitalMessage",
+      "d3f:OTProtocolMessage"
+    ],
+    "countered_attack_techniques": [
+      {
+        "attack_id": "T0805",
+        "attack_name": "Block Reporting Message",
+        "tactic": "Impair Process Control",
+        "relationship": "counters",
+        "description": "Adversaries may block reporting messages; message authentication and freshness verification counter unauthorized modification and drop/replay attempts."
+      },
+      {
+        "attack_id": "T0803",
+        "attack_name": "Block Command Message",
+        "tactic": "Impair Process Control",
+        "relationship": "counters",
+        "description": "SecOC authenticates and sequences diagnostic/control commands."
+      }
+    ]
+  },
+  "D3-BA": {
+    "d3fend_id": "D3-BA",
+    "d3fend_label": "Bootloader Authentication",
+    "tactic": "Verify",
+    "definition": "Cryptographically authenticating the bootloader software before system boot using a hardware root of trust.",
+    "pivot_artifacts": [
+      "d3f:BootLoader",
+      "d3f:ExecutableBinary"
+    ],
+    "countered_attack_techniques": [
+      {
+        "attack_id": "T0800",
+        "attack_name": "Activate Firmware Update Mode",
+        "tactic": "Inhibit Response Function",
+        "relationship": "counters",
+        "description": "Cryptographic signature validation prevents booting unauthorized firmware."
+      },
+      {
+        "attack_id": "T1542",
+        "attack_name": "Pre-OS Boot",
+        "tactic": "Persistence / Defense Evasion",
+        "relationship": "counters",
+        "description": "Secures the static root of trust measurement (SRTM) across boot stages."
+      }
+    ]
+  },
+  "D3-PSEP": {
+    "d3fend_id": "D3-PSEP",
+    "d3fend_label": "Process Segment Execution Prevention",
+    "tactic": "Harden",
+    "definition": "Preventing the execution of code in designated memory segments (stack, heap) via hardware NX/XN bits or DEP.",
+    "pivot_artifacts": [
+      "d3f:ProcessMemory",
+      "d3f:ExecutableBinary"
+    ],
+    "countered_attack_techniques": [
+      {
+        "attack_id": "T1055",
+        "attack_name": "Process Injection",
+        "tactic": "Defense Evasion / Privilege Escalation",
+        "relationship": "counters",
+        "description": "Prevents execution of injected payloads in data segments."
+      }
+    ]
+  }
+}
+2. Comment Générer d3fend_attack_matrix.json
+La génération s'effectue en interrogeant le graphe RDF/OWL contenu dans d3fend (1).json présent dans l'environnement.
+
+Étapes Algorithmiques
+Chargement du graphe ontologique : Analyser le nœud racine @graph de d3fend (1).json.
+Extraction des techniques défensives (D3FEND) :
+Filtrer les objets contenant la clé d3f:d3fend-id (commençant par D3-).
+Récupérer leur nom (rdfs:label), leur définition (d3f:definition) et leurs tactiques (rdfs:subClassOf).
+Récupérer les relations d'action sur les artefacts (ex. d3f:authenticates, d3f:monitors, d3f:verifies, d3f:filters).
+Extraction des techniques offensives (ATT&CK) :
+Filtrer les objets possédant d3f:attack-id (codes Txxxx, Txxxx.xxx, AML.Txxxx).
+Collecter les artefacts ciblés ou manipulés (ex. d3f:executes, d3f:modifies, d3f:blocks, d3f:produces).
+Calcul de la matrice de croisement :
+Rapprocher les techniques D3FEND et ATT&CK qui partagent des artefacts numériques compatibles ou qui disposent d'un lien inféré direct (d3f:counters).
+Sérialisation JSON : Écrire le dictionnaire final indexé par d3fend_id ou attack_id.
+3. Script Python de Génération
+Ce script charge le fichier ontologique local d3fend (1).json, résout les relations croisées et enregistre la matrice dans d3fend_attack_matrix.json :
+
+Python
+
+
+import json
+​
+def generate_d3fend_attack_matrix(input_path="d3fend (1).json", output_path="d3fend_attack_matrix.json"):
+    print(f"Chargement de {input_path}...")
+    with open(input_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+​
+    graph = data.get("@graph", [])
+​
+    d3fend_techniques = {}
+    attack_techniques = {}
+    artifact_to_attack = {}
+​
+    # Relations d action courantes liant les techniques aux artefacts
+    offensive_verbs = ["d3f:modifies", "d3f:executes", "d3f:blocks", "d3f:produces", "d3f:accesses", "d3f:impairs"]
+    defensive_verbs = ["d3f:authenticates", "d3f:verifies", "d3f:filters", "d3f:monitors", "d3f:encrypts", "d3f:isolates"]
+​
+    # 1. Indexation des entites D3FEND et ATTACK
+    for item in graph:
+        # Technique D3FEND
+        if "d3f:d3fend-id" in item:
+            d3_id = item["d3f:d3fend-id"]
+            d3_uri = item.get("@id", "")
+            artifacts = []
+            for verb in defensive_verbs:
+                if verb in item:
+                    val = item[verb]
+                    if isinstance(val, dict) and "@id" in val:
+                        artifacts.append(val["@id"])
+                    elif isinstance(val, list):
+                        artifacts.extend([v["@id"] for v in val if isinstance(v, dict) and "@id" in v])
+​
+            d3fend_techniques[d3_id] = {
+                "d3fend_id": d3_id,
+                "d3fend_label": item.get("rdfs:label", d3_id),
+                "d3fend_definition": item.get("d3f:definition", ""),
+                "d3fend_uri": d3_uri,
+                "pivot_artifacts": artifacts,
+                "countered_attack_techniques": []
+            }
+​
+        # Technique ATT&CK
+        elif "d3f:attack-id" in item:
+            att_id = item["d3f:attack-id"]
+            att_name = item.get("rdfs:label", att_id)
+            att_def = item.get("d3f:definition", "")
+            
+            attack_entry = {
+                "attack_id": att_id,
+                "attack_name": att_name,
+                "definition": att_def,
+                "artifacts": []
+            }
+            
+            for verb in offensive_verbs:
+                if verb in item:
+                    val = item[verb]
+                    targets = []
+                    if isinstance(val, dict) and "@id" in val:
+                        targets.append(val["@id"])
+                    elif isinstance(val, list):
+                        targets.extend([v["@id"] for v in val if isinstance(v, dict) and "@id" in v])
+                    
+                    for art_id in targets:
+                        attack_entry["artifacts"].append(art_id)
+                        artifact_to_attack.setdefault(art_id, []).append(attack_entry)
+            
+            attack_techniques[att_id] = attack_entry
+​
+    # 2. Liaison par correlation sur les artefacts pivots (DAO)
+    for d3_id, d3_data in d3fend_techniques.items():
+        matched_attacks = {}
+        for art in d3_data["pivot_artifacts"]:
+            if art in artifact_to_attack:
+                for att in artifact_to_attack[art]:
+                    if att["attack_id"] not in matched_attacks:
+                        matched_attacks[att["attack_id"]] = {
+                            "attack_id": att["attack_id"],
+                            "attack_name": att["attack_name"],
+                            "relationship": "counters",
+                            "via_artifact": art
+                        }
+        d3_data["countered_attack_techniques"] = list(matched_attacks.values())
+​
+    # 3. Sauvegarde de la matrice
+    print(f"Écriture de la matrice dans {output_path} ({len(d3fend_techniques)} techniques D3FEND)...")
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(d3fend_techniques, f, indent=2, ensure_ascii=False)
+​
+    print("Génération terminée avec succès.")
+​
+if __name__ == "__main__":
+    generate_d3fend_attack_matrix()
+Ce script peut être exécuté dans l'environnement pour régénérer à tout moment d3fend_attack_matrix.json à partir de la version de l'ontologie fournie.
