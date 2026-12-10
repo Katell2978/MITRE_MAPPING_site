@@ -24,8 +24,8 @@ jobs:
 
       - name: Run ETL script
         run: |
-          python build_matrix.py \
-            --d3fend "DATA/d3fend (1).json" \
+          python scripts/build_matrix.py \
+            --d3fend "DATA/d3fend.json" \
             --mobile "DATA/mobile-attack.json" \
             --ics "DATA/ics-attack.json" \
             --enterprise "DATA/enterprise-attack.json" \
