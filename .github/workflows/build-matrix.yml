@@ -1,0 +1,44 @@
+name: Build D3FEND - ATT&CK Matrix for Navigateur user friendly
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    # Exécution mensuelle le 1er de chaque mois à 04:00 UTC
+    - cron: "0 4 1 * *"
+
+permissions:
+  contents: write
+
+jobs:
+  build-matrix:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run ETL script
+        run: |
+          python build_matrix.py \
+            --d3fend "DATA/d3fend (1).json" \
+            --mobile "DATA/mobile-attack.json" \
+            --ics "DATA/ics-attack.json" \
+            --enterprise "DATA/enterprise-attack.json" \
+            --output "DATA/d3fend_attack_matrix.json"
+
+      - name: Commit updated matrix if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add DATA/d3fend_attack_matrix.json
+          if git diff --staged --quiet; then
+            echo "Aucun changement détecté dans DATA/d3fend_attack_matrix.json."
+          else
+            git commit -m "chore(data): regenerate d3fend_attack_matrix.json"
+            git push
+          fi
