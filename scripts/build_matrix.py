@@ -255,9 +255,9 @@ def generate_matrix(d3fend_path: Path, output_path: Path, attack_paths: list[Pat
 
 
 if __name__ == "__main__":
-    data_dir = Path("DATA")
+    data_dir = Path("data")
     parser = argparse.ArgumentParser(description="Génère DATA/d3fend_attack_matrix.json depuis D3FEND et ATT&CK.")
-    parser.add_argument("--d3fend", type=Path, default=data_dir / "d3fend (1).json")
+    parser.add_argument("--d3fend", type=Path, default=data_dir / "d3fend.json")
     parser.add_argument("--output", type=Path, default=data_dir / "d3fend_attack_matrix.json")
     parser.add_argument("--mobile", type=Path, default=data_dir / "mobile-attack.json")
     parser.add_argument("--ics", type=Path, default=data_dir / "ics-attack.json")
