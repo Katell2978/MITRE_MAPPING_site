@@ -12,7 +12,7 @@ Tous les fichiers sources et la sortie par défaut sont localisés dans le répe
 
 | Type | Fichier par défaut | Rôle dans le traitement |
 | :--- | :--- | :--- |
-| **Entrée D3FEND** | `DATA/d3fend (1).json` | Graphe ontologique (`@graph`) contenant les techniques défensives (`d3f:d3fend-id`), artefacts numériques, verbes d'action et liens `d3f:counters`. |
+| **Entrée D3FEND** | `DATA/d3fend.json` | Graphe ontologique (`@graph`) contenant les techniques défensives (`d3f:d3fend-id`), artefacts numériques, verbes d'action et liens `d3f:counters`. |
 | **Entrée ATT&CK (priorité 1)** | `DATA/mobile-attack.json` | Bundle STIX 2.1 *Mobile* (optionnel si absent) pour enrichir techniques, tactiques et relations `detects` $\rightarrow$ *Data Components*. |
 | **Entrée ATT&CK (priorité 2)** | `DATA/ics-attack.json` | Bundle STIX 2.1 *ICS* (optionnel si absent) pour enrichir techniques, tactiques et *Data Components*. |
 | **Entrée ATT&CK (priorité 3)** | `DATA/enterprise-attack.json` | Bundle STIX 2.1 *Enterprise* (optionnel si absent) pour compléter les techniques, tactiques et *Data Components*. |
