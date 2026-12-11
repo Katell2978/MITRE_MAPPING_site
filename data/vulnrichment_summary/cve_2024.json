@@ -898798,19 +898798,30 @@
                 "Exploitation": "none"
               },
               {
-                "Automatable": "no"
+                "Automatable": "yes"
               },
               {
                 "Technical Impact": "partial"
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2024-03-11T13:15:18.395170Z"
+            "timestamp": "2026-12-10T18:13:17.255434Z"
           }
         }
       }
     ],
-    "problemTypes": [],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-776",
+            "description": "CWE-776 Improper Restriction of Recursive Entity References in DTDs ('XML Entity Expansion')"
+          }
+        ]
+      }
+    ],
     "other": {}
   },
   "CVE-2024-28559": {
@@ -1033143,7 +1033154,18 @@
         }
       }
     ],
-    "problemTypes": [],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-664",
+            "description": "CWE-664 Improper Control of a Resource Through its Lifetime"
+          }
+        ]
+      }
+    ],
     "other": {}
   },
   "CVE-2024-22161": {

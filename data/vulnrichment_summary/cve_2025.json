@@ -149498,6 +149498,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2025-12959": {
+    "cveId": "CVE-2025-12959",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-12959",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-10T17:39:23.559360Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2025-12868": {
     "cveId": "CVE-2025-12868",
     "metrics": [
@@ -1213669,11 +1213698,11 @@
                 "Automatable": "no"
               },
               {
-                "Technical Impact": "partial"
+                "Technical Impact": "total"
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2025-07-07T14:37:02.701764Z"
+            "timestamp": "2026-01-22T04:55:55.619672Z"
           }
         }
       }
