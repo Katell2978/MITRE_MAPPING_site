@@ -546861,6 +546861,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2024-58345": {
+    "cveId": "CVE-2024-58345",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2024-58345",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-11T17:03:32.946292Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2024-58311": {
     "cveId": "CVE-2024-58311",
     "metrics": [
@@ -546883,6 +546912,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2025-12-15T14:44:57.386733Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2024-58346": {
+    "cveId": "CVE-2024-58346",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2024-58346",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-11T16:57:54.010673Z"
           }
         }
       }
@@ -549627,6 +549685,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2025-08-08T16:23:05.931663Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2024-58347": {
+    "cveId": "CVE-2024-58347",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2024-58347",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-11T16:53:37.171745Z"
           }
         }
       }
@@ -621608,6 +621695,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2024-05-13T15:42:41.896077Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2024-35233": {
+    "cveId": "CVE-2024-35233",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2024-35233",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "total"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-09T17:01:44.380697Z"
           }
         }
       }
@@ -898798,30 +898914,19 @@
                 "Exploitation": "none"
               },
               {
-                "Automatable": "yes"
+                "Automatable": "no"
               },
               {
                 "Technical Impact": "partial"
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2026-12-10T18:13:17.255434Z"
+            "timestamp": "2024-03-11T13:15:18.395170Z"
           }
         }
       }
     ],
-    "problemTypes": [
-      {
-        "descriptions": [
-          {
-            "lang": "en",
-            "type": "CWE",
-            "cweId": "CWE-776",
-            "description": "CWE-776 Improper Restriction of Recursive Entity References in DTDs ('XML Entity Expansion')"
-          }
-        ]
-      }
-    ],
+    "problemTypes": [],
     "other": {}
   },
   "CVE-2024-28559": {
