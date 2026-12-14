@@ -36132,7 +36132,7 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2026-02-04T04:56:03.659278Z"
+            "timestamp": "2026-02-03T19:53:18.226752Z"
           }
         }
       }
@@ -224382,6 +224382,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2025-15261": {
+    "cveId": "CVE-2025-15261",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-15261",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-08T21:17:55.435523Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2025-15473": {
     "cveId": "CVE-2025-15473",
     "metrics": [
@@ -264008,7 +264037,7 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2025-05-01T14:29:39.228748Z"
+            "timestamp": "2025-08-14T21:01:56.187542Z"
           }
         }
       }
@@ -385915,7 +385944,18 @@
         }
       }
     ],
-    "problemTypes": [],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-20",
+            "description": "CWE-20 Improper Input Validation"
+          }
+        ]
+      }
+    ],
     "other": {}
   },
   "CVE-2025-71083": {
@@ -386196,7 +386236,18 @@
         }
       }
     ],
-    "problemTypes": [],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-400",
+            "description": "CWE-400 Uncontrolled Resource Consumption"
+          }
+        ]
+      }
+    ],
     "other": {}
   },
   "CVE-2025-71366": {
@@ -388876,7 +388927,18 @@
         }
       }
     ],
-    "problemTypes": [],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-401",
+            "description": "CWE-401 Missing Release of Memory after Effective Lifetime"
+          }
+        ]
+      }
+    ],
     "other": {}
   },
   "CVE-2025-71025": {
@@ -391918,7 +391980,18 @@
         }
       }
     ],
-    "problemTypes": [],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-119",
+            "description": "CWE-119 Improper Restriction of Operations within the Bounds of a Memory Buffer"
+          }
+        ]
+      }
+    ],
     "other": {}
   },
   "CVE-2025-71325": {
@@ -392092,7 +392165,18 @@
         }
       }
     ],
-    "problemTypes": [],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-190",
+            "description": "CWE-190 Integer Overflow or Wraparound"
+          }
+        ]
+      }
+    ],
     "other": {}
   },
   "CVE-2025-71433": {
@@ -394292,6 +394376,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2026-07-07T02:26:47.761897Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2025-71481": {
+    "cveId": "CVE-2025-71481",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-71481",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "poc"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "total"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-12T01:30:33.951798Z"
           }
         }
       }
@@ -439589,7 +439702,7 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2025-11-18T20:21:05.772272Z"
+            "timestamp": "2025-11-19T04:55:32.869143Z"
           }
         }
       }
@@ -494389,7 +494502,7 @@
             "role": "CISA Coordinator",
             "options": [
               {
-                "Exploitation": "active"
+                "Exploitation": "none"
               },
               {
                 "Automatable": "no"
@@ -494399,7 +494512,7 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2026-09-18T14:40:05.718549Z"
+            "timestamp": "2026-09-18T13:00:36.411880Z"
           }
         }
       },
@@ -581764,7 +581877,18 @@
         }
       }
     ],
-    "problemTypes": [],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-134",
+            "description": "CWE-134 Use of Externally-Controlled Format String"
+          }
+        ]
+      }
+    ],
     "other": {}
   },
   "CVE-2025-68582": {
@@ -591045,7 +591169,18 @@
         }
       }
     ],
-    "problemTypes": [],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-476",
+            "description": "CWE-476 NULL Pointer Dereference"
+          }
+        ]
+      }
+    ],
     "other": {}
   },
   "CVE-2025-68588": {
@@ -592223,18 +592358,7 @@
         }
       }
     ],
-    "problemTypes": [
-      {
-        "descriptions": [
-          {
-            "lang": "en",
-            "type": "CWE",
-            "cweId": "CWE-476",
-            "description": "CWE-476 NULL Pointer Dereference"
-          }
-        ]
-      }
-    ],
+    "problemTypes": [],
     "other": {}
   },
   "CVE-2025-68171": {
@@ -593789,18 +593913,7 @@
         }
       }
     ],
-    "problemTypes": [
-      {
-        "descriptions": [
-          {
-            "lang": "en",
-            "type": "CWE",
-            "cweId": "CWE-863",
-            "description": "CWE-863 Incorrect Authorization"
-          }
-        ]
-      }
-    ],
+    "problemTypes": [],
     "other": {}
   },
   "CVE-2025-68952": {
@@ -939996,7 +940109,7 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2026-09-10T03:55:15.906990Z"
+            "timestamp": "2026-09-09T19:50:11.566505Z"
           }
         }
       },
@@ -1037710,7 +1037823,7 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2025-10-07T13:38:50.155795Z"
+            "timestamp": "2025-10-08T03:55:10.734755Z"
           }
         }
       }
@@ -1355104,7 +1355217,7 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2025-12-09T18:08:52.173094Z"
+            "timestamp": "2025-12-10T04:57:28.019701Z"
           }
         }
       }
