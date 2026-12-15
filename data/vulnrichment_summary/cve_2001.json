@@ -1,20 +1,20 @@
 {
-  "CVE-2001-1546": {
-    "cveId": "CVE-2001-1546",
+  "CVE-2001-1125": {
+    "cveId": "CVE-2001-1125",
     "metrics": [
       {
         "cvssV3_1": {
           "scope": "UNCHANGED",
           "version": "3.1",
-          "baseScore": 7.8,
-          "attackVector": "LOCAL",
-          "baseSeverity": "HIGH",
-          "vectorString": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "baseScore": 9.8,
+          "attackVector": "NETWORK",
+          "baseSeverity": "CRITICAL",
+          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
           "integrityImpact": "HIGH",
           "userInteraction": "NONE",
           "attackComplexity": "LOW",
           "availabilityImpact": "HIGH",
-          "privilegesRequired": "LOW",
+          "privilegesRequired": "NONE",
           "confidentialityImpact": "HIGH"
         }
       },
@@ -22,21 +22,21 @@
         "other": {
           "type": "ssvc",
           "content": {
-            "id": "CVE-2001-1546",
+            "id": "CVE-2001-1125",
             "role": "CISA Coordinator",
             "options": [
               {
                 "Exploitation": "none"
               },
               {
-                "Automatable": "no"
+                "Automatable": "yes"
               },
               {
                 "Technical Impact": "total"
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2025-01-16T19:32:50.230975Z"
+            "timestamp": "2024-02-08T17:21:18.892262Z"
           }
         }
       }
@@ -47,12 +47,41 @@
           {
             "lang": "en",
             "type": "CWE",
-            "cweId": "CWE-326",
-            "description": "CWE-326 Inadequate Encryption Strength"
+            "cweId": "CWE-494",
+            "description": "CWE-494 Download of Code Without Integrity Check"
           }
         ]
       }
     ],
+    "other": {}
+  },
+  "CVE-2001-1210": {
+    "cveId": "CVE-2001-1210",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2001-1210",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-10-09T19:01:53.210744Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
     "other": {}
   },
   "CVE-2001-1184": {
@@ -139,51 +168,22 @@
     ],
     "other": {}
   },
-  "CVE-2001-1210": {
-    "cveId": "CVE-2001-1210",
-    "metrics": [
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2001-1210",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "yes"
-              },
-              {
-                "Technical Impact": "partial"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2026-10-09T19:01:53.210744Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [],
-    "other": {}
-  },
-  "CVE-2001-1125": {
-    "cveId": "CVE-2001-1125",
+  "CVE-2001-1546": {
+    "cveId": "CVE-2001-1546",
     "metrics": [
       {
         "cvssV3_1": {
           "scope": "UNCHANGED",
           "version": "3.1",
-          "baseScore": 9.8,
-          "attackVector": "NETWORK",
-          "baseSeverity": "CRITICAL",
-          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "baseScore": 7.8,
+          "attackVector": "LOCAL",
+          "baseSeverity": "HIGH",
+          "vectorString": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
           "integrityImpact": "HIGH",
           "userInteraction": "NONE",
           "attackComplexity": "LOW",
           "availabilityImpact": "HIGH",
-          "privilegesRequired": "NONE",
+          "privilegesRequired": "LOW",
           "confidentialityImpact": "HIGH"
         }
       },
@@ -191,21 +191,21 @@
         "other": {
           "type": "ssvc",
           "content": {
-            "id": "CVE-2001-1125",
+            "id": "CVE-2001-1546",
             "role": "CISA Coordinator",
             "options": [
               {
                 "Exploitation": "none"
               },
               {
-                "Automatable": "yes"
+                "Automatable": "no"
               },
               {
                 "Technical Impact": "total"
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2024-02-08T17:21:18.892262Z"
+            "timestamp": "2025-01-16T19:32:50.230975Z"
           }
         }
       }
@@ -216,8 +216,8 @@
           {
             "lang": "en",
             "type": "CWE",
-            "cweId": "CWE-494",
-            "description": "CWE-494 Download of Code Without Integrity Check"
+            "cweId": "CWE-326",
+            "description": "CWE-326 Inadequate Encryption Strength"
           }
         ]
       }
@@ -251,120 +251,6 @@
       }
     ],
     "problemTypes": [],
-    "other": {}
-  },
-  "CVE-2001-0514": {
-    "cveId": "CVE-2001-0514",
-    "metrics": [
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2001-0514",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "yes"
-              },
-              {
-                "Technical Impact": "partial"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2026-10-09T19:01:05.878704Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [],
-    "other": {}
-  },
-  "CVE-2001-0006": {
-    "cveId": "CVE-2001-0006",
-    "metrics": [
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2001-0006",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "no"
-              },
-              {
-                "Technical Impact": "partial"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2024-01-31T15:50:22.565040Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [],
-    "other": {}
-  },
-  "CVE-2001-0667": {
-    "cveId": "CVE-2001-0667",
-    "metrics": [
-      {
-        "cvssV3_1": {
-          "scope": "UNCHANGED",
-          "version": "3.1",
-          "baseScore": 7.3,
-          "attackVector": "NETWORK",
-          "baseSeverity": "HIGH",
-          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L",
-          "integrityImpact": "LOW",
-          "userInteraction": "NONE",
-          "attackComplexity": "LOW",
-          "availabilityImpact": "LOW",
-          "privilegesRequired": "NONE",
-          "confidentialityImpact": "LOW"
-        }
-      },
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2001-0667",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "no"
-              },
-              {
-                "Technical Impact": "partial"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2025-01-16T16:14:19.075236Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [
-      {
-        "descriptions": [
-          {
-            "lang": "en",
-            "type": "CWE",
-            "cweId": "CWE-88",
-            "description": "CWE-88 Improper Neutralization of Argument Delimiters in a Command ('Argument Injection')"
-          }
-        ]
-      }
-    ],
     "other": {}
   },
   "CVE-2001-0380": {
@@ -446,6 +332,120 @@
             "type": "CWE",
             "cweId": "CWE-400",
             "description": "CWE-400 Uncontrolled Resource Consumption"
+          }
+        ]
+      }
+    ],
+    "other": {}
+  },
+  "CVE-2001-0006": {
+    "cveId": "CVE-2001-0006",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2001-0006",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2024-01-31T15:50:22.565040Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2001-0514": {
+    "cveId": "CVE-2001-0514",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2001-0514",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-10-09T19:01:05.878704Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2001-0667": {
+    "cveId": "CVE-2001-0667",
+    "metrics": [
+      {
+        "cvssV3_1": {
+          "scope": "UNCHANGED",
+          "version": "3.1",
+          "baseScore": 7.3,
+          "attackVector": "NETWORK",
+          "baseSeverity": "HIGH",
+          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L",
+          "integrityImpact": "LOW",
+          "userInteraction": "NONE",
+          "attackComplexity": "LOW",
+          "availabilityImpact": "LOW",
+          "privilegesRequired": "NONE",
+          "confidentialityImpact": "LOW"
+        }
+      },
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2001-0667",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2025-01-16T16:14:19.075236Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-88",
+            "description": "CWE-88 Improper Neutralization of Argument Delimiters in a Command ('Argument Injection')"
           }
         ]
       }
