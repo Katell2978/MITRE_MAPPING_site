@@ -458172,6 +458172,15 @@
             "timestamp": "2025-05-06T19:38:13.421957Z"
           }
         }
+      },
+      {
+        "other": {
+          "type": "kev",
+          "content": {
+            "dateAdded": "2026-12-16",
+            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2025-4388"
+          }
+        }
       }
     ],
     "problemTypes": [],
@@ -719735,6 +719744,15 @@
             "timestamp": "2025-04-08T15:16:38.515188Z"
           }
         }
+      },
+      {
+        "other": {
+          "type": "kev",
+          "content": {
+            "dateAdded": "2026-12-16",
+            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2025-29927"
+          }
+        }
       }
     ],
     "problemTypes": [],
@@ -757239,6 +757257,15 @@
             ],
             "version": "2.0.3",
             "timestamp": "2025-09-09T17:09:09.322837Z"
+          }
+        }
+      },
+      {
+        "other": {
+          "type": "kev",
+          "content": {
+            "dateAdded": "2026-12-16",
+            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2025-54249"
           }
         }
       }
@@ -1321830,6 +1321857,15 @@
             ],
             "version": "2.0.3",
             "timestamp": "2025-05-02T17:57:27.460605Z"
+          }
+        }
+      },
+      {
+        "other": {
+          "type": "kev",
+          "content": {
+            "dateAdded": "2026-12-16",
+            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2025-46337"
           }
         }
       }

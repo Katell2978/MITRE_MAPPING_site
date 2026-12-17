@@ -74951,7 +74951,16 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2025-06-16T16:59:12.136875Z"
+            "timestamp": "2024-09-18T16:17:04.147109Z"
+          }
+        }
+      },
+      {
+        "other": {
+          "type": "kev",
+          "content": {
+            "dateAdded": "2026-12-16",
+            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2023-45648"
           }
         }
       }
