@@ -1,4 +1,4 @@
-name: Update MITRE-D3FEND-OCSF Bridge
+name: Update MITRE-D3FEND-OCSF Bridge pour data catalogue
 
 on:
   schedule:
@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   build-bridge:
@@ -34,25 +33,31 @@ jobs:
         run: |
           python data_catalogue/bootstrap_bridge.py
 
-      - name: Commit, push and open Pull Request
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish review summary
+        run: |
+          python - << "EOF"
+          import os, yaml
+          with open("data_catalogue/dc_bridge_draft.yaml", encoding="utf-8") as f:
+              entries = yaml.safe_load(f).get("data_components_bridge", [])
+          to_review = [e["attck_data_component"] for e in entries if e.get("needs_review")]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write(f"## Mise à jour MITRE / D3FEND / OCSF\n\n")
+              out.write(f"- **Total Data Components :** {len(entries)}\n")
+              out.write(f"- **À relire (`needs_review: true`) :** {len(to_review)}\n\n")
+              if to_review:
+                  out.write("### Composants nécessitant une revue\n")
+                  for name in to_review:
+                      out.write(f"- `{name}`\n")
+          EOF
+
+      - name: Commit and push draft to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B chore/update-mitre-bridge
           git add data_catalogue/dc_bridge_draft.yaml
           if git diff --staged --quiet; then
             echo "Aucun changement détecté dans dc_bridge_draft.yaml."
-            exit 0
-          fi
-          git commit -m "chore(catalog): update dc_bridge_draft.yaml from MITRE ATT&CK and D3FEND"
-          git push -f origin chore/update-mitre-bridge
-          if [ "$(gh pr list --head chore/update-mitre-bridge --state open --json number --jq "length")" = "0" ]; then
-            gh pr create \
-              --head chore/update-mitre-bridge \
-              --title "Mise à jour automatique du socle pivot MITRE / D3FEND / OCSF" \
-              --body "PR générée automatiquement. Vérifier les entrées needs_review: true avant fusion."
           else
-            echo "La PR sur chore/update-mitre-bridge est déjà ouverte et a été mise à jour."
+            git commit -m "chore(catalog): update dc_bridge_draft.yaml [skip ci]"
+            git push
           fi
