@@ -2,9 +2,8 @@ name: Update MITRE-D3FEND-OCSF Bridge
 
 on:
   schedule:
-    # Exécution automatique le 1er de chaque mois à 06h00 UTC
     - cron: "0 6 1 * *"
-  workflow_dispatch: # Déclenchement manuel depuis l interface GitHub
+  workflow_dispatch:
   push:
     paths:
       - "data_catalogue/bootstrap_bridge.py"
@@ -12,7 +11,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  issues: write
 
 jobs:
   build-bridge:
@@ -36,17 +34,25 @@ jobs:
         run: |
           python data_catalogue/bootstrap_bridge.py
 
-      - name: Create Pull Request if changes detected
-        uses: peter-evans/create-pull-request@v6
-        with:
-          commit-message: "chore(catalog): update dc_bridge_draft.yaml from MITRE ATT&CK and D3FEND"
-          title: "Mise à jour automatique du socle pivot MITRE / D3FEND / OCSF"
-          body: |
-            Cette PR a été générée automatiquement par le pipeline CI/CD.
-            - Vérifier les entrées marquées `needs_review: true`
-            - Valider les nouveaux Data Components avant fusion dans le référentiel.
-          branch: "chore/update-mitre-bridge"
-          delete-branch: true
-          labels: |
-            threat-intel
-            data-catalog
+      - name: Commit, push and open Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B chore/update-mitre-bridge
+          git add data_catalogue/dc_bridge_draft.yaml
+          if git diff --staged --quiet; then
+            echo "Aucun changement détecté dans dc_bridge_draft.yaml."
+            exit 0
+          fi
+          git commit -m "chore(catalog): update dc_bridge_draft.yaml from MITRE ATT&CK and D3FEND"
+          git push -f origin chore/update-mitre-bridge
+          if [ "$(gh pr list --head chore/update-mitre-bridge --state open --json number --jq "length")" = "0" ]; then
+            gh pr create \
+              --head chore/update-mitre-bridge \
+              --title "Mise à jour automatique du socle pivot MITRE / D3FEND / OCSF" \
+              --body "PR générée automatiquement. Vérifier les entrées needs_review: true avant fusion."
+          else
+            echo "La PR sur chore/update-mitre-bridge est déjà ouverte et a été mise à jour."
+          fi
