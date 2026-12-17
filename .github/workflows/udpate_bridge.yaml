@@ -1,0 +1,51 @@
+name: Update MITRE-D3FEND-OCSF Bridge pour Data_catalogue 
+
+on:
+  schedule:
+    # Exécution automatique le 1er de chaque mois à 06h00 UTC
+    - cron: "0 6 1 * *"
+  workflow_dispatch: # Déclenchement manuel depuis l interface GitHub
+  push:
+    paths:
+      - "data_catalogue/bootstrap_bridge.py"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build-bridge:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pyyaml
+
+      - name: Run MITRE & D3FEND bridge generator
+        run: |
+          python data_catalogue/bootstrap_bridge.py
+
+      - name: Create Pull Request if changes detected
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "chore(catalog): update data_catalogue/dc_bridge_draft.yaml from MITRE ATT&CK and D3FEND"
+          title: "Mise à jour automatique du socle pivot MITRE / D3FEND / OCSF"
+          body: |
+            Ce PR a été généré automatiquement par le pipeline CI/CD.
+            - Vérifier les entrées marquées `needs_review: true`
+            - Valider les nouveaux Data Components avant fusion dans le référentiel.
+          branch: "chore/update-mitre-bridge"
+          delete-branch: true
+          labels: |
+            threat-intel
+            data-catalog
