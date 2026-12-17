@@ -1,0 +1,1408 @@
+data_components_bridge:
+- attck_data_component: API Calls
+  attck_matrices:
+  - Mobile
+  linked_techniques_count: 32
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Active Directory Credential Request
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: Credential
+  d3fend_artifact_candidates:
+  - Credential
+  - File
+  - Software
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Active Directory Object Access
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Active Directory Object Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: Credential
+  d3fend_artifact_candidates:
+  - Credential
+  - Network Traffic
+  - Intranet Administrative Network Traffic
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Active Directory Object Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 8
+  d3fend_artifact: Credential
+  d3fend_artifact_candidates:
+  - Credential
+  - File
+  - User Account
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Application Log Content
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 123
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Network Traffic
+  - Process
+  d3fend_detect: []
+  ocsf_class: &id002
+    category_uid: 6
+    class_uid: 6002
+    name: Application Lifecycle
+  needs_review: false
+- attck_data_component: Application Permission
+  attck_matrices:
+  - Mobile
+  linked_techniques_count: 69
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Application State
+  attck_matrices:
+  - Mobile
+  linked_techniques_count: 53
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Asset Inventory
+  attck_matrices:
+  - ICS
+  linked_techniques_count: 3
+  d3fend_artifact: Network Traffic
+  d3fend_artifact_candidates:
+  - Network Traffic
+  - Network Node
+  - Software
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Cloud Service Disable
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class: &id001
+    category_uid: 5
+    class_uid: 5002
+    name: Device Config State
+  needs_review: true
+- attck_data_component: Cloud Service Enumeration
+  attck_matrices:
+  - Enterprise
+  - Mobile
+  linked_techniques_count: 7
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Credential
+  - Configuration Resource
+  d3fend_detect: []
+  ocsf_class: *id001
+  needs_review: false
+- attck_data_component: Cloud Service Metadata
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 8
+  d3fend_artifact: Credential
+  d3fend_artifact_candidates:
+  - Credential
+  - Configuration Resource
+  - Application Configuration
+  d3fend_detect: []
+  ocsf_class: *id001
+  needs_review: false
+- attck_data_component: Cloud Service Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 18
+  d3fend_artifact: Process
+  d3fend_artifact_candidates:
+  - Process
+  - Credential
+  - Configuration Resource
+  d3fend_detect: []
+  ocsf_class: *id001
+  needs_review: false
+- attck_data_component: Cloud Storage Access
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 11
+  d3fend_artifact: Credential
+  d3fend_artifact_candidates:
+  - Credential
+  - Network Traffic
+  - Network Resource
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Cloud Storage Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Cloud Storage Deletion
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: Software
+  d3fend_artifact_candidates:
+  - Software
+  - Configuration Resource
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Cloud Storage Enumeration
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 3
+  d3fend_artifact: Secondary Storage
+  d3fend_artifact_candidates:
+  - Secondary Storage
+  - Hardware Device
+  - Network Resource
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Cloud Storage Metadata
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: Configuration Resource
+  d3fend_artifact_candidates:
+  - Configuration Resource
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Cloud Storage Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 3
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Command Execution
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 189
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Network Traffic
+  - Process
+  d3fend_detect: []
+  ocsf_class: *id002
+  needs_review: false
+- attck_data_component: Container Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 8
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Container Enumeration
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: Process Code Segment
+  d3fend_artifact_candidates:
+  - Process Code Segment
+  - Stack Frame
+  - Process Segment
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Container Start
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 4
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Device Alarm
+  attck_matrices:
+  - ICS
+  linked_techniques_count: 13
+  d3fend_artifact: Process
+  d3fend_artifact_candidates:
+  - Process
+  - Digital Message
+  - Network Traffic
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Domain Registration
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Drive Access
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 8
+  d3fend_artifact: Software
+  d3fend_artifact_candidates:
+  - Software
+  - Firmware
+  - Partition Table
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Drive Creation
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 9
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Hardware Device
+  - Network Traffic
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Drive Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 6
+  d3fend_artifact: Software
+  d3fend_artifact_candidates:
+  - Software
+  - Firmware
+  - Partition Table
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Driver Load
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 18
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Software
+  - Hardware Device
+  d3fend_detect: []
+  ocsf_class: &id003
+    category_uid: 1
+    class_uid: 1001
+    name: File System Activity
+  needs_review: false
+- attck_data_component: Driver Metadata
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class: *id003
+  needs_review: true
+- attck_data_component: File Access
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 100
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Credential
+  - Network Traffic
+  d3fend_detect: []
+  ocsf_class: *id003
+  needs_review: false
+- attck_data_component: File Creation
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 145
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Network Traffic
+  - Process
+  d3fend_detect: []
+  ocsf_class: *id003
+  needs_review: false
+- attck_data_component: File Deletion
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 16
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Software
+  - Network Node
+  d3fend_detect: []
+  ocsf_class: *id003
+  needs_review: false
+- attck_data_component: File Metadata
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 55
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Software
+  - Network Traffic
+  d3fend_detect: []
+  ocsf_class: *id003
+  needs_review: false
+- attck_data_component: File Modification
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 102
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Process
+  - Software
+  d3fend_detect: []
+  ocsf_class: *id003
+  needs_review: false
+- attck_data_component: Firewall Disable
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Firewall Metadata
+  attck_matrices:
+  - ICS
+  linked_techniques_count: 1
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Firewall Rule Modification
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 14
+  d3fend_artifact: Network Traffic
+  d3fend_artifact_candidates:
+  - Network Traffic
+  - Inbound Internet Network Traffic
+  - Inbound Network Traffic
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Firmware Modification
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 17
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Software
+  - Network Traffic
+  d3fend_detect: []
+  ocsf_class: *id001
+  needs_review: false
+- attck_data_component: Group Enumeration
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Group Metadata
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Group Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: User Account
+  d3fend_artifact_candidates:
+  - User Account
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Host Status
+  attck_matrices:
+  - Enterprise
+  - Mobile
+  linked_techniques_count: 31
+  d3fend_artifact: Network Traffic
+  d3fend_artifact_candidates:
+  - Network Traffic
+  - Inbound Internet Network Traffic
+  - Hardware Device
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Image Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 3
+  d3fend_artifact: Container Image
+  d3fend_artifact_candidates:
+  - Container Image
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Image Metadata
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 3
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Software
+  - Service Application
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Image Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: Container Image
+  d3fend_artifact_candidates:
+  - Container Image
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Instance Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 3
+  d3fend_artifact: Network Node
+  d3fend_artifact_candidates:
+  - Network Node
+  - Configuration Resource
+  - Host
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Instance Deletion
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: Network Node
+  d3fend_artifact_candidates:
+  - Network Node
+  - Configuration Resource
+  - Host
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Instance Enumeration
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: Create Process
+  d3fend_artifact_candidates:
+  - Create Process
+  - Decoy Artifact
+  - System Call
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Instance Metadata
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 3
+  d3fend_artifact: Network Node
+  d3fend_artifact_candidates:
+  - Network Node
+  - Configuration Resource
+  - Host
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Instance Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: Network Node
+  d3fend_artifact_candidates:
+  - Network Node
+  - Configuration Resource
+  - Host
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Instance Start
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 11
+  d3fend_artifact: Network Node
+  d3fend_artifact_candidates:
+  - Network Node
+  - Configuration Resource
+  - Host
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Instance Stop
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 4
+  d3fend_artifact: Network Node
+  d3fend_artifact_candidates:
+  - Network Node
+  - Configuration Resource
+  - Host
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Kernel Module Load
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  d3fend_detect: []
+  ocsf_class: *id003
+  needs_review: false
+- attck_data_component: Logon Session Creation
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 54
+  d3fend_artifact: User Account
+  d3fend_artifact_candidates:
+  - User Account
+  - File
+  - Network Traffic
+  d3fend_detect: []
+  ocsf_class: &id004
+    category_uid: 3
+    class_uid: 3002
+    name: Authentication
+  needs_review: false
+- attck_data_component: Logon Session Metadata
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 22
+  d3fend_artifact: User Account
+  d3fend_artifact_candidates:
+  - User Account
+  - Network Traffic
+  - Credential
+  d3fend_detect: []
+  ocsf_class: *id004
+  needs_review: false
+- attck_data_component: Module Load
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 61
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Software
+  - Process
+  d3fend_detect: []
+  ocsf_class: *id003
+  needs_review: false
+- attck_data_component: Named Pipe Metadata
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Network Communication
+  attck_matrices:
+  - Mobile
+  linked_techniques_count: 2
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class: &id005
+    category_uid: 4
+    class_uid: 4001
+    name: Network Activity
+  needs_review: true
+- attck_data_component: Network Connection Creation
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 175
+  d3fend_artifact: Network Traffic
+  d3fend_artifact_candidates:
+  - Network Traffic
+  - File
+  - User Account
+  d3fend_detect: []
+  ocsf_class: *id005
+  needs_review: false
+- attck_data_component: Network Share Access
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 9
+  d3fend_artifact: Network Resource
+  d3fend_artifact_candidates:
+  - Network Resource
+  - Network Traffic
+  - Network Node
+  d3fend_detect: []
+  ocsf_class: *id005
+  needs_review: false
+- attck_data_component: Network Traffic Content
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 211
+  d3fend_artifact: Network Traffic
+  d3fend_artifact_candidates:
+  - Network Traffic
+  - File
+  - Process
+  d3fend_detect: []
+  ocsf_class: *id005
+  needs_review: false
+- attck_data_component: Network Traffic Flow
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 153
+  d3fend_artifact: Network Traffic
+  d3fend_artifact_candidates:
+  - Network Traffic
+  - File
+  - Process
+  d3fend_detect: []
+  ocsf_class: *id005
+  needs_review: false
+- attck_data_component: OS API Execution
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 82
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - System Call
+  - Hardware Device
+  d3fend_detect: []
+  ocsf_class: &id006
+    category_uid: 1
+    class_uid: 1007
+    name: Process Activity
+  needs_review: false
+- attck_data_component: Permissions Request
+  attck_matrices:
+  - Mobile
+  linked_techniques_count: 17
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Pod Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Pod Enumeration
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Process Access
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 47
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Credential
+  - Process
+  d3fend_detect: []
+  ocsf_class: *id006
+  needs_review: false
+- attck_data_component: Process Creation
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 364
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Network Traffic
+  - Process
+  d3fend_detect: []
+  ocsf_class: *id006
+  needs_review: false
+- attck_data_component: Process History/Live Data
+  attck_matrices:
+  - ICS
+  linked_techniques_count: 9
+  d3fend_artifact: Process
+  d3fend_artifact_candidates:
+  - Process
+  - Digital Message
+  - Network Traffic
+  d3fend_detect: []
+  ocsf_class: *id006
+  needs_review: false
+- attck_data_component: Process Metadata
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 34
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Hardware Device
+  - Physical Link
+  d3fend_detect: []
+  ocsf_class: *id006
+  needs_review: false
+- attck_data_component: Process Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 16
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Network Traffic
+  - System Call
+  d3fend_detect: []
+  ocsf_class: *id006
+  needs_review: false
+- attck_data_component: Process Termination
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 8
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Process
+  - Network Traffic
+  d3fend_detect: []
+  ocsf_class: *id006
+  needs_review: false
+- attck_data_component: Process/Event Alarm
+  attck_matrices:
+  - ICS
+  linked_techniques_count: 5
+  d3fend_artifact: Process
+  d3fend_artifact_candidates:
+  - Process
+  - Digital Message
+  - Service Application Process
+  d3fend_detect: []
+  ocsf_class: *id006
+  needs_review: false
+- attck_data_component: Protected Configuration
+  attck_matrices:
+  - Mobile
+  linked_techniques_count: 13
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class: *id001
+  needs_review: true
+- attck_data_component: Response Content
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Response Metadata
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Scheduled Job Creation
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 16
+  d3fend_artifact: Process
+  d3fend_artifact_candidates:
+  - Process
+  - File
+  - Create Process
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Scheduled Job Metadata
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 3
+  d3fend_artifact: Network Traffic
+  d3fend_artifact_candidates:
+  - Network Traffic
+  - Create Process
+  - System Call
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Scheduled Job Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: Job Schedule
+  d3fend_artifact_candidates:
+  - Job Schedule
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Script Execution
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 25
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Executable File
+  - Subroutine
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Service Creation
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 20
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Network Traffic
+  - Software
+  d3fend_detect: []
+  ocsf_class: *id001
+  needs_review: false
+- attck_data_component: Service Metadata
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 13
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Process
+  - Network Traffic
+  d3fend_detect: []
+  ocsf_class: *id001
+  needs_review: false
+- attck_data_component: Service Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class: *id001
+  needs_review: true
+- attck_data_component: Snapshot Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 4
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - System Call
+  - Create File
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Snapshot Deletion
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: Software
+  d3fend_artifact_candidates:
+  - Software
+  - Configuration Resource
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Snapshot Metadata
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Snapshot Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Software
+  attck_matrices:
+  - ICS
+  linked_techniques_count: 2
+  d3fend_artifact: Process
+  d3fend_artifact_candidates:
+  - Process
+  - Digital Message
+  - Service Application Process
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: System Notifications
+  attck_matrices:
+  - Mobile
+  linked_techniques_count: 3
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: System Settings
+  attck_matrices:
+  - Mobile
+  linked_techniques_count: 9
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: User Account Authentication
+  attck_matrices:
+  - Enterprise
+  - ICS
+  - Mobile
+  linked_techniques_count: 56
+  d3fend_artifact: User Account
+  d3fend_artifact_candidates:
+  - User Account
+  - Credential
+  - File
+  d3fend_detect: []
+  ocsf_class: *id004
+  needs_review: false
+- attck_data_component: User Account Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 6
+  d3fend_artifact: User Account
+  d3fend_artifact_candidates:
+  - User Account
+  - File
+  - User Init Configuration File
+  d3fend_detect: []
+  ocsf_class: *id004
+  needs_review: false
+- attck_data_component: User Account Deletion
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: User Account
+  d3fend_artifact_candidates:
+  - User Account
+  d3fend_detect: []
+  ocsf_class: *id004
+  needs_review: false
+- attck_data_component: User Account Metadata
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 16
+  d3fend_artifact: User Account
+  d3fend_artifact_candidates:
+  - User Account
+  - File
+  - Process
+  d3fend_detect: []
+  ocsf_class: *id004
+  needs_review: false
+- attck_data_component: User Account Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 16
+  d3fend_artifact: User Account
+  d3fend_artifact_candidates:
+  - User Account
+  - Process
+  - Credential
+  d3fend_detect: []
+  ocsf_class: *id004
+  needs_review: false
+- attck_data_component: Volume Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 1
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Volume Deletion
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Volume Modification
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: WMI Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 4
+  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
+  d3fend_artifact_candidates: []
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Web Credential Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: Credential
+  d3fend_artifact_candidates:
+  - Credential
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Web Credential Usage
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 6
+  d3fend_artifact: Credential
+  d3fend_artifact_candidates:
+  - Credential
+  - Network Traffic
+  - Process
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Windows Registry Key Access
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Software
+  - Certificate
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Windows Registry Key Creation
+  attck_matrices:
+  - Enterprise
+  linked_techniques_count: 2
+  d3fend_artifact: Network Traffic
+  d3fend_artifact_candidates:
+  - Network Traffic
+  - Outbound Internet Network Traffic
+  - Outbound Network Traffic
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
+- attck_data_component: Windows Registry Key Modification
+  attck_matrices:
+  - Enterprise
+  - ICS
+  linked_techniques_count: 40
+  d3fend_artifact: File
+  d3fend_artifact_candidates:
+  - File
+  - Process
+  - Network Traffic
+  d3fend_detect: []
+  ocsf_class:
+    category_uid: 0
+    class_uid: 0
+    name: TO_DEFINE
+  needs_review: true
