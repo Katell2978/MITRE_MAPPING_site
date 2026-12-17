@@ -1,7 +1,9 @@
+import csv
+import io
 import os
-import yaml
-import requests
 from collections import Counter, defaultdict
+import requests
+import yaml
 
 ATTACK_URLS = {
     "Enterprise": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json",
@@ -9,23 +11,31 @@ ATTACK_URLS = {
     "Mobile": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/mobile-attack/mobile-attack.json",
 }
 
-D3FEND_VERSION = os.getenv("D3FEND_VERSION", "1.6.0")
-D3FEND_MAPPINGS_JSON_URL = (
-    f"https://d3fend.mitre.org/ontologies/d3fend/{D3FEND_VERSION}/d3fend-full-mappings.json"
-)
+D3FEND_CANDIDATE_URLS = [
+    "https://d3fend.mitre.org/api/ontology/inference/d3fend-full-mappings.json",
+    "https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend-full-mappings.json",
+    "https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend-full-mappings.csv",
+]
 
 TARGET_PLATFORMS = {
-    "Linux", "Android", "Network Devices", "Containers", "IaaS", "SaaS",
-    "Field Controller/RTU/PLC/IED", "Embedded", "Safety Instrumented System/Protection Relay"
+    "Linux",
+    "Android",
+    "Network Devices",
+    "Containers",
+    "IaaS",
+    "SaaS",
+    "Field Controller/RTU/PLC/IED",
+    "Embedded",
+    "Safety Instrumented System/Protection Relay",
 }
 
 OCSF_RULES = [
     (["network", "traffic", "connection"], {"category_uid": 4, "class_uid": 4001, "name": "Network Activity"}),
-    (["process", "api execution"],          {"category_uid": 1, "class_uid": 1007, "name": "Process Activity"}),
-    (["file", "module", "driver"],         {"category_uid": 1, "class_uid": 1001, "name": "File System Activity"}),
-    (["account", "logon", "session"],      {"category_uid": 3, "class_uid": 3002, "name": "Authentication"}),
-    (["firmware", "service", "config"],    {"category_uid": 5, "class_uid": 5002, "name": "Device Config State"}),
-    (["application log", "command"],       {"category_uid": 6, "class_uid": 6002, "name": "Application Lifecycle"}),
+    (["process", "api execution"], {"category_uid": 1, "class_uid": 1007, "name": "Process Activity"}),
+    (["file", "module", "driver"], {"category_uid": 1, "class_uid": 1001, "name": "File System Activity"}),
+    (["account", "logon", "session"], {"category_uid": 3, "class_uid": 3002, "name": "Authentication"}),
+    (["firmware", "service", "config"], {"category_uid": 5, "class_uid": 5002, "name": "Device Config State"}),
+    (["application log", "command"], {"category_uid": 6, "class_uid": 6002, "name": "Application Lifecycle"}),
 ]
 
 
@@ -37,43 +47,51 @@ def infer_ocsf_class(dc_name: str):
     return {"category_uid": 0, "class_uid": 0, "name": "TO_DEFINE"}, True
 
 
-def _binding_val(row: dict, *keys: str) -> str:
-    """Extrait la valeur d une variable SPARQL JSON depuis plusieurs clés candidates."""
-    for key in keys:
-        if key in row and isinstance(row[key], dict):
-            val = (row[key].get("value") or "").strip()
-            if val:
-                return val
-    return ""
+def _get_val(row, key, is_json=True):
+    if is_json:
+        return (row.get(key, {}) or {}).get("value", "").strip()
+    return (row.get(key) or "").strip()
 
 
 def load_d3fend_mappings():
-    """Charge d3fend-full-mappings.json (SPARQL JSON) et indexe par ID Technique ATT&CK."""
-    print(f"Téléchargement des mappings D3FEND ({D3FEND_VERSION})...")
-    resp = requests.get(D3FEND_MAPPINGS_JSON_URL, timeout=60)
-    resp.raise_for_status()
-    data = resp.json()
-
-    bindings = data.get("results", {}).get("bindings", [])
+    """Charge les mappings D3FEND (SPARQL JSON ou CSV) et indexe par ID ATT&CK."""
     d3f_by_tech = defaultdict(lambda: {"artifacts": Counter(), "detects": Counter()})
 
-    for row in bindings:
-        tech_id = _binding_val(row, "off_tech_id", "attack_id")
-        tactic = _binding_val(row, "def_tactic_label")
-        def_tech_raw = _binding_val(row, "def_tech_id", "def_tech")
-        def_tech_id = def_tech_raw.split("#")[-1] if "#" in def_tech_raw else def_tech_raw
-        def_tech_label = _binding_val(row, "def_tech_label")
-        artifact = _binding_val(row, "def_artifact_label", "off_artifact_label")
+    for url in D3FEND_CANDIDATE_URLS:
+        print(f"Téléchargement des mappings D3FEND : {url}")
+        try:
+            resp = requests.get(url, timeout=90)
+            if resp.status_code == 404:
+                continue
+            resp.raise_for_status()
 
-        if not tech_id:
-            continue
-        if artifact:
-            d3f_by_tech[tech_id]["artifacts"][artifact] += 1
-        if tactic.lower() == "detect" and (def_tech_id or def_tech_label):
-            label = f"{def_tech_id} ({def_tech_label})" if def_tech_id and def_tech_label else (def_tech_label or def_tech_id)
-            d3f_by_tech[tech_id]["detects"][label] += 1
+            is_json = url.endswith(".json")
+            rows = (
+                resp.json().get("results", {}).get("bindings", [])
+                if is_json
+                else csv.DictReader(io.StringIO(resp.text))
+            )
 
-    return d3f_by_tech
+            for row in rows:
+                tech_id = _get_val(row, "off_tech_id", is_json) or _get_val(row, "attack_id", is_json)
+                tactic = _get_val(row, "def_tactic_label", is_json)
+                def_tech_id = _get_val(row, "def_tech_id", is_json)
+                def_tech_label = _get_val(row, "def_tech_label", is_json)
+                artifact = _get_val(row, "def_artifact_label", is_json) or _get_val(row, "off_artifact_label", is_json)
+
+                if not tech_id:
+                    continue
+                if artifact:
+                    d3f_by_tech[tech_id]["artifacts"][artifact] += 1
+                if tactic.lower() == "detect" and def_tech_id:
+                    d3f_by_tech[tech_id]["detects"][f"{def_tech_id} ({def_tech_label})"] += 1
+
+            print(f"D3FEND chargé avec succès ({len(d3f_by_tech)} techniques ATT&CK indexées).")
+            return d3f_by_tech
+        except Exception as e:
+            print(f"[WARN] Échec sur {url} : {e}")
+
+    raise RuntimeError("Impossible de télécharger les mappings D3FEND depuis les URLs candidates.")
 
 
 def extract_attack_data():
@@ -82,14 +100,16 @@ def extract_attack_data():
 
     for matrix, url in ATTACK_URLS.items():
         print(f"Téléchargement ATT&CK {matrix}...")
-        bundle = requests.get(url, timeout=60).json()
-        objects = bundle.get("objects", [])
+        resp = requests.get(url, timeout=90)
+        resp.raise_for_status()
+        objects = resp.json().get("objects", [])
 
         dcs = {o["id"]: o for o in objects if o.get("type") == "x-mitre-data-component" and not o.get("revoked")}
         analytics = {o["id"]: o for o in objects if o.get("type") == "x-mitre-analytic" and not o.get("revoked")}
         strategies = {o["id"]: o for o in objects if o.get("type") == "x-mitre-detection-strategy" and not o.get("revoked")}
         techs = {
-            o["id"]: o for o in objects
+            o["id"]: o
+            for o in objects
             if o.get("type") == "attack-pattern"
             and not o.get("revoked")
             and (set(o.get("x_mitre_platforms", [])) & TARGET_PLATFORMS or matrix == "ICS")
@@ -98,12 +118,13 @@ def extract_attack_data():
         def get_tech_ext_id(tech_obj):
             return next(
                 (r["external_id"] for r in tech_obj.get("external_references", []) if r.get("source_name") == "mitre-attack"),
-                None
+                None,
             )
 
         for obj in objects:
             if obj.get("type") == "relationship" and obj.get("relationship_type") == "detects":
                 src, tgt = obj.get("source_ref"), obj.get("target_ref")
+
                 # 1. Liens directs historiques
                 if src in dcs and tgt in techs:
                     ext_id = get_tech_ext_id(techs[tgt])
@@ -145,7 +166,7 @@ def build_bridge():
 
         top_artifact = agg_artifacts.most_common(1)[0][0] if agg_artifacts else "TO_DEFINE_ICS_ARTIFACT"
         top_detects = [item[0] for item in agg_detects.most_common(3)]
-        d3f_review = (top_artifact == "TO_DEFINE_ICS_ARTIFACT")
+        d3f_review = top_artifact == "TO_DEFINE_ICS_ARTIFACT"
 
         bridge_entries.append({
             "attck_data_component": dc_name,
@@ -155,10 +176,10 @@ def build_bridge():
             "d3fend_artifact_candidates": [a[0] for a in agg_artifacts.most_common(3)],
             "d3fend_detect": top_detects,
             "ocsf_class": ocsf_cls,
-            "needs_review": (ocsf_review or d3f_review)
+            "needs_review": (ocsf_review or d3f_review),
         })
 
-    output_path = os.path.join(os.path.dirname(__file__), "dc_bridge_draft.yaml")
+    output_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dc_bridge_draft.yaml")
     with open(output_path, "w", encoding="utf-8") as f:
         yaml.dump({"data_components_bridge": bridge_entries}, f, sort_keys=False, allow_unicode=True)
     print(f"Terminé : {output_path} généré ({len(bridge_entries)} Data Components)")
