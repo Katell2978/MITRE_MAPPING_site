@@ -857770,6 +857770,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2023-54427": {
+    "cveId": "CVE-2023-54427",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2023-54427",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "total"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-18T17:09:12.644588Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2023-54396": {
     "cveId": "CVE-2023-54396",
     "metrics": [

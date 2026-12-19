@@ -144832,6 +144832,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2025-71503": {
+    "cveId": "CVE-2025-71503",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-71503",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "poc"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-18T20:00:16.439556Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2025-71428": {
     "cveId": "CVE-2025-71428",
     "metrics": [
@@ -777930,6 +777959,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2025-01-29T14:19:33.564415Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2025-0258": {
+    "cveId": "CVE-2025-0258",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2025-0258",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-18T18:15:55.994628Z"
           }
         }
       }
