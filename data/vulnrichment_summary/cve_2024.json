@@ -215744,7 +215744,7 @@
             "role": "CISA Coordinator",
             "options": [
               {
-                "Exploitation": "poc"
+                "Exploitation": "none"
               },
               {
                 "Automatable": "yes"
@@ -215754,7 +215754,7 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2024-12-06T17:45:01.886756Z"
+            "timestamp": "2024-12-06T17:40:41.032870Z"
           }
         }
       }
@@ -412324,15 +412324,6 @@
             ],
             "version": "2.0.3",
             "timestamp": "2024-07-09T18:02:41.305061Z"
-          }
-        }
-      },
-      {
-        "other": {
-          "type": "kev",
-          "content": {
-            "dateAdded": "2026-12-16",
-            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2024-38474"
           }
         }
       }
@@ -672627,8 +672618,8 @@
           {
             "lang": "en",
             "type": "CWE",
-            "cweId": "CWE-94",
-            "description": "CWE-94 Improper Control of Generation of Code ('Code Injection')"
+            "cweId": "CWE-494",
+            "description": "CWE-494 Download of Code Without Integrity Check"
           }
         ]
       }
@@ -1339581,8 +1339572,8 @@
           {
             "lang": "en",
             "type": "CWE",
-            "cweId": "CWE-89",
-            "description": "CWE-89 Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+            "cweId": "CWE-22",
+            "description": "CWE-22 Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
           }
         ]
       }
