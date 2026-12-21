@@ -190,16 +190,15 @@
         </div>
     </section>
 
-
-    <!-- SECTION 3 : VISUALISATION DES CHEMINS D'ATTAQUE (CUMULÉS + POSITION UNITAIRE) -->
+    <!-- SECTION 3 : VISUALISATION DES CHEMINS D'ATTAQUE -->
     <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg" id="attackPathsSection">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
             <div>
                 <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                    🗺️ 3. Cartographie des Chemins d'Attaque de l'ECU (Vulns Cumulées &amp; Position Unitaire)
+                    🗺️ 3. Cartographie des Chemins d'Attaque de l'ECU (Attack Paths)
                 </h2>
                 <p class="text-xs text-slate-400">
-                    Analyse cumulée des vulnérabilités actives (hors neutralisés VEX) et repérage direct de la vulnérabilité unitaire dans les chemins d'attaque.
+                    Chemins actifs calculés sur les vulnérabilités non neutralisées par VEX (in triage, open, risk accepted et non renseignées).
                 </p>
             </div>
             <span id="attackPathSummaryBadge" class="text-xs px-3 py-1.5 rounded-lg font-mono border bg-slate-900 border-slate-700 text-slate-300">
@@ -207,121 +206,75 @@
             </span>
         </div>
 
-        <!-- Bandeau d'Analyse Cumulée + Position de la Vulnérabilité Unitaire -->
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-5">
-            <div id="cumulativePathAnalysisBox" class="p-3.5 rounded-xl border border-cyan-900/60 bg-slate-900/75 text-xs font-mono space-y-2">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
-                    <span class="font-bold text-cyan-300 uppercase tracking-wider text-[11px]">
-                        📈 Analyse des Vulnérabilités Cumulées (Audit SBOM)
-                    </span>
-                    <span id="cumChainStatusPill" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
-                        En attente
-                    </span>
-                </div>
-                <div id="cumPathAnalysisBody" class="text-slate-300 font-sans text-xs space-y-1.5">
-                    Lancez un scan SBOM ou chargez la démo pour analyser les chaînes d'attaque cumulées (RCE Root, RCE applicative + LPE locale).
-                </div>
-            </div>
-
-            <div id="unitPathPositionBox" class="p-3.5 rounded-xl border border-fuchsia-900/70 bg-fuchsia-950/15 text-xs font-mono space-y-2">
-                <div class="flex items-center justify-between border-b border-fuchsia-900/40 pb-1.5">
-                    <span class="font-bold text-fuchsia-300 uppercase tracking-wider text-[11px]">
-                        🔬 Position de la Vulnérabilité Unitaire dans l'Attack Path
-                    </span>
-                    <span id="unitPathBadge" class="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-700">
-                        Non analysée
-                    </span>
-                </div>
-                <div id="unitPathPositionBody" class="text-slate-300 font-sans text-xs space-y-1.5">
-                    Analysez une vulnérabilité dans la section 1 pour visualiser son panier unitaire et sa position dans les chemins d'attaque.
-                </div>
-            </div>
-        </div>
-
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div id="cardPathDirect" class="flow-step border-red-900/60 bg-red-950/20 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between pb-2 border-b border-red-900/40">
-                        <span class="text-xs font-bold text-red-400 flex items-center gap-1.5">
-                            ⚡ Chemin 1 : RCE Root Directe (1 Saut)
-                        </span>
-                        <span id="countPathDirect" class="text-xs font-mono px-2 py-0.5 rounded bg-red-900/60 text-red-200 border border-red-700 font-bold">0 vuln</span>
-                    </div>
-                    <div class="mt-3 space-y-2 text-xs">
-                        <div class="flex items-center gap-2 text-slate-300">
-                            <span class="w-6 h-6 rounded bg-slate-800 flex items-center justify-center font-bold text-red-400">1</span>
-                            <span><b>Entrée :</b> Trame réseau / cellulaire (LTE, Wi-Fi)</span>
-                        </div>
-                        <div class="text-center text-red-400/80 font-mono text-[10px]">▼ Trame malveillante vers service écoutant en Root</div>
-                        <div class="flex items-center gap-2 text-slate-300">
-                            <span class="w-6 h-6 rounded bg-red-900/50 flex items-center justify-center font-bold text-red-300">2</span>
-                            <span><b>Cible :</b> Service Root (dnsmasq, busybox, kernel, modem)</span>
-                        </div>
-                        <div class="p-2.5 rounded bg-red-950/50 border border-red-800 text-[11px] text-red-200">
-                            <b>Impact TARA :</b> Contrôle direct et instantané du bus CAN, modem et mémoire physique.
-                            <div class="mt-1 text-[10px] text-red-300/80 font-mono">Paniers associés : 🔥 1A (KEV) / 💀 1B (PoC)</div>
-                        </div>
-                    </div>
+            <div id="cardPathDirect" class="flow-step border-red-900/60 bg-red-950/20">
+                <div class="flex items-center justify-between pb-2 border-b border-red-900/40">
+                    <span class="text-xs font-bold text-red-400 flex items-center gap-1.5">
+                        ⚡ Chemin 1 : RCE Root Directe (1 Saut)
+                    </span>
+                    <span id="countPathDirect" class="text-xs font-mono px-2 py-0.5 rounded bg-red-900/60 text-red-200 border border-red-700 font-bold">0 vuln</span>
                 </div>
-                <div id="unitPosDirect" class="mt-3 pt-2 border-t border-red-900/40 text-[10px] font-mono text-slate-400">
-                    Vuln unitaire : aucune sur ce chemin
+                <div class="mt-3 space-y-2 text-xs">
+                    <div class="flex items-center gap-2 text-slate-300">
+                        <span class="w-6 h-6 rounded bg-slate-800 flex items-center justify-center font-bold text-red-400">1</span>
+                        <span><b>Entrée :</b> Trame réseau / cellulaire (LTE, Wi-Fi)</span>
+                    </div>
+                    <div class="text-center text-red-400/80 font-mono text-[10px]">▼ Trame malveillante vers service écoutant en Root</div>
+                    <div class="flex items-center gap-2 text-slate-300">
+                        <span class="w-6 h-6 rounded bg-red-900/50 flex items-center justify-center font-bold text-red-300">2</span>
+                        <span><b>Cible :</b> Service Root (dnsmasq, busybox, kernel, modem)</span>
+                    </div>
+                    <div class="p-2.5 rounded bg-red-950/50 border border-red-800 text-[11px] text-red-200">
+                        <b>Impact TARA :</b> Contrôle direct et instantané du bus CAN, modem et mémoire physique.
+                        <div class="mt-1 text-[10px] text-red-300/80 font-mono">Paniers associés : 🔥 1A (KEV) / 💀 1B (PoC)</div>
+                    </div>
                 </div>
             </div>
 
-            <div id="cardPathChain" class="flow-step border-orange-900/60 bg-orange-950/20 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between pb-2 border-b border-orange-900/40">
-                        <span class="text-xs font-bold text-orange-400 flex items-center gap-1.5">
-                            🔗 Chemin 2 : Chaîne Pivot (RCE + LPE - 2 Sauts)
-                        </span>
-                        <span id="countPathChain" class="text-xs font-mono px-2 py-0.5 rounded bg-orange-900/60 text-orange-200 border border-orange-700 font-bold">0 vuln</span>
-                    </div>
-                    <div class="mt-3 space-y-2 text-xs">
-                        <div class="flex items-center gap-2 text-slate-300">
-                            <span class="w-6 h-6 rounded bg-slate-800 flex items-center justify-center font-bold text-orange-400">1</span>
-                            <span><b>Saut 1 (RCE) :</b> Compromission applicative (UID restreint)</span>
-                        </div>
-                        <div class="text-center text-orange-400/80 font-mono text-[10px]">▼ Pivot vers élévation de privilèges locale</div>
-                        <div class="flex items-center gap-2 text-slate-300">
-                            <span class="w-6 h-6 rounded bg-orange-900/50 flex items-center justify-center font-bold text-orange-300">2</span>
-                            <span><b>Saut 2 (LPE) :</b> Exploit noyau local (UID 0 Root)</span>
-                        </div>
-                        <div class="p-2.5 rounded bg-orange-950/50 border border-orange-800 text-[11px] text-orange-200">
-                            <b>Impact TARA :</b> Escalade complète vers le bus CAN après séquence de pivotement.
-                            <div class="mt-1 text-[10px] text-orange-300/80 font-mono">Paniers associés : ⚡ 2A (KEV) / 🔗 2B (PoC)</div>
-                        </div>
-                    </div>
+            <div id="cardPathChain" class="flow-step border-orange-900/60 bg-orange-950/20">
+                <div class="flex items-center justify-between pb-2 border-b border-orange-900/40">
+                    <span class="text-xs font-bold text-orange-400 flex items-center gap-1.5">
+                        🔗 Chemin 2 : Chaîne Pivot (RCE + LPE - 2 Sauts)
+                    </span>
+                    <span id="countPathChain" class="text-xs font-mono px-2 py-0.5 rounded bg-orange-900/60 text-orange-200 border border-orange-700 font-bold">0 vuln</span>
                 </div>
-                <div id="unitPosChain" class="mt-3 pt-2 border-t border-orange-900/40 text-[10px] font-mono text-slate-400">
-                    Vuln unitaire : aucune sur ce chemin
+                <div class="mt-3 space-y-2 text-xs">
+                    <div class="flex items-center gap-2 text-slate-300">
+                        <span class="w-6 h-6 rounded bg-slate-800 flex items-center justify-center font-bold text-orange-400">1</span>
+                        <span><b>Saut 1 (RCE) :</b> Compromission applicative (UID restreint)</span>
+                    </div>
+                    <div class="text-center text-orange-400/80 font-mono text-[10px]">▼ Pivot vers élévation de privilèges locale</div>
+                    <div class="flex items-center gap-2 text-slate-300">
+                        <span class="w-6 h-6 rounded bg-orange-900/50 flex items-center justify-center font-bold text-orange-300">2</span>
+                        <span><b>Saut 2 (LPE) :</b> Exploit noyau local (UID 0 Root)</span>
+                    </div>
+                    <div class="p-2.5 rounded bg-orange-950/50 border border-orange-800 text-[11px] text-orange-200">
+                        <b>Impact TARA :</b> Escalade complète vers le bus CAN après séquence de pivotement.
+                        <div class="mt-1 text-[10px] text-orange-300/80 font-mono">Paniers associés : ⚡ 2A (KEV) / 🔗 2B (PoC)</div>
+                    </div>
                 </div>
             </div>
 
-            <div id="cardPathIsolated" class="flow-step border-slate-700 bg-slate-900/30 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between pb-2 border-b border-slate-800">
-                        <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                            🛑 Chemin 3 : Primitives Bloquées &amp; VEX
-                        </span>
-                        <span id="countPathIsolated" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-bold">0 vuln</span>
-                    </div>
-                    <div class="mt-3 space-y-2 text-xs">
-                        <div class="p-2 rounded bg-amber-950/30 border border-amber-800/50 text-[11px] text-amber-200">
-                            <b>🎯 Primitive Isolée (Panier 3 → Dismiss) :</b>
-                            <div class="text-[10px] text-slate-300 mt-0.5">RCE ou LPE orpheline sans maillon complémentaire.</div>
-                        </div>
-                        <div class="p-2 rounded bg-slate-800/60 border border-slate-700 text-[11px] text-slate-300">
-                            <b>🛡️ Menaces Latentes (Panier 4 → Dismiss) :</b>
-                            <div class="text-[10px] text-slate-400 mt-0.5">DoS, fuite d'informations ou vulnérabilités sans preuve d'exploit.</div>
-                        </div>
-                        <div class="p-2 rounded bg-purple-950/40 border border-purple-800/60 text-[11px] text-purple-200">
-                            <b>🛡️ VEX Neutralisés :</b>
-                            <div class="text-[10px] text-purple-300 mt-0.5">non-applicable, fixed &amp; false-positive écartés des paniers.</div>
-                        </div>
-                    </div>
+            <div id="cardPathIsolated" class="flow-step border-slate-700 bg-slate-900/30">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                        🛑 Chemin 3 : Primitives Bloquées &amp; VEX
+                    </span>
+                    <span id="countPathIsolated" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-bold">0 vuln</span>
                 </div>
-                <div id="unitPosIsolated" class="mt-3 pt-2 border-t border-slate-800 text-[10px] font-mono text-slate-400">
-                    Vuln unitaire : aucune sur ce chemin
+                <div class="mt-3 space-y-2 text-xs">
+                    <div class="p-2 rounded bg-amber-950/30 border border-amber-800/50 text-[11px] text-amber-200">
+                        <b>🎯 Primitive Isolée (Panier 3 → Dismiss) :</b>
+                        <div class="text-[10px] text-slate-300 mt-0.5">RCE ou LPE orpheline sans maillon complémentaire.</div>
+                    </div>
+                    <div class="p-2 rounded bg-slate-800/60 border border-slate-700 text-[11px] text-slate-300">
+                        <b>🛡️ Menaces Latentes (Panier 4 → Dismiss) :</b>
+                        <div class="text-[10px] text-slate-400 mt-0.5">DoS, fuite d'informations ou vulnérabilités sans preuve d'exploit.</div>
+                    </div>
+                    <div class="p-2 rounded bg-purple-950/40 border border-purple-800/60 text-[11px] text-purple-200">
+                        <b>🛡️ VEX Neutralisés :</b>
+                        <div class="text-[10px] text-purple-300 mt-0.5">non-applicable, fixed &amp; false-positive écartés des paniers.</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -332,7 +285,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
             <div>
                 <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                    🎯 4. Grille d'Exploitation : Répartition dans les 6 Paniers (Audit Cumulé)
+                    🎯 4. Grille d'Exploitation : Répartition dans les 6 Paniers
                 </h2>
                 <p class="text-xs text-slate-400">
                     Paniers 1A/1B/2A/2B : SSVC personnalisé (<code>Vuln Analysis required</code> ou <code>Track</code>). Paniers 3 et 4 : décision SSVC = <code>Dismiss</code>.
@@ -342,7 +295,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 font-mono">
-            
+            <div class="bg-red-950/40 border border-red-600 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-red-950/70 transition shadow-lg shadow-red-950/20" onclick="filterByBasket('P1A')">
                 <div>
                     <span class="text-[10px] font-black text-red-400 uppercase tracking-wider flex items-center gap-1">🔥 Panier 1A</span>
                     <span class="text-xs font-bold text-white block mt-1">RCE Root Direct (KEV)</span>
@@ -353,7 +306,7 @@
                     <span class="text-[10px] text-red-300 font-sans">1 saut</span>
                 </div>
             </div>
-            
+            <div class="bg-red-950/25 border border-red-800/80 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-red-950/50 transition" onclick="filterByBasket('P1B')">
                 <div>
                     <span class="text-[10px] font-bold text-red-300 uppercase tracking-wider flex items-center gap-1">💀 Panier 1B</span>
                     <span class="text-xs font-bold text-slate-100 block mt-1">RCE Root Direct (PoC)</span>
@@ -364,7 +317,7 @@
                     <span class="text-[10px] text-red-300/80 font-sans">1 saut</span>
                 </div>
             </div>
-            
+            <div class="bg-orange-950/40 border border-orange-600 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-orange-950/70 transition" onclick="filterByBasket('P2A')">
                 <div>
                     <span class="text-[10px] font-black text-orange-400 uppercase tracking-wider flex items-center gap-1">⚡ Panier 2A</span>
                     <span class="text-xs font-bold text-white block mt-1">RCE + LPE (avec KEV)</span>
@@ -375,7 +328,7 @@
                     <span class="text-[10px] text-orange-300 font-sans">2 sauts</span>
                 </div>
             </div>
-            
+            <div class="bg-orange-950/20 border border-orange-800/80 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-orange-950/40 transition" onclick="filterByBasket('P2B')">
                 <div>
                     <span class="text-[10px] font-bold text-orange-300 uppercase tracking-wider flex items-center gap-1">🔗 Panier 2B</span>
                     <span class="text-xs font-bold text-slate-100 block mt-1">RCE + LPE (avec PoC)</span>
@@ -386,7 +339,7 @@
                     <span class="text-[10px] text-orange-300/80 font-sans">2 sauts</span>
                 </div>
             </div>
-            
+            <div class="bg-amber-950/30 border border-amber-600/60 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-amber-950/50 transition" onclick="filterByBasket('P3')">
                 <div>
                     <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1">🎯 Panier 3</span>
                     <span class="text-xs font-bold text-white block mt-1">Primitive Isolée</span>
@@ -397,7 +350,7 @@
                     <span class="text-[10px] text-amber-300 font-sans">Dismiss</span>
                 </div>
             </div>
-            
+            <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-slate-900/80 transition" onclick="filterByBasket('P4')">
                 <div>
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">🛡️ Panier 4</span>
                     <span class="text-xs font-bold text-slate-200 block mt-1 leading-tight">Menaces Latentes</span>
@@ -416,19 +369,13 @@
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
             <div>
                 <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                    📊 5. Grille de Cotation - Attack Feasibility Rating (Cumul + Vuln Unitaire)
+                    📊 5. Grille de Cotation - Attack Feasibility Rating
                 </h2>
                 <p class="text-xs text-slate-400">
-                    Distribution cumulée des vulnérabilités actives (hors non-applicable, fixed &amp; false-positive) avec repérage de la vulnérabilité unitaire (<span class="text-fuchsia-300 font-mono">🔬 Unitaire</span>).
+                    Distribution des vulnérabilités actives (hors non-applicable, fixed &amp; false-positive) sur les 5 paramètres ISO/SAE 21434.
                 </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <div id="unitAfrBadge" class="p-2.5 rounded-lg border font-mono text-xs flex items-center gap-2 bg-fuchsia-950/30 border-fuchsia-800/70 text-fuchsia-200">
-                    <span class="text-fuchsia-300 font-bold">🔬 Unitaire AFR :</span>
-                    <span class="text-slate-400">Aucune vuln unitaire</span>
-                </div>
-                <div id="worstCaseAfrBadge" class="p-2.5 rounded-lg border font-mono text-xs flex items-center gap-2"></div>
-            </div>
+            <div id="worstCaseAfrBadge" class="p-2.5 rounded-lg border font-mono text-xs flex items-center gap-2"></div>
         </div>
 
         <div class="overflow-x-auto custom-scrollbar border border-brand-border rounded-lg">
@@ -533,9 +480,9 @@
             </div>
 
             <div class="w-full bg-slate-900 rounded-full h-2 flex overflow-hidden border border-slate-800 mt-2">
-                </div>
-                </div>
-                </div>
+                <div id="barVulnAnalysis" class="bg-red-500 h-full transition-all duration-300" style="width: 0%"></div>
+                <div id="barTrack"        class="bg-blue-500 h-full transition-all duration-300" style="width: 0%"></div>
+                <div id="barDismiss"      class="bg-slate-500 h-full transition-all duration-300" style="width: 0%"></div>
             </div>
         </div>
     </section>
@@ -554,11 +501,12 @@
 
             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <label class="inline-flex items-center gap-1.5 bg-purple-950/50 border border-purple-800/80 px-2.5 py-2 rounded-lg text-[11px] text-purple-200 cursor-pointer select-none">
-                    
+                    <input type="checkbox" id="excludeNeutralizedListCheckbox" class="rounded accent-purple-500" checked>
                     <span>Exclure non-applicable, fixed &amp; false-positive</span>
                 </label>
 
-                
+                <input id="tableSearch" type="text" placeholder="🔍 Filtrer CVE, CPE, CWE, VEX..."
+                       class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 font-mono outline-none focus:border-brand-blue w-full sm:w-44">
 
                 <select id="filterVexState" class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 outline-none focus:border-brand-blue">
                     <option value="ALL">Tous Statuts VEX</option>
@@ -620,9 +568,8 @@
                     </tr>
                 </tbody>
             </table>
-        </div>
 
-        <!-- Barre de pagination du tableau (évite le gel du DOM quand > 100 CVE) -->
+    <!-- Barre de pagination du tableau (évite le gel du DOM quand > 100 CVE) -->
         <div id="tablePagination" class="hidden mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
             <span id="tablePageInfo"></span>
             <div class="flex items-center gap-2">
@@ -631,7 +578,6 @@
             </div>
         </div>
     </section>
-
 </main>
 
 <!-- MODAL CONFIGURATION SERVICES ROOT -->
@@ -641,7 +587,7 @@
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
                 ⚙️ Configuration de la Liste Rouge des Services Root Réseau
             </h3>
-            &times;
+            <button onclick="toggleRootModal()" class="text-slate-400 hover:text-white">&times;</button>
         </div>
         <p class="text-xs text-slate-400">
             Composants tournant avec privilèges Root (UID 0) et écoutant sur les interfaces réseau / bus / IPC.
@@ -651,16 +597,16 @@
             <textarea id="rootServicesInput" rows="7" class="w-full bg-brand-dark border border-brand-border rounded-lg p-2.5 text-xs font-mono text-cyan-300 focus:outline-none focus:border-brand-blue custom-scrollbar"></textarea>
         </div>
         <div class="flex justify-between items-center pt-2">
-            
+            <button onclick="resetRootServices()" class="text-xs text-slate-400 hover:text-white underline">
                 Rétablir valeurs usine
-            
+            </button>
             <div class="flex gap-2">
-                
+                <button onclick="toggleRootModal()" class="bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 px-3 py-2 rounded-lg">
                     Annuler
-                
-                
+                </button>
+                <button onclick="saveRootServices()" class="bg-brand-blue hover:bg-cyan-400 text-slate-900 font-bold text-xs px-4 py-2 rounded-lg">
                     Enregistrer &amp; Recalculer
-                
+                </button>
             </div>
         </div>
     </div>
@@ -668,9 +614,11 @@
 
 <footer class="mt-8 border-t border-brand-border pt-6 pb-8 text-xs text-slate-400">
     <div class="text-center text-[11px] text-slate-500 font-mono">
-        OOAC ECU Vulnerabilities &amp; Attack Path Analyzer V4 • SBOM + VEX + CISA Vulnrichment • Panier Unitaire &amp; Analyse Cumulée • ISO/SAE 21434 TARA Engine
+        OOAC ECU Vulnerabilities &amp; Attack Path Analyzer V5.9 • SBOM + VEX + CISA Vulnrichment • Custom SSVC • ISO/SAE 21434 TARA Engine
     </div>
 </footer>
+
+
 <script>
     const $ = id => document.getElementById(id);
     const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({
