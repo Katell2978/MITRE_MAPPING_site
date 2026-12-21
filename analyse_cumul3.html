@@ -1,13 +1,28 @@
 <!doctype html>
+<!-- Version du 21/12/2026 : corrections
+        1-suprression limite à 2000 mais délai raccourci pour les appel NVD encore a verifier
+            Gestion des tentatives (NVD_MAX_ATTEMPTS) et du throttling (nvdThrottle()) page par page.
+            Passage du cache localStorage de nvdCacheV3 à nvdCacheV4 afin d'invalider automatiquement les anciens résultats tronqués à 2 000 CVE.
+            Optimisation de la boucle de corrélation CISA/VEX dans runAudit() (yield UI toutes les 50 CVE au lieu d'un setTimeout(..., 25) sur chaque CVE, 
+            ce qui évite ~2 min 20 d'attente artificielle pour 5 500 CVE).
+
+        2- Reduction faux-positif sur running on/with
+        Dans les anciennes fiches NVD, les environnements d'exécution (« Running on/with ») sont modélisés par des nœuds cpeMatch avec "vulnerable":  false.
+        L'appel ?cpeName=... sans filtre renvoie toutes les CVE où le CPE apparaît dans configurations, même s'il n'est pas le composant vulnérable.
+        Corrections apportées : Ajout du paramètre officiel NVD &isVulnerable dans l'URL de requête (?cpeName=...&isVulnerable), 
+        qui demande à la NVD de ne retourner que les CVE où ce CPE est marqué vulnerable: true.
+        Ajout d'un contrôle (isCpeActuallyVulnerableInCve()) qui inspecte cve.configurations : si le couple vendor:product n'apparaît que dans 
+        cpeMatch avec vulnerable === false (et non dans un nœud negate: true), la CVE est écartée comme faux positif.
+      -->
 <html lang="fr" class="dark">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    
     <title>Vuln Cumulative analysis : SBOM / VEX / CVE Corrélateur V4</title>
 
     <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
+    
+    
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -19,10 +34,10 @@
                 }
             }
         }
-    </script>
+    
 
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+    
+        @import url('hxxps://fonts[.]googleapis[.]com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
         body { background-color: #0d1117; color: #c9d1d9; font-family: 'Inter', sans-serif; }
         code, kbd, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
         .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -39,7 +54,7 @@
         .tara-cell-unit { box-shadow: inset 0 0 0 1.5px rgba(232, 121, 249, 0.85), 0 0 12px rgba(217, 70, 239, 0.22); background-color: rgba(112, 26, 117, 0.22) !important; }
         .flow-step { background: #161b22; border: 1px solid #30363d; border-radius: 0.75rem; padding: 1rem; transition: all 0.2s ease; }
         .flow-step:hover { border-color: #79EBFF; transform: translateY(-2px); }
-    </style>
+    
 </head>
 <body class="min-h-screen flex flex-col p-4 md:p-6 text-slate-200">
 
@@ -65,7 +80,7 @@
                     <span class="text-slate-400 text-[10px]">non-applicable, fixed, false-positive</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="vexFilterToggle" class="sr-only peer" checked>
+                    
                     <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
                 </label>
             </div>
@@ -89,14 +104,14 @@
                     <span class="text-slate-400 text-[10px]">SSVC Personnalisé</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="peToggle" class="sr-only peer" checked>
+                    
                     <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
                 </label>
             </div>
 
-            <button onclick="toggleRootModal()" class="bg-slate-800 hover:bg-slate-700 border border-brand-border text-slate-300 font-semibold text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+            
                 ⚙️ Liste Rouge Root
-            </button>
+            
         </div>
     </div>
 </header>
@@ -121,23 +136,17 @@
 
         <div class="flex flex-wrap items-center gap-3">
             <div class="flex-grow min-w-[240px]">
-                <input id="unitCveInput" type="text"
-                       class="w-full bg-brand-dark border border-brand-border text-slate-100 text-sm rounded-lg p-2.5 font-mono focus:ring-1 focus:ring-brand-blue focus:border-brand-blue outline-none"
-                       value="CVE-2017-14491"
-                       placeholder="Ex: CVE-2017-14491, CVE-2021-3493, CVE-2016-2148...">
+                
             </div>
             <div class="flex-grow min-w-[280px]">
-                <input id="unitCpeInput" type="text"
-                       class="w-full bg-brand-dark border border-brand-border text-slate-100 text-sm rounded-lg p-2.5 font-mono focus:ring-1 focus:ring-brand-blue focus:border-brand-blue outline-none"
-                       value="cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*"
-                       placeholder="CPE cible (ex: dnsmasq, linux_kernel, busybox...)">
+                
             </div>
-            <button id="btnAnalyzeUnit" class="bg-cyan-700 hover:bg-cyan-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition flex items-center gap-2 shadow-lg shadow-cyan-950/40">
+            
                 ⚡ Analyser &amp; Diagnostiquer
-            </button>
-            <button id="btnInjectUnit" class="bg-indigo-700 hover:bg-indigo-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2 shadow-lg shadow-indigo-950/40">
+            
+            
                 ➕ Injecter dans l'Audit Global
-            </button>
+            
         </div>
 
         <div id="unitResultCard" class="hidden mt-4 p-4 rounded-xl border border-brand-border bg-slate-900/90 text-xs font-mono space-y-3"></div>
@@ -165,32 +174,32 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-            <input type="file" id="sbomFileImport" class="hidden" accept=".json,.xml,.cdx.json,.spdx.json">
-            <input type="file" id="vexFileImport" class="hidden" accept=".json,.openvex.json,.cdx.json">
+            
+            
 
-            <button onclick="document.getElementById('sbomFileImport').click()" class="bg-cyan-700 hover:bg-cyan-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition flex items-center gap-2 shadow-lg shadow-cyan-950/30">
+            
                 📄 1. Charger SBOM
-            </button>
+            
 
-            <button onclick="document.getElementById('vexFileImport').click()" class="bg-purple-700 hover:bg-purple-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition flex items-center gap-2 shadow-lg shadow-purple-950/30">
+            
                 🛡️ 2. Charger Fichier VEX (Optionnel)
-            </button>
+            
 
-            <button id="btnRunFile" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2 shadow-lg shadow-amber-950/30">
+            
                 🚀 3. Scanner SBOM &amp; Vérifier VEX
-            </button>
+            
 
-            <button id="btnDownloadTemplate" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-brand-border font-semibold text-sm px-3.5 py-2.5 rounded-lg transition">
+            
                 📥 Template SBOM &amp; VEX
-            </button>
+            
 
-            <button id="btnLoadSampleSbom" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-800/60 font-semibold text-sm px-3.5 py-2.5 rounded-lg transition flex items-center gap-1.5">
+            
                 🧪 Démo SBOM + VEX
-            </button>
+            
 
-            <button id="btnExportJSON" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2">
+            
                 💾 Exporter l'Audit (JSON)
-            </button>
+            
         </div>
 
         <div id="fileStatus" class="mt-3 p-3 rounded-lg text-xs font-mono hidden"></div>
@@ -357,7 +366,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 font-mono">
-            <div class="bg-red-950/40 border border-red-600 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-red-950/70 transition shadow-lg shadow-red-950/20" onclick="filterByBasket('P1A')">
+            
                 <div>
                     <span class="text-[10px] font-black text-red-400 uppercase tracking-wider flex items-center gap-1">🔥 Panier 1A</span>
                     <span class="text-xs font-bold text-white block mt-1">RCE Root Direct (KEV)</span>
@@ -368,7 +377,7 @@
                     <span class="text-[10px] text-red-300 font-sans">1 saut</span>
                 </div>
             </div>
-            <div class="bg-red-950/25 border border-red-800/80 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-red-950/50 transition" onclick="filterByBasket('P1B')">
+            
                 <div>
                     <span class="text-[10px] font-bold text-red-300 uppercase tracking-wider flex items-center gap-1">💀 Panier 1B</span>
                     <span class="text-xs font-bold text-slate-100 block mt-1">RCE Root Direct (PoC)</span>
@@ -379,7 +388,7 @@
                     <span class="text-[10px] text-red-300/80 font-sans">1 saut</span>
                 </div>
             </div>
-            <div class="bg-orange-950/40 border border-orange-600 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-orange-950/70 transition" onclick="filterByBasket('P2A')">
+            
                 <div>
                     <span class="text-[10px] font-black text-orange-400 uppercase tracking-wider flex items-center gap-1">⚡ Panier 2A</span>
                     <span class="text-xs font-bold text-white block mt-1">RCE + LPE (avec KEV)</span>
@@ -390,7 +399,7 @@
                     <span class="text-[10px] text-orange-300 font-sans">2 sauts</span>
                 </div>
             </div>
-            <div class="bg-orange-950/20 border border-orange-800/80 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-orange-950/40 transition" onclick="filterByBasket('P2B')">
+            
                 <div>
                     <span class="text-[10px] font-bold text-orange-300 uppercase tracking-wider flex items-center gap-1">🔗 Panier 2B</span>
                     <span class="text-xs font-bold text-slate-100 block mt-1">RCE + LPE (avec PoC)</span>
@@ -401,7 +410,7 @@
                     <span class="text-[10px] text-orange-300/80 font-sans">2 sauts</span>
                 </div>
             </div>
-            <div class="bg-amber-950/30 border border-amber-600/60 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-amber-950/50 transition" onclick="filterByBasket('P3')">
+            
                 <div>
                     <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1">🎯 Panier 3</span>
                     <span class="text-xs font-bold text-white block mt-1">Primitive Isolée</span>
@@ -412,7 +421,7 @@
                     <span class="text-[10px] text-amber-300 font-sans">Dismiss</span>
                 </div>
             </div>
-            <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-slate-900/80 transition" onclick="filterByBasket('P4')">
+            
                 <div>
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">🛡️ Panier 4</span>
                     <span class="text-xs font-bold text-slate-200 block mt-1 leading-tight">Menaces Latentes</span>
@@ -548,9 +557,9 @@
             </div>
 
             <div class="w-full bg-slate-900 rounded-full h-2 flex overflow-hidden border border-slate-800 mt-2">
-                <div id="barVulnAnalysis" class="bg-red-500 h-full transition-all duration-300" style="width: 0%"></div>
-                <div id="barTrack"        class="bg-blue-500 h-full transition-all duration-300" style="width: 0%"></div>
-                <div id="barDismiss"      class="bg-slate-500 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                </div>
+                </div>
             </div>
         </div>
     </section>
@@ -569,12 +578,11 @@
 
             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <label class="inline-flex items-center gap-1.5 bg-purple-950/50 border border-purple-800/80 px-2.5 py-2 rounded-lg text-[11px] text-purple-200 cursor-pointer select-none">
-                    <input type="checkbox" id="excludeNeutralizedListCheckbox" class="rounded accent-purple-500" checked>
+                    
                     <span>Exclure non-applicable, fixed &amp; false-positive</span>
                 </label>
 
-                <input id="tableSearch" type="text" placeholder="🔍 Filtrer CVE, CPE, CWE, VEX..."
-                       class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 font-mono outline-none focus:border-brand-blue w-full sm:w-44">
+                
 
                 <select id="filterVexState" class="bg-brand-dark border border-brand-border text-xs text-slate-200 rounded-lg p-2 outline-none focus:border-brand-blue">
                     <option value="ALL">Tous Statuts VEX</option>
@@ -648,7 +656,7 @@
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
                 ⚙️ Configuration de la Liste Rouge des Services Root Réseau
             </h3>
-            <button onclick="toggleRootModal()" class="text-slate-400 hover:text-white">&times;</button>
+            &times;
         </div>
         <p class="text-xs text-slate-400">
             Composants tournant avec privilèges Root (UID 0) et écoutant sur les interfaces réseau / bus / IPC.
@@ -658,16 +666,16 @@
             <textarea id="rootServicesInput" rows="7" class="w-full bg-brand-dark border border-brand-border rounded-lg p-2.5 text-xs font-mono text-cyan-300 focus:outline-none focus:border-brand-blue custom-scrollbar"></textarea>
         </div>
         <div class="flex justify-between items-center pt-2">
-            <button onclick="resetRootServices()" class="text-xs text-slate-400 hover:text-white underline">
+            
                 Rétablir valeurs usine
-            </button>
+            
             <div class="flex gap-2">
-                <button onclick="toggleRootModal()" class="bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 px-3 py-2 rounded-lg">
+                
                     Annuler
-                </button>
-                <button onclick="saveRootServices()" class="bg-brand-blue hover:bg-cyan-400 text-slate-900 font-bold text-xs px-4 py-2 rounded-lg">
+                
+                
                     Enregistrer &amp; Recalculer
-                </button>
+                
             </div>
         </div>
     </div>
@@ -679,7 +687,7 @@
     </div>
 </footer>
 
-<script>
+
     const $ = id => document.getElementById(id);
     const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -730,8 +738,8 @@
     ];
 
     const KEV_SOURCES = [
-        'https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json',
-        'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
+        'hxxps://raw[.]githubusercontent[.]com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json',
+        'hxxps://www[.]cisa[.]gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
     ];
 
     function setKevBadge(kind, text) {
@@ -1524,10 +1532,15 @@
         return p.join(':');
     }
 
-    const NVD_GAP_MS = 6500;
-    const NVD_BACKOFF_MS = 35000;
-    const NVD_MAX_ATTEMPTS = 3;
-    const NVD_CACHE_KEY = 'nvdCacheV3';
+    // =========================================================================
+    // CONFIGURATION & CACHE NVD API v2.0
+    // =========================================================================
+    const NVD_GAP_MS = 6500;                   // Délai minimal entre requêtes (sans clé API : 5 req / 30s)
+    const NVD_BACKOFF_MS = 35000;              // Pause en cas de HTTP 429 / erreur transitoire
+    const NVD_MAX_ATTEMPTS = 3;                // Nombre max d'essais par page NVD
+    const NVD_PAGE_SIZE = 2000;                // Taille max autorisée par l'API NVD v2.0 (resultsPerPage)
+    // Passage en V4 pour invalider les anciens caches tronqués à 2000 CVE ou contenant des faux positifs "Running on/with"
+    const NVD_CACHE_KEY = 'nvdCacheV4';
     const NVD_CACHE_TTL_MS = 7 * 24 * 3600 * 1000;
     let nvdCache = {};
     let nvdNextSlot = 0;
@@ -1580,6 +1593,65 @@
         }
     }
 
+    /**
+     * Vérifie côté client que le CPE ciblé apparaît bien comme composant vulnérable (vulnerable: true)
+     * dans les configurations NVD de la CVE, et pas uniquement en tant que plateforme "Running on/with"
+     * (ex: CVE-2003-1332 sur Samba avec "Running on/with linux_kernel" où linux_kernel a vulnerable: false).
+     */
+    function isCpeActuallyVulnerableInCve(cve, targetCpe) {
+        const configs = cve?.configurations;
+        if (!Array.isArray(configs) || configs.length === 0) {
+            // Pas de bloc configurations exploitable : on fait confiance au filtre serveur &isVulnerable
+            return true;
+        }
+
+        const tParts = String(targetCpe || '').split(/(?<!\\):/);
+        const targetVendor = (tParts[3] || '').toLowerCase();
+        const targetProduct = (tParts[4] || '').toLowerCase();
+        if (!targetVendor || !targetProduct || targetVendor === '*' || targetProduct === '*') {
+            return true;
+        }
+
+        let foundVulnerableMatch = false;
+        let foundNonVulnerableMatch = false;
+
+        const inspectNodes = (nodes) => {
+            if (!Array.isArray(nodes)) return;
+            for (const node of nodes) {
+                // On ignore les nœuds explicitement inversés (negate: true)
+                if (!node || node.negate === true) continue;
+                const matches = Array.isArray(node.cpeMatch) ? node.cpeMatch : [];
+                for (const m of matches) {
+                    const cParts = String(m?.criteria || '').split(/(?<!\\):/);
+                    if (cParts.length < 5) continue;
+                    const cVendor = cParts[3].toLowerCase();
+                    const cProduct = cParts[4].toLowerCase();
+                    const vendorMatch = (cVendor === targetVendor || cVendor === '*');
+                    const productMatch = (cProduct === targetProduct || cProduct === '*');
+                    if (vendorMatch && productMatch) {
+                        if (m.vulnerable === false) {
+                            foundNonVulnerableMatch = true;
+                        } else {
+                            // vulnerable === true (ou non renseigné)
+                            foundVulnerableMatch = true;
+                        }
+                    }
+                }
+                if (Array.isArray(node.nodes)) inspectNodes(node.nodes);
+            }
+        };
+
+        for (const cfg of configs) {
+            inspectNodes(cfg?.nodes);
+        }
+
+        // Si le produit n'apparaît QUE dans des clauses "Running on/with" (vulnerable: false), on l'écarte
+        if (!foundVulnerableMatch && foundNonVulnerableMatch) {
+            return false;
+        }
+        return true;
+    }
+
     function parseNvdVulnerability(v) {
         const cve = v.cve;
         const picked = pickNvdCvss(cve.metrics);
@@ -1599,7 +1671,7 @@
 
     async function nvdLookupByCve(cveId) {
         await nvdThrottle();
-        const url = `https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=${encodeURIComponent(cveId)}`;
+        const url = `hxxps://services[.]nvd[.]nist[.]gov/rest/json/cves/2.0?cveId=${encodeURIComponent(cveId)}`;
         const { status, data } = await nvdFetchOnce(url);
         if (status === 200 && data?.vulnerabilities?.length) {
             return parseNvdVulnerability(data.vulnerabilities[0]);
@@ -1607,34 +1679,84 @@
         return null;
     }
 
+    /**
+     * Interroge l'API NVD v2.0 pour un CPE donné en gérant :
+     *  1. Le filtre "&isVulnerable" (exclut les faux positifs "Running on/with" côté serveur NVD).
+     *  2. La pagination complète via "startIndex" et "resultsPerPage=2000" (évite le plafond à 2000 CVE).
+     *  3. La vérification côté client isCpeActuallyVulnerableInCve() en défense en profondeur.
+     */
     async function nvdLookup(q, threshold) {
-        for (let attempt = 1; attempt <= NVD_MAX_ATTEMPTS; attempt++) {
-            await nvdThrottle();
-            $("statusUpdate").textContent = `Scan NVD : ${q}` + (attempt > 1 ? ` (essai ${attempt}/${NVD_MAX_ATTEMPTS})` : '');
-            const url = `https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(q)}`;
-            const { status, data } = await nvdFetchOnce(url);
+        const allItems = [];
+        let startIndex = 0;
+        let totalResults = Infinity;
+        let anyVulnsFromNvd = false;
 
-            if (status === 200 && data) {
-                const items = [];
-                for (const v of (data.vulnerabilities || [])) {
-                    const parsed = parseNvdVulnerability(v);
-                    if (parsed.score < threshold) continue;
-                    items.push(parsed);
+        while (startIndex < totalResults) {
+            let pageData = null;
+            let pageStatus = 0;
+
+            // Boucle de tentatives pour la page courante (startIndex)
+            for (let attempt = 1; attempt <= NVD_MAX_ATTEMPTS; attempt++) {
+                await nvdThrottle();
+                const progressLabel = totalResults < Infinity
+                    ? `${startIndex}/${totalResults} CVE`
+                    : `page ${Math.floor(startIndex / NVD_PAGE_SIZE) + 1}`;
+                $("statusUpdate").textContent = `Scan NVD : ${q} (${progressLabel})` +
+                    (attempt > 1 ? ` (essai ${attempt}/${NVD_MAX_ATTEMPTS})` : '');
+
+                // "&isVulnerable" : ne retourne que les CVE où le CPE est marqué vulnerable: true
+                const url = `hxxps://services[.]nvd[.]nist[.]gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(q)}&isVulnerable&resultsPerPage=${NVD_PAGE_SIZE}&startIndex=${startIndex}`;
+                const res = await nvdFetchOnce(url);
+                pageStatus = res.status;
+                pageData = res.data;
+
+                if (pageStatus === 200 && pageData) break;
+                if (pageStatus === 404 || pageStatus === 400) break;
+
+                if (attempt < NVD_MAX_ATTEMPTS) {
+                    await sleepWithCountdown(NVD_BACKOFF_MS, `NVD limite le débit (HTTP ${pageStatus || '429 ?'}) – reprise automatique`);
+                    nvdNextSlot = Date.now();
                 }
-                const hadVulns = (data.vulnerabilities || []).length > 0;
-                nvdCache[q] = { ts: Date.now(), minScore: hadVulns ? threshold : 0, items };
-                return { items };
             }
-            if (status === 404 || status === 400) {
-                nvdCache[q] = { ts: Date.now(), minScore: 0, items: [] };
-                return { items: [] };
+
+            if (pageStatus === 404 || pageStatus === 400) {
+                if (startIndex === 0) {
+                    nvdCache[q] = { ts: Date.now(), minScore: 0, items: [] };
+                    return { items: [] };
+                }
+                break;
             }
-            if (attempt < NVD_MAX_ATTEMPTS) {
-                await sleepWithCountdown(NVD_BACKOFF_MS, `NVD limite le débit (HTTP ${status || '429 ?'}) – reprise automatique`);
-                nvdNextSlot = Date.now();
+
+            // Si une page échoue après NVD_MAX_ATTEMPTS, on renvoie null (CPE marquée en attente)
+            if (pageStatus !== 200 || !pageData) {
+                return null;
             }
+
+            const vulns = Array.isArray(pageData.vulnerabilities) ? pageData.vulnerabilities : [];
+            if (typeof pageData.totalResults === 'number') {
+                totalResults = pageData.totalResults;
+            } else {
+                totalResults = startIndex + vulns.length;
+            }
+
+            if (vulns.length > 0) anyVulnsFromNvd = true;
+
+            for (const v of vulns) {
+                // Défense en profondeur : écarte les CVE où le CPE n'est présent qu'en "Running on/with"
+                if (!isCpeActuallyVulnerableInCve(v.cve, q)) continue;
+
+                const parsed = parseNvdVulnerability(v);
+                if (parsed.score < threshold) continue;
+                allItems.push(parsed);
+            }
+
+            // Sécurité anti-boucle infinie si la NVD renvoie 0 élément avant totalResults
+            if (vulns.length === 0) break;
+            startIndex += vulns.length;
         }
-        return null;
+
+        nvdCache[q] = { ts: Date.now(), minScore: anyVulnsFromNvd ? threshold : 0, items: allItems };
+        return { items: allItems };
     }
 
     function makeAuditEntry(vuln, finalCvssData, finalScore, cisaEnrichment, ssvc, isRoot, isRCE, isLPE) {
@@ -1890,9 +2012,14 @@
 
             for (let j = 0; j < candidateVulns.length; j++) {
                 const vuln = candidateVulns[j];
-                $("progressInner").style.width = `${45 + ((j + 1) / Math.max(1, totalCandidates)) * 55}%`;
-                $("progressText").textContent = `Corrélation ${j + 1}/${totalCandidates}`;
-                $("statusUpdate").textContent = `VEX & CISA Vulnrichment : ${vuln.cveId}`;
+
+                // Rafraîchit la barre de progression périodiquement (évite de bloquer 2+ min sur 5500+ CVE)
+                if (j % 50 === 0 || j === totalCandidates - 1) {
+                    $("progressInner").style.width = `${45 + ((j + 1) / Math.max(1, totalCandidates)) * 55}%`;
+                    $("progressText").textContent = `Corrélation ${j + 1}/${totalCandidates}`;
+                    $("statusUpdate").textContent = `VEX & CISA Vulnrichment : ${vuln.cveId}`;
+                    await new Promise(r => setTimeout(r, 0));
+                }
 
                 const cisaEnrichment = await fetchCisaEnrichment(vuln.cveId);
 
@@ -1909,7 +2036,6 @@
                 const isLPE = checkLPE(finalCvssData, vuln.cpe, vuln.description, vuln.cwe || '', cisaEnrichment);
 
                 allAuditResults.push(makeAuditEntry(vuln, finalCvssData, finalScore, cisaEnrichment, ssvc, isRoot, isRCE, isLPE));
-                await new Promise(r => setTimeout(r, 25));
             }
 
             globalAuditResults = allAuditResults.filter(r => r.score >= severityThreshold);
@@ -2671,6 +2797,6 @@
         else if (pendingCpeList.length > 0) runAudit(pendingCpeList);
         else if (lastUnitAnalyzedVuln) refreshUnitEvaluation();
     };
-</script>
+
 </body>
 </html>
