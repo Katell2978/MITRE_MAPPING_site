@@ -167635,7 +167635,7 @@
             "role": "CISA Coordinator",
             "options": [
               {
-                "Exploitation": "none"
+                "Exploitation": "active"
               },
               {
                 "Automatable": "no"
@@ -167645,7 +167645,16 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2024-02-20T17:50:15.005965Z"
+            "timestamp": "2026-12-16T18:37:26.647498Z"
+          }
+        }
+      },
+      {
+        "other": {
+          "type": "kev",
+          "content": {
+            "dateAdded": "2026-12-16",
+            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2024-25608"
           }
         }
       }
@@ -412313,17 +412322,26 @@
             "role": "CISA Coordinator",
             "options": [
               {
-                "Exploitation": "none"
+                "Exploitation": "active"
               },
               {
                 "Automatable": "no"
               },
               {
-                "Technical Impact": "partial"
+                "Technical Impact": "total"
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2024-07-09T18:02:41.305061Z"
+            "timestamp": "2026-12-16T18:37:22.933517Z"
+          }
+        }
+      },
+      {
+        "other": {
+          "type": "kev",
+          "content": {
+            "dateAdded": "2026-12-16",
+            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2024-38474"
           }
         }
       }
@@ -526017,6 +526035,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2024-8928": {
+    "cveId": "CVE-2024-8928",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2024-8928",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-17T17:01:38.758314Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2024-8982": {
     "cveId": "CVE-2024-8982",
     "metrics": [
@@ -562064,7 +562111,7 @@
             "role": "CISA Coordinator",
             "options": [
               {
-                "Exploitation": "none"
+                "Exploitation": "active"
               },
               {
                 "Automatable": "yes"
@@ -562074,7 +562121,16 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2024-06-10T13:49:11.409850Z"
+            "timestamp": "2026-12-16T18:37:30.382042Z"
+          }
+        }
+      },
+      {
+        "other": {
+          "type": "kev",
+          "content": {
+            "dateAdded": "2026-12-16",
+            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2024-37152"
           }
         }
       }
@@ -1217023,15 +1217079,15 @@
     "metrics": [
       {
         "cvssV3_1": {
-          "scope": "UNCHANGED",
+          "scope": "CHANGED",
           "version": "3.1",
-          "baseScore": 8.1,
+          "baseScore": 8.3,
           "attackVector": "NETWORK",
           "baseSeverity": "HIGH",
-          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:H",
-          "integrityImpact": "NONE",
+          "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:H/A:H",
+          "integrityImpact": "HIGH",
           "userInteraction": "REQUIRED",
-          "attackComplexity": "LOW",
+          "attackComplexity": "HIGH",
           "availabilityImpact": "HIGH",
           "privilegesRequired": "NONE",
           "confidentialityImpact": "HIGH"
@@ -1217045,7 +1217101,7 @@
             "role": "CISA Coordinator",
             "options": [
               {
-                "Exploitation": "none"
+                "Exploitation": "active"
               },
               {
                 "Automatable": "no"
@@ -1217055,7 +1217111,16 @@
               }
             ],
             "version": "2.0.3",
-            "timestamp": "2024-04-25T04:00:09.388506Z"
+            "timestamp": "2026-12-16T18:36:38.367788Z"
+          }
+        }
+      },
+      {
+        "other": {
+          "type": "kev",
+          "content": {
+            "dateAdded": "2026-12-16",
+            "reference": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2024-3157"
           }
         }
       }
@@ -1333182,6 +1333247,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2024-58412": {
+    "cveId": "CVE-2024-58412",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2024-58412",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "no"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-16T21:13:35.590596Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2024-58131": {
     "cveId": "CVE-2024-58131",
     "metrics": [
@@ -1334560,6 +1334654,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2026-11-05T20:33:22.950489Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2024-58411": {
+    "cveId": "CVE-2024-58411",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2024-58411",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "partial"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-17T15:12:33.654493Z"
           }
         }
       }
