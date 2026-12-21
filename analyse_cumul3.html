@@ -1,14 +1,9 @@
 <!doctype html>
-
 <html lang="fr" class="dark">
 <head>
-  
     <title>Vuln Cumulative analysis : SBOM / VEX / CVE Corrélateur V4</title>
-
-    <!-- Tailwind CSS CDN -->
-    
-    
-        tailwind.config = {
+    <!-- Tailwind CSS CDN -->  
+      tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
@@ -20,7 +15,6 @@
             }
         }
     
-
     
         @import url('hxxps://fonts[.]googleapis[.]com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
         body { background-color: #0d1117; color: #c9d1d9; font-family: 'Inter', sans-serif; }
@@ -1592,16 +1586,12 @@
      */
     function isCpeActuallyVulnerableInCve(cve, targetCpe) {
         const configs = cve?.configurations;
-        if (!Array.isArray(configs) || configs.length === 0) {
-            return true;
-        }
+        if (!Array.isArray(configs) || configs.length === 0) return true;
 
         const tParts = String(targetCpe || '').split(/(?<!\\):/);
         const targetVendor = (tParts[3] || '').toLowerCase();
         const targetProduct = (tParts[4] || '').toLowerCase();
-        if (!targetVendor || !targetProduct || targetVendor === '*' || targetProduct === '*') {
-            return true;
-        }
+        if (!targetVendor || !targetProduct || targetVendor === '*' || targetProduct === '*') return true;
 
         let foundVulnerableMatch = false;
         let foundNonVulnerableMatch = false;
@@ -1625,14 +1615,8 @@
             }
         };
 
-        for (const cfg of configs) {
-            inspectNodes(cfg?.nodes);
-        }
-
-        // Si le produit n'apparaît QUE dans des clauses "Running on/with" (vulnerable: false), on l'écarte
-        if (!foundVulnerableMatch && foundNonVulnerableMatch) {
-            return false;
-        }
+        for (const cfg of configs) inspectNodes(cfg?.nodes);
+        if (!foundVulnerableMatch && foundNonVulnerableMatch) return false;
         return true;
     }
 
@@ -1724,13 +1708,10 @@
 
             const vulns = Array.isArray(pageData.vulnerabilities) ? pageData.vulnerabilities : [];
             totalResults = (typeof pageData.totalResults === 'number') ? pageData.totalResults : (startIndex + vulns.length);
-
             if (vulns.length > 0) anyVulnsFromNvd = true;
 
             for (const v of vulns) {
-                // Écarte les faux positifs "Running on/with" (vulnerable: false)
                 if (!isCpeActuallyVulnerableInCve(v.cve, q)) continue;
-
                 const parsed = parseNvdVulnerability(v);
                 if (parsed.score < threshold) continue;
                 allItems.push(parsed);
