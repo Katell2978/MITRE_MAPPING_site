@@ -16,8 +16,7 @@
       -->
 <html lang="fr" class="dark">
 <head>
-    
-    
+  
     <title>Vuln Cumulative analysis : SBOM / VEX / CVE Corrélateur V4</title>
 
     <!-- Tailwind CSS CDN -->
@@ -645,6 +644,15 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Barre de pagination du tableau (évite le gel du DOM quand > 100 CVE) -->
+        <div id="tablePagination" class="hidden mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
+            <span id="tablePageInfo"></span>
+            <div class="flex items-center gap-2">
+                ◀ Précédent
+                Suivant ▶
+            </div>
+        </div>
     </section>
 
 </main>
@@ -694,6 +702,7 @@
     }[c]));
 
     const EXCLUDED_VEX_STATES = new Set(['not_affected', 'fixed', 'false_positive']);
+    const TABLE_PAGE_SIZE = 100;
 
     let cisaKevData = [];
     let allAuditResults = [];
@@ -702,6 +711,7 @@
     let vexFileLoaded = false;
     let pendingCpeList = [];
     let lastUnitAnalyzedVuln = null;
+    let currentTablePage = 1;
 
     let ROOT_NETWORK_CPES = [
         'linux_kernel', 'mdm9628', 'dnsmasq', 'dhcpcd',
@@ -936,7 +946,6 @@
         return ROOT_NETWORK_CPES.some(k => c.includes(k));
     }
 
-    // Extraction structurée des CWE depuis cisaAdp.problemTypes (CVE JSON 5.x / CISA Vulnrichment)
     function extractProblemTypesCwe(problemTypes) {
         const items = [];
         if (!Array.isArray(problemTypes)) return items;
@@ -1036,8 +1045,6 @@
                (hasCisaLpeSignal && lpeKeywords);
     }
 
-    // Copie Vulnrichment hébergée avec cette page sur le dépôt Git personnel.
-    // Un seul téléchargement par année, partagé entre audit SBOM et analyse unitaire.
     const localVulnrichmentYears = new Map();
     async function getLocalVulnrichmentYear(year) {
         if (!localVulnrichmentYears.has(year)) {
@@ -1203,7 +1210,6 @@
         return 'Dismiss';
     }
 
-    // Calcul de panier propre à la vulnérabilité unitaire (vue comme une vulnérabilité unitaire isolée)
     function computeUnitStandaloneBasket(unitVuln) {
         const vexInfo = getVexStatusForCve(unitVuln.cveId);
         const isVexNeutralized = $("vexFilterToggle").checked && vexInfo.isNeutralized;
@@ -1538,7 +1544,7 @@
     const NVD_GAP_MS = 6500;                   // Délai minimal entre requêtes (sans clé API : 5 req / 30s)
     const NVD_BACKOFF_MS = 35000;              // Pause en cas de HTTP 429 / erreur transitoire
     const NVD_MAX_ATTEMPTS = 3;                // Nombre max d'essais par page NVD
-    const NVD_PAGE_SIZE = 2000;                // Taille max autorisée par l'API NVD v2.0 (resultsPerPage)
+    const NVD_PAGE_SIZE = 2000;                // Plafond API NVD v2.0 par requête (resultsPerPage)
     // Passage en V4 pour invalider les anciens caches tronqués à 2000 CVE ou contenant des faux positifs "Running on/with"
     const NVD_CACHE_KEY = 'nvdCacheV4';
     const NVD_CACHE_TTL_MS = 7 * 24 * 3600 * 1000;
@@ -1601,7 +1607,6 @@
     function isCpeActuallyVulnerableInCve(cve, targetCpe) {
         const configs = cve?.configurations;
         if (!Array.isArray(configs) || configs.length === 0) {
-            // Pas de bloc configurations exploitable : on fait confiance au filtre serveur &isVulnerable
             return true;
         }
 
@@ -1618,7 +1623,6 @@
         const inspectNodes = (nodes) => {
             if (!Array.isArray(nodes)) return;
             for (const node of nodes) {
-                // On ignore les nœuds explicitement inversés (negate: true)
                 if (!node || node.negate === true) continue;
                 const matches = Array.isArray(node.cpeMatch) ? node.cpeMatch : [];
                 for (const m of matches) {
@@ -1626,15 +1630,9 @@
                     if (cParts.length < 5) continue;
                     const cVendor = cParts[3].toLowerCase();
                     const cProduct = cParts[4].toLowerCase();
-                    const vendorMatch = (cVendor === targetVendor || cVendor === '*');
-                    const productMatch = (cProduct === targetProduct || cProduct === '*');
-                    if (vendorMatch && productMatch) {
-                        if (m.vulnerable === false) {
-                            foundNonVulnerableMatch = true;
-                        } else {
-                            // vulnerable === true (ou non renseigné)
-                            foundVulnerableMatch = true;
-                        }
+                    if ((cVendor === targetVendor || cVendor === '*') && (cProduct === targetProduct || cProduct === '*')) {
+                        if (m.vulnerable === false) foundNonVulnerableMatch = true;
+                        else foundVulnerableMatch = true;
                     }
                 }
                 if (Array.isArray(node.nodes)) inspectNodes(node.nodes);
@@ -1681,21 +1679,21 @@
 
     /**
      * Interroge l'API NVD v2.0 pour un CPE donné en gérant :
-     *  1. Le filtre "&isVulnerable" (exclut les faux positifs "Running on/with" côté serveur NVD).
-     *  2. La pagination complète via "startIndex" et "resultsPerPage=2000" (évite le plafond à 2000 CVE).
-     *  3. La vérification côté client isCpeActuallyVulnerableInCve() en défense en profondeur.
+     *  1. La pagination complète via "startIndex" et "resultsPerPage=2000" (évite le plafond à 2000 CVE).
+     *  2. Le filtre "&isVulnerable" côté serveur (avec repli sans "&isVulnerable" si HTTP 400).
+     *  3. Le filtre client isCpeActuallyVulnerableInCve() pour éliminer les faux positifs "Running on/with".
      */
     async function nvdLookup(q, threshold) {
         const allItems = [];
         let startIndex = 0;
         let totalResults = Infinity;
         let anyVulnsFromNvd = false;
+        let useIsVulnerableFlag = true;
 
         while (startIndex < totalResults) {
             let pageData = null;
             let pageStatus = 0;
 
-            // Boucle de tentatives pour la page courante (startIndex)
             for (let attempt = 1; attempt <= NVD_MAX_ATTEMPTS; attempt++) {
                 await nvdThrottle();
                 const progressLabel = totalResults < Infinity
@@ -1704,11 +1702,18 @@
                 $("statusUpdate").textContent = `Scan NVD : ${q} (${progressLabel})` +
                     (attempt > 1 ? ` (essai ${attempt}/${NVD_MAX_ATTEMPTS})` : '');
 
-                // "&isVulnerable" : ne retourne que les CVE où le CPE est marqué vulnerable: true
-                const url = `hxxps://services[.]nvd[.]nist[.]gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(q)}&isVulnerable&resultsPerPage=${NVD_PAGE_SIZE}&startIndex=${startIndex}`;
+                const vulnParam = useIsVulnerableFlag ? '&isVulnerable' : '';
+                const url = `hxxps://services[.]nvd[.]nist[.]gov/rest/json/cves/2.0?cpeName=${encodeURIComponent(q)}${vulnParam}&resultsPerPage=${NVD_PAGE_SIZE}&startIndex=${startIndex}`;
                 const res = await nvdFetchOnce(url);
                 pageStatus = res.status;
                 pageData = res.data;
+
+                // Si NVD rejette &isVulnerable (HTTP 400), on retente sans le flag (le filtre local prendra le relais)
+                if (pageStatus === 400 && useIsVulnerableFlag) {
+                    useIsVulnerableFlag = false;
+                    attempt--;
+                    continue;
+                }
 
                 if (pageStatus === 200 && pageData) break;
                 if (pageStatus === 404 || pageStatus === 400) break;
@@ -1727,22 +1732,17 @@
                 break;
             }
 
-            // Si une page échoue après NVD_MAX_ATTEMPTS, on renvoie null (CPE marquée en attente)
             if (pageStatus !== 200 || !pageData) {
                 return null;
             }
 
             const vulns = Array.isArray(pageData.vulnerabilities) ? pageData.vulnerabilities : [];
-            if (typeof pageData.totalResults === 'number') {
-                totalResults = pageData.totalResults;
-            } else {
-                totalResults = startIndex + vulns.length;
-            }
+            totalResults = (typeof pageData.totalResults === 'number') ? pageData.totalResults : (startIndex + vulns.length);
 
             if (vulns.length > 0) anyVulnsFromNvd = true;
 
             for (const v of vulns) {
-                // Défense en profondeur : écarte les CVE où le CPE n'est présent qu'en "Running on/with"
+                // Écarte les faux positifs "Running on/with" (vulnerable: false)
                 if (!isCpeActuallyVulnerableInCve(v.cve, q)) continue;
 
                 const parsed = parseNvdVulnerability(v);
@@ -1750,7 +1750,6 @@
                 allItems.push(parsed);
             }
 
-            // Sécurité anti-boucle infinie si la NVD renvoie 0 élément avant totalResults
             if (vulns.length === 0) break;
             startIndex += vulns.length;
         }
@@ -1938,7 +1937,9 @@
     async function runAudit(list) {
         allAuditResults = [];
         globalAuditResults = [];
+        currentTablePage = 1;
         $("vulnBody").innerHTML = "";
+        $("tablePagination").classList.add("hidden");
         $("progressContainer").classList.remove("hidden");
         $("btnRunFile").classList.add("hidden");
         $("fileStatus").classList.add("hidden");
@@ -2013,7 +2014,7 @@
             for (let j = 0; j < candidateVulns.length; j++) {
                 const vuln = candidateVulns[j];
 
-                // Rafraîchit la barre de progression périodiquement (évite de bloquer 2+ min sur 5500+ CVE)
+                // Yield périodique toutes les 50 CVE pour fluidifier l'UI sur 5500+ résultats
                 if (j % 50 === 0 || j === totalCandidates - 1) {
                     $("progressInner").style.width = `${45 + ((j + 1) / Math.max(1, totalCandidates)) * 55}%`;
                     $("progressText").textContent = `Corrélation ${j + 1}/${totalCandidates}`;
@@ -2068,6 +2069,7 @@
     function recalculateAudit() {
         const isPubliclyExposed = $("peToggle").checked;
         const severityThreshold = parseFloat($("severityThreshold").value);
+        currentTablePage = 1;
 
         allAuditResults.forEach(r => {
             r.isRoot = isRootNetworkComponent(r.cpe);
@@ -2208,7 +2210,6 @@
             if (t.equipment?.key)   counts[t.equipment.key]   = (counts[t.equipment.key] || 0) + 1;
         });
 
-        // Position de la vulnérabilité unitaire (vue comme unitaire)
         const unitEval = lastUnitAnalyzedVuln ? (lastUnitAnalyzedVuln.unitEval || computeUnitStandaloneBasket(lastUnitAnalyzedVuln)) : null;
         const unitTara = (unitEval && !unitEval.isVexNeutralized) ? unitEval.tara : null;
         const unitKeys = new Set();
@@ -2429,6 +2430,7 @@
         tbody.innerHTML = "";
 
         if (filtered.length === 0) {
+            $("tablePagination").classList.add("hidden");
             tbody.innerHTML = `
                 <tr>
                     <td colspan="7" class="p-6 text-center text-slate-500 font-sans italic">
@@ -2438,7 +2440,21 @@
             return;
         }
 
-        filtered.forEach(r => {
+        const totalPages = Math.max(1, Math.ceil(filtered.length / TABLE_PAGE_SIZE));
+        if (currentTablePage > totalPages) currentTablePage = totalPages;
+        const startIdx = (currentTablePage - 1) * TABLE_PAGE_SIZE;
+        const pageSlice = filtered.slice(startIdx, startIdx + TABLE_PAGE_SIZE);
+
+        if (filtered.length > TABLE_PAGE_SIZE) {
+            $("tablePagination").classList.remove("hidden");
+            $("tablePageInfo").textContent = `Affichage ${startIdx + 1}–${Math.min(startIdx + TABLE_PAGE_SIZE, filtered.length)} sur ${filtered.length} CVE (Page ${currentTablePage}/${totalPages})`;
+            $("btnPrevPage").disabled = (currentTablePage <= 1);
+            $("btnNextPage").disabled = (currentTablePage >= totalPages);
+        } else {
+            $("tablePagination").classList.add("hidden");
+        }
+
+        pageSlice.forEach(r => {
             const ssvcStyle = getSsvcBadgeStyle(r.ssvc.outcome);
             const tr = document.createElement("tr");
             tr.className = `hover:bg-slate-900/50 transition ${r.isVexNeutralized ? 'opacity-65 bg-slate-950/40' : ''}`;
@@ -2513,6 +2529,7 @@
     }
 
     function filterByBasket(b) {
+        currentTablePage = 1;
         $("filterBasket").value = b;
         renderAuditResults();
         $("vulnTable").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -2777,12 +2794,26 @@
         a.click();
     };
 
-    $("tableSearch").oninput = renderAuditResults;
-    $("filterVexState").onchange = renderAuditResults;
-    $("filterBasket").onchange = renderAuditResults;
-    $("filterSSVC").onchange = renderAuditResults;
-    $("sortSelect").onchange = renderAuditResults;
-    $("excludeNeutralizedListCheckbox").onchange = renderAuditResults;
+    $("btnPrevPage").onclick = () => {
+        if (currentTablePage > 1) {
+            currentTablePage--;
+            renderAuditResults();
+            $("vulnTable").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+    };
+    $("btnNextPage").onclick = () => {
+        currentTablePage++;
+        renderAuditResults();
+        $("vulnTable").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    const resetPageAndRender = () => { currentTablePage = 1; renderAuditResults(); };
+    $("tableSearch").oninput = resetPageAndRender;
+    $("filterVexState").onchange = resetPageAndRender;
+    $("filterBasket").onchange = resetPageAndRender;
+    $("filterSSVC").onchange = resetPageAndRender;
+    $("sortSelect").onchange = resetPageAndRender;
+    $("excludeNeutralizedListCheckbox").onchange = resetPageAndRender;
 
     $("peToggle").onchange = () => {
         if (allAuditResults.length > 0) recalculateAudit();
