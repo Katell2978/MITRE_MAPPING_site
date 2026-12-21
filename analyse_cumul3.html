@@ -1,19 +1,5 @@
 <!doctype html>
-<!-- Version du 21/12/2026 : corrections
-        1-suprression limite à 2000 mais délai raccourci pour les appel NVD encore a verifier
-            Gestion des tentatives (NVD_MAX_ATTEMPTS) et du throttling (nvdThrottle()) page par page.
-            Passage du cache localStorage de nvdCacheV3 à nvdCacheV4 afin d'invalider automatiquement les anciens résultats tronqués à 2 000 CVE.
-            Optimisation de la boucle de corrélation CISA/VEX dans runAudit() (yield UI toutes les 50 CVE au lieu d'un setTimeout(..., 25) sur chaque CVE, 
-            ce qui évite ~2 min 20 d'attente artificielle pour 5 500 CVE).
 
-        2- Reduction faux-positif sur running on/with
-        Dans les anciennes fiches NVD, les environnements d'exécution (« Running on/with ») sont modélisés par des nœuds cpeMatch avec "vulnerable":  false.
-        L'appel ?cpeName=... sans filtre renvoie toutes les CVE où le CPE apparaît dans configurations, même s'il n'est pas le composant vulnérable.
-        Corrections apportées : Ajout du paramètre officiel NVD &isVulnerable dans l'URL de requête (?cpeName=...&isVulnerable), 
-        qui demande à la NVD de ne retourner que les CVE où ce CPE est marqué vulnerable: true.
-        Ajout d'un contrôle (isCpeActuallyVulnerableInCve()) qui inspecte cve.configurations : si le couple vendor:product n'apparaît que dans 
-        cpeMatch avec vulnerable === false (et non dans un nœud negate: true), la CVE est écartée comme faux positif.
-      -->
 <html lang="fr" class="dark">
 <head>
   
