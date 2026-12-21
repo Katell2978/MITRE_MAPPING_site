@@ -46,7 +46,7 @@
             <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
                 ECU Vuln Cumulative analysis
                 <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-950/90 text-cyan-300 border border-cyan-600/60 font-mono">
-                    Version 4 • Unitaire + Cumul Attack Path + TARA
+                    Version 6.1 • Unitaire + Cumul
                 </span>
             </h1>
             <p class="text-xs md:text-sm text-slate-400 mt-1">
@@ -90,11 +90,10 @@
                     <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
                 </label>
             </div>
-
-            
+            <button onclick="toggleRootModal()" class="bg-slate-800 hover:bg-slate-700 border border-brand-border text-slate-300 font-semibold text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5">
                 ⚙️ Liste Rouge Root
-            
-        </div>
+            </button>
+            </div>
     </div>
 </header>
 
@@ -105,30 +104,36 @@
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-3">
             <div>
                 <h2 class="text-sm font-bold uppercase tracking-wider text-brand-blue flex items-center gap-2">
-                    🔬 1. Analyse Unitaire Approfondie (Panier Unitaire Dédié &amp; Position Attack Path)
+                    🔬 1. Analyse Unitaire Approfondie (Triage &amp; Diagnostic d'Aiguillage)
                 </h2>
                 <p class="text-xs text-slate-400">
-                    Saisissez un CVE ID et un CPE pour calculer le <b>panier propre à cette vulnérabilité unitaire</b>, son SSVC, son AFR TARA et sa position dans les chemins d'attaque.
+                    Saisissez un CVE ID et un CPE pour déterminer son panier d'attaque, son état VEX éventuel, ses CWE CISA/NVD (RCE/LPE), son score CVSS et sa décision SSVC personnalisée.
                 </p>
             </div>
-            <span class="text-[11px] font-mono text-fuchsia-300 bg-fuchsia-950/50 px-2.5 py-1 rounded border border-fuchsia-800/70">
-                Calcul Unitaire Indépendant
+            <span class="text-[11px] font-mono text-slate-400 bg-slate-900 px-2 py-1 rounded border border-slate-800">
+                Mode Diagnostic &amp; Injection
             </span>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
             <div class="flex-grow min-w-[240px]">
-                
+                <input id="unitCveInput" type="text"
+                       class="w-full bg-brand-dark border border-brand-border text-slate-100 text-sm rounded-lg p-2.5 font-mono focus:ring-1 focus:ring-brand-blue focus:border-brand-blue outline-none"
+                       value="CVE-2017-14491"
+                       placeholder="Ex: CVE-2017-14491, CVE-2021-3493, CVE-2016-2148...">
             </div>
             <div class="flex-grow min-w-[280px]">
-                
+                <input id="unitCpeInput" type="text"
+                       class="w-full bg-brand-dark border border-brand-border text-slate-100 text-sm rounded-lg p-2.5 font-mono focus:ring-1 focus:ring-brand-blue focus:border-brand-blue outline-none"
+                       value="cpe:2.3:a:thekelleys:dnsmasq:2.79:*:*:*:*:*:*:*"
+                       placeholder="CPE cible (ex: dnsmasq, linux_kernel, busybox...)">
             </div>
-            
+            <button id="btnAnalyzeUnit" class="bg-cyan-700 hover:bg-cyan-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition flex items-center gap-2 shadow-lg shadow-cyan-950/40">
                 ⚡ Analyser &amp; Diagnostiquer
-            
-            
+            </button>
+            <button id="btnInjectUnit" class="bg-indigo-700 hover:bg-indigo-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2 shadow-lg shadow-indigo-950/40">
                 ➕ Injecter dans l'Audit Global
-            
+            </button>
         </div>
 
         <div id="unitResultCard" class="hidden mt-4 p-4 rounded-xl border border-brand-border bg-slate-900/90 text-xs font-mono space-y-3"></div>
@@ -156,32 +161,20 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-            
-            
-
-            
+            <input type="file" id="sbomFileImport" class="hidden" accept=".json,.xml,.cdx.json,.spdx.json">
+            <input type="file" id="vexFileImport" class="hidden" accept=".json,.openvex.json,.cdx.json">
+            <button onclick="document.getElementById('sbomFileImport').click()" class="bg-cyan-700 hover:bg-cyan-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition flex items-center gap-2 shadow-lg shadow-cyan-950/30">
                 📄 1. Charger SBOM
-            
-
-            
+            </button>
+            <button onclick="document.getElementById('vexFileImport').click()" class="bg-purple-700 hover:bg-purple-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition flex items-center gap-2 shadow-lg shadow-purple-950/30">
                 🛡️ 2. Charger Fichier VEX (Optionnel)
-            
-
-            
+            </button>
+            <button id="btnRunFile" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2 shadow-lg shadow-amber-950/30">
                 🚀 3. Scanner SBOM &amp; Vérifier VEX
-            
-
-            
-                📥 Template SBOM &amp; VEX
-            
-
-            
-                🧪 Démo SBOM + VEX
-            
-
-            
+            </button>
+            <button id="btnExportJSON" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition hidden flex items-center gap-2">
                 💾 Exporter l'Audit (JSON)
-            
+            </button>
         </div>
 
         <div id="fileStatus" class="mt-3 p-3 rounded-lg text-xs font-mono hidden"></div>
@@ -196,6 +189,7 @@
             </div>
         </div>
     </section>
+
 
     <!-- SECTION 3 : VISUALISATION DES CHEMINS D'ATTAQUE (CUMULÉS + POSITION UNITAIRE) -->
     <section class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-lg" id="attackPathsSection">
