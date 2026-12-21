@@ -671,8 +671,7 @@
         OOAC ECU Vulnerabilities &amp; Attack Path Analyzer V4 • SBOM + VEX + CISA Vulnrichment • Panier Unitaire &amp; Analyse Cumulée • ISO/SAE 21434 TARA Engine
     </div>
 </footer>
-
-
+<script>
     const $ = id => document.getElementById(id);
     const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -2792,6 +2791,6 @@
         else if (pendingCpeList.length > 0) runAudit(pendingCpeList);
         else if (lastUnitAnalyzedVuln) refreshUnitEvaluation();
     };
-
+</script>
 </body>
 </html>
