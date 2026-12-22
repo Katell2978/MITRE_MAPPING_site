@@ -10,16 +10,6 @@ BASE_RELEASE_URL = "https://github.com/fkie-cad/nvd-json-data-feeds/releases/lat
 TEMP_DIR = Path("temp_nvd_xz")
 OUTPUT_DIR = Path("data/nvd_summary")
 
-RCE_CWES = {
-    "CWE-77", "CWE-78", "CWE-94", "CWE-119", "CWE-120",
-    "CWE-121", "CWE-122", "CWE-416", "CWE-434", "CWE-502",
-    "CWE-787", "CWE-917",
-}
-LPE_CWES = {
-    "CWE-250", "CWE-264", "CWE-269", "CWE-276", "CWE-284",
-    "CWE-416", "CWE-732", "CWE-862", "CWE-863",
-}
-
 
 def download_xz(asset_name: str) -> Path:
     TEMP_DIR.mkdir(parents=True, exist_ok=True)
@@ -87,33 +77,10 @@ def compact_cve(cve: dict) -> dict:
     score, vector, version = extract_cvss(cve)
     cwes = extract_cwes(cve)
     cpes = extract_cpes(cve)
-    cwe_hay = " ".join(cwes).lower()
 
     desc_list = cve.get("descriptions") or []
     desc_en = next((d.get("value", "") for d in desc_list if d.get("lang") == "en"), "")
-    desc_low = desc_en.lower()
-
-    vec_up = vector.upper()
-    is_net = ("AV:N" in vec_up) or ("AV:A" in vec_up)
-    is_loc = "AV:L" in vec_up
     has_poc_ref = any("Exploit" in (r.get("tags") or []) for r in (cve.get("references") or []))
-
-    is_rce = is_net and (
-        any(k in desc_low for k in ("remote code execution", "arbitrary code", "command injection", "buffer overflow"))
-        or any(c.lower() in cwe_hay for c in RCE_CWES)
-        or score >= 9.0
-    )
-    is_lpe = is_loc and (
-        any(k in desc_low for k in ("privilege escalation", "elevation of privilege", "gain privileges"))
-        or any(c.lower() in cwe_hay for c in LPE_CWES)
-    )
-    is_auto = all(tok in vec_up for tok in ("AV:N", "AC:L", "PR:N", "UI:N"))
-    role = (
-        "RCE / Accès Initial" if is_rce
-        else "LPE / Élévation" if is_lpe
-        else "Exposition Réseau / Pivot" if is_net
-        else "Local / Autre"
-    )
 
     return {
         "id": cve_id,
@@ -121,10 +88,6 @@ def compact_cve(cve: dict) -> dict:
         "cvssVector": vector,
         "cvssVersion": version,
         "desc": desc_en[:320],
-        "isRCE": is_rce,
-        "isLPE": is_lpe,
-        "isAutomatable": is_auto,
-        "role": role,
         "cwes": cwes,
         "cpes": cpes[:40],
         "hasPocRef": has_poc_ref,
