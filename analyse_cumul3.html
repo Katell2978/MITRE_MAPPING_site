@@ -1509,8 +1509,7 @@
         }
         if ($("btnSaveRootServices")) {
             $("btnSaveRootServices").onclick = () => {
-                const lines = ($("rootServicesInput")?.value || "").split("
-").map((s) => s.trim().toLowerCase()).filter(Boolean);
+                const lines = ($("rootServicesInput")?.value || "").split("\n").map((s) => s.trim().toLowerCase()).filter(Boolean);
                 if (lines.length) rootNetworkCpes = lines;
                 toggleRootModal(false);
                 if (rawAuditResults.length) recalculateAudit();
