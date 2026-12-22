@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vuln Cumulative analysis : SBOM / VEX / CVE Corrélateur V4</title>
+    <title>Vuln Cumulative analysis : SBOM / VEX / CVE Corrélateur V4.2</title>
 
-    <!-- Tailwind CSS CDN -->
+    <!-- Tailwind CSS CDN -A remplacer->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -789,9 +789,7 @@
     function parseSbomText(text, filename) {
         const lower = (filename || "").toLowerCase();
         if (lower.endsWith(".csv") || (!text.trim().startsWith("{") && !text.trim().startsWith("[") && text.includes(","))) {
-            const lines = text.split(/
-?
-/).filter((l) => l.trim());
+            const lines = text.split(/?/).filter((l) => l.trim());
             const comps = [];
             lines.forEach((line, idx) => {
                 if (idx === 0 && /name|cpe|product/i.test(line)) return;
@@ -1495,8 +1493,7 @@
     // INITIALISATION DES ÉVÉNEMENTS (100% NULL-SAFE)
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
-        if ($("rootServicesInput")) $("rootServicesInput").value = rootNetworkCpes.join("
-");
+        if ($("rootServicesInput")) $("rootServicesInput").value = rootNetworkCpes.join("");
         loadCisaKev();
         updateVexIndicator();
         renderTaraGrid();
@@ -1507,8 +1504,7 @@
         if ($("btnResetRootServices")) {
             $("btnResetRootServices").onclick = () => {
                 rootNetworkCpes = [...DEFAULT_ROOT_CPES];
-                if ($("rootServicesInput")) $("rootServicesInput").value = rootNetworkCpes.join("
-");
+                if ($("rootServicesInput")) $("rootServicesInput").value = rootNetworkCpes.join("");
             };
         }
         if ($("btnSaveRootServices")) {
@@ -1647,8 +1643,7 @@
                             <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${escapeHtml(scored.basketLabel)}</span>
                         </div>
                         <div class="text-slate-300 font-sans">${escapeHtml(scored.desc)}</div>
-                        <div class="text-[11px] text-slate-400">RCE: <b>${scored.isRCE ? "Oui" : "Non"}</b> • LPE: <b>${scored.isLPE ? "Oui" : "Non"}</b> • Root: <b>${scored.isRoot ? "Oui" : "Non"}</b> • VEX: <b>${escapeHtml(scored.vexStatus)}</b></div>
-                    `;
+                        <div class="text-[11px] text-slate-400">RCE: <b>${scored.isRCE ? "Oui" : "Non"}</b> • LPE: <b>${scored.isLPE ? "Oui" : "Non"}</b> • Root: <b>${scored.isRoot ? "Oui" : "Non"}</b> • VEX: <b>${escapeHtml(scored.vexStatus)}</b></div>`;
                 } catch (err) {
                     card.innerHTML = `<div class="text-rose-300">❌ ${escapeHtml(err.message)}</div>`;
                 }
@@ -1722,12 +1717,10 @@
         if ($("btnExportCsv")) {
             $("btnExportCsv").onclick = () => {
                 const rows = getTableFilteredRows();
-                const header = "CVE,Composant,CPE,CVSS,Role,Basket,KEV,VEX,SSVC
-";
+                const header = "CVE,Composant,CPE,CVSS,Role,Basket,KEV,VEX,SSVC";
                 const csvBody = rows.map((r) =>
                     [r.id, `"${r.component.replace(/"/g, '""')}"`, `"${r.cpe.replace(/"/g, '""')}"`, r.cvssScore, `"${r.role}"`, r.basket, r.isKev, r.vexStatus, r.ssvc].join(",")
-                ).join("
-");
+                ).join("");
                 const blob = new Blob([header + csvBody], { type: "text/csv;charset=utf-8;" });
                 const a = document.createElement("a");
                 a.href = URL.createObjectURL(blob);
