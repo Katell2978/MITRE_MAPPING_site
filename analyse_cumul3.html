@@ -49,7 +49,7 @@
             <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
                 ECU Vuln Cumulative analysis demo
                 <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-950/90 text-cyan-300 border border-cyan-600/60 font-mono">
-                    Version 4 • Unitaire + Cumul Attack Path + TARA
+                    Version 4 • Unitaire + Cumul Attack Path
                 </span>
             </h1>
             <p class="text-xs md:text-sm text-slate-400 mt-1">
@@ -111,7 +111,7 @@
                     🔬 1. Analyse Unitaire Approfondie (Panier Unitaire Dédié &amp; Position Attack Path)
                 </h2>
                 <p class="text-xs text-slate-400">
-                    Saisissez un CVE ID et un CPE pour calculer le <b>panier propre à cette vulnérabilité unitaire</b>, son SSVC, son AFR TARA et sa position dans les chemins d'attaque.
+                    Saisissez un CVE ID et un CPE pour calculer le <b>panier propre à cette vulnérabilité unitaire</b>.
                 </p>
             </div>
             <span class="text-[11px] font-mono text-fuchsia-300 bg-fuchsia-950/50 px-2.5 py-1 rounded border border-fuchsia-800/70">
@@ -273,7 +273,6 @@
                             <span><b>Cible :</b> Service Root (dnsmasq, busybox, kernel, modem)</span>
                         </div>
                         <div class="p-2.5 rounded bg-red-950/50 border border-red-800 text-[11px] text-red-200">
-                            <b>Impact TARA :</b> Contrôle direct et instantané du bus CAN, modem et mémoire physique.
                             <div class="mt-1 text-[10px] text-red-300/80 font-mono">Paniers associés : 🔥 1A (KEV) / 💀 1B (PoC)</div>
                         </div>
                     </div>
@@ -302,7 +301,6 @@
                             <span><b>Saut 2 (LPE) :</b> Exploit noyau local (UID 0 Root)</span>
                         </div>
                         <div class="p-2.5 rounded bg-orange-950/50 border border-orange-800 text-[11px] text-orange-200">
-                            <b>Impact TARA :</b> Escalade complète vers le bus CAN après séquence de pivotement.
                             <div class="mt-1 text-[10px] text-orange-300/80 font-mono">Paniers associés : ⚡ 2A (KEV) / 🔗 2B (PoC)</div>
                         </div>
                     </div>
@@ -625,7 +623,7 @@
                         <th class="p-3">Maturité Exploit</th>
                         <th class="p-3">Points SSVC</th>
                         <th class="p-3">Décision SSVC</th>
-                        <th class="p-3">Panier d'Attaque &amp; TARA</th>
+                        <th class="p-3">Panier d'Attaque</th>
                     </tr>
                 </thead>
                 <tbody id="vulnBody" class="divide-y divide-slate-800 text-xs font-mono">
@@ -675,7 +673,7 @@
 
 <footer class="mt-8 border-t border-brand-border pt-6 pb-8 text-xs text-slate-400">
     <div class="text-center text-[11px] text-slate-500 font-mono">
-        OOAC ECU Vulnerabilities &amp; Attack Path Analyzer V4 • SBOM + VEX + CISA Vulnrichment • Panier Unitaire &amp; Analyse Cumulée • ISO/SAE 21434 TARA Engine
+        OOAC ECU Vulnerabilities &amp; Attack Path Analyzer V4 • SBOM + VEX + CISA Vulnrichment • Panier Unitaire &amp; Analyse Cumulée • ISO/SAE 21434
     </div>
 </footer>
 
@@ -2129,7 +2127,7 @@
         const badge = $("worstCaseAfrBadge");
         badge.className = `p-2.5 rounded-lg border font-mono text-xs flex items-center gap-2 ${worstCaseBg}`;
         badge.innerHTML = `
-            <span class="text-slate-300 font-bold">Pire Cas Cumulé TARA (AFR) :</span>
+            <span class="text-slate-300 font-bold">Pire Cas Cumulé:</span>
             <span class="${worstCaseColor} font-black text-sm">${worstCaseRating} (${minPts} pts)</span>
         `;
 
