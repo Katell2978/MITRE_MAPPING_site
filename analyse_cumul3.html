@@ -49,15 +49,20 @@
             <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white flex flex-wrap items-center gap-3">
                 ECU Vuln Cumulative analysis
                 <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-950/90 text-cyan-300 border border-cyan-600/60 font-mono">
-                    Version 4 • SBOM + VEX + NVD Paginé + Anti-Faux-Positifs
+                    V4 • Miroir NVD Summary + Vulnrichment + VEX + Anti-Faux-Positifs
                 </span>
             </h1>
             <p class="text-xs md:text-sm text-slate-400 mt-1">
-                Scan SBOM paginé NVD v2.0 (sans limite 2 000 CVE), filtrage strict <code>vulnerable:true</code> (anti faux-positifs « Running on/with »), enrichissement CISA Vulnrichment &amp; KEV, 6 paniers d'attaque, SSVC personnalisé et grille AFR ISO/SAE 21434.
+                Corrélation SBOM/VEX sur résumés annuels NVD (<code>data/nvd_summary</code>) &amp; CISA Vulnrichment (<code>data/vulnrichment_summary</code>), repli API NVD v2.0 paginé avec file d'attente, 6 paniers, SSVC et grille AFR ISO/SAE 21434.
             </p>
-            <span id="kevStatusBadge" class="inline-block mt-2 text-[10px] px-2 py-0.5 rounded font-mono border bg-slate-900 border-slate-700 text-slate-400">
-                CISA KEV : chargement…
-            </span>
+            <div class="flex flex-wrap gap-2 mt-2">
+                <span id="kevStatusBadge" class="inline-block text-[10px] px-2 py-0.5 rounded font-mono border bg-slate-900 border-slate-700 text-slate-400">
+                    CISA KEV : chargement…
+                </span>
+                <span id="nvdMirrorBadge" class="inline-block text-[10px] px-2 py-0.5 rounded font-mono border bg-slate-900 border-slate-700 text-slate-400">
+                    NVD Summary : en attente
+                </span>
+            </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
@@ -94,8 +99,19 @@
                 </label>
             </div>
 
+            <div class="bg-brand-card border border-brand-border rounded-lg p-2 flex items-center gap-2">
+                <div class="text-xs">
+                    <span class="font-semibold block text-slate-200 leading-tight">Repli API NVD Live</span>
+                    <span class="text-slate-400 text-[10px]">si absent du résumé</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="allowLiveNvdToggle" class="sr-only peer">
+                    <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600"></div>
+                </label>
+            </div>
+
             <button id="btnClearCache" type="button" class="bg-slate-800 hover:bg-slate-700 border border-brand-border text-amber-300 font-semibold text-xs px-3 py-2 rounded-lg transition">
-                🗑️ Vider cache NVD
+                🗑️ Vider caches
             </button>
 
             <button id="btnOpenRootModal" type="button" class="bg-slate-800 hover:bg-slate-700 border border-brand-border text-slate-300 font-semibold text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5">
@@ -112,10 +128,10 @@
             <div>
                 <h2 class="text-base font-bold text-white flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                    1. Chargement SBOM, VEX, Paramètres NVD v2.0 &amp; Exécution
+                    1. Chargement SBOM, VEX, Paramètres &amp; Exécution
                 </h2>
                 <p class="text-xs text-slate-400 mt-0.5">
-                    Les états VEX <code>non-applicable</code> / <code>not_affected</code>, <code>fixed</code> et <code>false-positive</code> sont neutralisés ; <code>in triage</code>, <code>open</code> et <code>risk accepted</code> restent actifs.
+                    Priorité aux résumés annuels <code>data/nvd_summary/cve_AAAA.json</code> (fkie-cad) et <code>data/vulnrichment_summary/cve_AAAA.json</code>. Les états VEX <code>non-applicable</code>, <code>fixed</code> et <code>false-positive</code> sont neutralisés.
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -167,9 +183,9 @@
                 </div>
                 <div>
                     <label for="nvdApiKey" class="block text-xs font-semibold text-slate-300 mb-1">
-                        Clé API NVD v2.0 (optionnelle)
+                        Clé API NVD v2.0 (repli live)
                     </label>
-                    <input type="password" id="nvdApiKey" placeholder="UUID NVD (débit accéléré)"
+                    <input type="password" id="nvdApiKey" placeholder="UUID NVD (optionnel)"
                            class="w-full bg-brand-card border border-brand-border text-xs text-slate-100 font-mono rounded px-2 py-1.5 outline-none focus:border-brand-blue">
                 </div>
             </div>
@@ -178,7 +194,7 @@
                 <div>
                     <span class="block text-xs font-semibold text-slate-300 mb-1">Exécution du scan</span>
                     <p class="text-[11px] text-slate-400 leading-snug">
-                        Pagination NVD (2 000/page), filtre strict <code>vulnerable:true</code> &amp; corrélation VEX/KEV.
+                        Résumés annuels NVD/Vulnrichment, filtre strict CPE &amp; corrélation VEX/KEV.
                     </p>
                 </div>
                 <div class="flex gap-2">
@@ -212,7 +228,7 @@
                     🔬 2. Analyse Unitaire (Diagnostic, Panier Ciblé &amp; Injection)
                 </h2>
                 <p class="text-xs text-slate-400">
-                    Évaluez une CVE sur un CPE précis (anti faux-positifs, CISA Vulnrichment, VEX, panier d'attaque) pour l'ajouter au panier unitaire et/ou l'injecter dans l'audit global.
+                    Évaluez une CVE sur un CPE précis (résumé NVD annuel, CISA Vulnrichment, VEX, panier d'attaque) pour l'ajouter au panier unitaire et/ou l'injecter dans l'audit global.
                 </p>
             </div>
             <span class="text-[11px] font-mono text-slate-400 bg-slate-900 px-2 py-1 rounded border border-slate-800">
@@ -565,7 +581,7 @@
 </div>
 
 <footer class="mt-8 border-t border-brand-border pt-6 pb-8 text-center text-[11px] text-slate-500 font-mono">
-    ECU Vulnerabilities &amp; Attack Path Analyzer V4 • NVD v2.0 Paginé (Anti-Faux-Positifs) • CISA KEV &amp; Vulnrichment • VEX • SSVC • ISO/SAE 21434
+    ECU Vulnerabilities &amp; Attack Path Analyzer V4 • NVD Summary (fkie-cad) &amp; Vulnrichment • VEX • SSVC • ISO/SAE 21434
 </footer>
 
 <script>
@@ -581,11 +597,13 @@
     const TABLE_PAGE_SIZE = 100;
     const EXCLUDED_VEX_STATES = new Set(["not_affected", "fixed", "false_positive", "non_applicable"]);
     const KEV_SOURCES = [
+        ...(location.protocol.startsWith("http") ? ["./data/kev.json"] : []),
+        "https://raw.githubusercontent.com/Katell2978/MITRE_MAPPING_site/main/data/kev.json",
         "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json",
         "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
     ];
-    const GITHUB_VULN_SUMMARY_BASE =
-        "https://raw.githubusercontent.com/Katell2978/MITRE_MAPPING_site/main/data/vulnrichment_summary";
+    const GITHUB_DATA_BASE =
+        "https://raw.githubusercontent.com/Katell2978/MITRE_MAPPING_site/main/data";
     const DEFAULT_ROOT_CPES = [
         "linux_kernel", "mdm9628", "dnsmasq", "dhcpcd",
         "strongswan", "wpa_supplicant", "busybox", "dlt-daemon"
@@ -611,7 +629,15 @@
     let unitBasket = [];
     let lastUnitAnalyzed = null;
     let currentTablePage = 1;
+
     const vulnrichmentYearCache = new Map();
+    const nvdSummaryYearCache = new Map();
+    let nvdSummaryManifest = null;
+
+    // File séquentielle + fenêtre glissante 30s pour le repli API NVD live
+    const NVD_WINDOW_MS = 30000;
+    const nvdTimestamps = [];
+    let nvdQueue = Promise.resolve();
 
     const $ = (id) => document.getElementById(id);
 
@@ -625,7 +651,7 @@
     }
 
     // =========================================================================
-    // CACHE LOCAL PROTÉGÉ (QUOTA EXCEEDED SAFE)
+    // CACHE LOCAL PROTÉGÉ
     // =========================================================================
     function loadNvdCache() {
         try {
@@ -639,20 +665,38 @@
     function saveNvdCache() {
         try {
             localStorage.setItem(NVD_CACHE_KEY, JSON.stringify(nvdCache));
-        } catch (err) {
-            console.warn("Cache NVD plein (QuotaExceeded), purge partielle :", err);
+        } catch {
             try {
                 const keys = Object.keys(nvdCache);
                 keys.slice(0, Math.max(1, Math.ceil(keys.length / 4))).forEach((k) => delete nvdCache[k]);
                 localStorage.setItem(NVD_CACHE_KEY, JSON.stringify(nvdCache));
-            } catch {
-                // Ignore si toujours saturé
-            }
+            } catch {}
         }
     }
 
+    function getDataCandidates(relPath) {
+        const urls = [];
+        if (location.protocol.startsWith("http")) {
+            urls.push(`./data/${relPath}`);
+        }
+        urls.push(`${GITHUB_DATA_BASE}/${relPath}`);
+        return [...new Set(urls)];
+    }
+
+    async function fetchFirstJson(relPath, timeoutMs = 12000) {
+        for (const url of getDataCandidates(relPath)) {
+            try {
+                const resp = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+                if (!resp.ok) continue;
+                const data = await resp.json();
+                if (data && typeof data === "object") return data;
+            } catch {}
+        }
+        return null;
+    }
+
     // =========================================================================
-    // CISA KEV & VULNRICHMENT (ALIGNÉ SUR index.html / MITRE_MAPPING_site)
+    // CISA KEV, NVD SUMMARY (fkie-cad) & VULNRICHMENT
     // =========================================================================
     async function loadCisaKev() {
         const badge = $("kevStatusBadge");
@@ -663,14 +707,14 @@
                 const data = await resp.json();
                 const vulns = data?.vulnerabilities || [];
                 vulns.forEach((v) => {
-                    if (v.cveID) kevSet.add(v.cveID.toUpperCase());
+                    if (v.cveID) kevSet.add(String(v.cveID).toUpperCase());
                 });
                 try {
                     localStorage.setItem("kevCacheV4", JSON.stringify({ ts: Date.now(), ids: [...kevSet] }));
                 } catch {}
                 if (badge) {
                     badge.textContent = `CISA KEV : ${kevSet.size} CVE actives chargées`;
-                    badge.className = "inline-block mt-2 text-[10px] px-2 py-0.5 rounded font-mono border bg-emerald-950/70 border-emerald-700 text-emerald-300";
+                    badge.className = "inline-block text-[10px] px-2 py-0.5 rounded font-mono border bg-emerald-950/70 border-emerald-700 text-emerald-300";
                 }
                 return;
             } catch {}
@@ -681,15 +725,43 @@
                 kevSet = new Set(cached.ids);
                 if (badge) {
                     badge.textContent = `CISA KEV : cache local (${kevSet.size} entrées)`;
-                    badge.className = "inline-block mt-2 text-[10px] px-2 py-0.5 rounded font-mono border bg-amber-950/70 border-amber-700 text-amber-300";
+                    badge.className = "inline-block text-[10px] px-2 py-0.5 rounded font-mono border bg-amber-950/70 border-amber-700 text-amber-300";
                 }
                 return;
             }
         } catch {}
         if (badge) {
             badge.textContent = "CISA KEV : indisponible hors-ligne / CORS";
-            badge.className = "inline-block mt-2 text-[10px] px-2 py-0.5 rounded font-mono border bg-amber-950/70 border-amber-700 text-amber-300";
+            badge.className = "inline-block text-[10px] px-2 py-0.5 rounded font-mono border bg-amber-950/70 border-amber-700 text-amber-300";
         }
+    }
+
+    async function loadNvdManifest() {
+        const badge = $("nvdMirrorBadge");
+        const manifest = await fetchFirstJson("nvd_summary/manifest.json", 8000);
+        if (manifest && typeof manifest === "object") {
+            nvdSummaryManifest = manifest;
+            const yearCount = Object.keys(manifest.files || {}).length;
+            if (badge) {
+                badge.textContent = `NVD Summary : ${yearCount} années (${manifest.generatedAt ? manifest.generatedAt.slice(0, 10) : "ok"})`;
+                badge.className = "inline-block text-[10px] px-2 py-0.5 rounded font-mono border bg-cyan-950/70 border-cyan-700 text-cyan-300";
+            }
+        } else if (badge) {
+            badge.textContent = "NVD Summary : manifest absent (repli cache/API)";
+            badge.className = "inline-block text-[10px] px-2 py-0.5 rounded font-mono border bg-amber-950/70 border-amber-700 text-amber-300";
+        }
+    }
+
+    function getNvdSummaryYear(year) {
+        const y = String(year);
+        if (!nvdSummaryYearCache.has(y)) {
+            const req = (async () => {
+                const data = await fetchFirstJson(`nvd_summary/cve_${y}.json`, 20000);
+                return data || {};
+            })();
+            nvdSummaryYearCache.set(y, req);
+        }
+        return nvdSummaryYearCache.get(y);
     }
 
     function normalizeCvssFields(cv) {
@@ -720,11 +792,8 @@
                 }
                 const desc = String(d?.description || d?.value || "").trim();
                 const m = desc.toUpperCase().match(/\bCWE-\d+\b/);
-                if (m) {
-                    items.push(m[0]);
-                } else if (desc) {
-                    items.push([cweId, desc].filter(Boolean).join(" - "));
-                }
+                if (m) items.push(m[0]);
+                else if (desc) items.push([cweId, desc].filter(Boolean).join(" - "));
             });
             if (pt.cweId) items.push(String(pt.cweId).trim().toUpperCase());
         });
@@ -732,30 +801,15 @@
     }
 
     function getLocalVulnrichmentYear(year) {
-        if (!vulnrichmentYearCache.has(year)) {
-            const request = (async () => {
-                const urls = [];
-                if (location.protocol.startsWith("http")) {
-                    urls.push(`./data/vulnrichment_summary/cve_${year}.json`);
-                }
-                urls.push(`${GITHUB_VULN_SUMMARY_BASE}/cve_${year}.json`);
-
-                for (const url of [...new Set(urls)]) {
-                    try {
-                        const resp = await fetch(url, { signal: AbortSignal.timeout(12000) });
-                        if (!resp.ok) continue;
-                        const data = await resp.json();
-                        if (data && typeof data === "object") return data;
-                    } catch {
-                        // Essaie la source suivante
-                    }
-                }
-                console.warn(`Résumé Vulnrichment ${year} indisponible.`);
-                return {};
+        const y = String(year);
+        if (!vulnrichmentYearCache.has(y)) {
+            const req = (async () => {
+                const data = await fetchFirstJson(`vulnrichment_summary/cve_${y}.json`, 15000);
+                return data || {};
             })();
-            vulnrichmentYearCache.set(year, request);
+            vulnrichmentYearCache.set(y, req);
         }
-        return vulnrichmentYearCache.get(year);
+        return vulnrichmentYearCache.get(y);
     }
 
     async function fetchCisaEnrichment(cveId) {
@@ -803,13 +857,7 @@
             const activeFromMetrics = JSON.stringify(adp?.metrics || []).toLowerCase().includes('"exploitation":"active"');
             const hasCisaActive = Boolean(activeFromMetrics || ssvcExploitLevel === "Active" || data.kev || data.hasCisaActive);
 
-            return {
-                present: true,
-                cweList,
-                hasCisaActive,
-                ssvcExploitLevel,
-                cvss: cvssObj
-            };
+            return { present: true, cweList, hasCisaActive, ssvcExploitLevel, cvss: cvssObj };
         } catch {
             return null;
         }
@@ -909,7 +957,7 @@
     }
 
     // =========================================================================
-    // ANTI FAUX-POSITIFS "RUNNING ON/WITH" (CPE vulnerable === false)
+    // ANTI FAUX-POSITIFS & CLASSIFICATION
     // =========================================================================
     function extractVendorProductFromCpe(cpeStr) {
         if (!cpeStr || typeof cpeStr !== "string") return null;
@@ -957,9 +1005,6 @@
         return true;
     }
 
-    // =========================================================================
-    // EXTRACTION CVSS, RCE/LPE, CWE & CLASSIFICATION
-    // =========================================================================
     function extractCvssData(cve) {
         const metrics = cve?.metrics || {};
         const v40 = metrics.cvssMetricV40?.[0]?.cvssData;
@@ -1025,33 +1070,110 @@
     }
 
     // =========================================================================
-    // REQUÊTAGE NVD API V2.0 PAGINÉ
+    // RÉSOLUTION NVD : 1) SUMMARY ANNUEL (fkie-cad), 2) CACHE, 3) API LIVE
     // =========================================================================
-    async function fetchWithRetry(url, apiKey, retries = 3) {
+    function enqueueNvd(fn) {
+        const task = nvdQueue.then(fn, fn);
+        nvdQueue = task.catch(() => {});
+        return task;
+    }
+
+    async function waitNvdQuota(hasApiKey) {
+        const maxPerWindow = hasApiKey ? 40 : 4;
+        while (true) {
+            const now = Date.now();
+            while (nvdTimestamps.length && now - nvdTimestamps[0] >= NVD_WINDOW_MS) {
+                nvdTimestamps.shift();
+            }
+            if (nvdTimestamps.length < maxPerWindow) {
+                nvdTimestamps.push(Date.now());
+                return;
+            }
+            const waitMs = Math.max(500, NVD_WINDOW_MS - (now - nvdTimestamps[0]) + 250);
+            if ($("scanStatus")) $("scanStatus").textContent = `Quota NVD live — attente ${Math.ceil(waitMs / 1000)} s…`;
+            await new Promise((r) => setTimeout(r, waitMs));
+        }
+    }
+
+    async function fetchWithRetry(url, apiKey, retries = 2) {
         const headers = apiKey ? { apiKey } : {};
         for (let attempt = 0; attempt <= retries; attempt++) {
+            await enqueueNvd(() => waitNvdQuota(Boolean(apiKey)));
             try {
                 const resp = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
                 if (resp.status === 429 || resp.status === 503) {
-                    const waitMs = apiKey ? 1500 * (attempt + 1) : 6500 * (attempt + 1);
+                    const retryAfter = parseInt(resp.headers.get("Retry-After") || "0", 10);
+                    const waitMs = retryAfter > 0 ? retryAfter * 1000 : (apiKey ? 4000 : 12000) * (attempt + 1);
                     await new Promise((r) => setTimeout(r, waitMs));
                     continue;
                 }
                 return resp;
             } catch (err) {
-                if (attempt === retries) {
-                    throw new Error(`Réseau impossible sur ${new URL(url).hostname} (${err.message})`);
-                }
+                if (attempt === retries) throw new Error(`Réseau NVD indisponible (${err.message})`);
                 await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
             }
         }
     }
 
+    async function searchNvdSummaryByComponent(comp, threshold) {
+        const years = Object.keys(nvdSummaryManifest?.files || {}).sort().reverse();
+        if (!years.length) return null;
+
+        const targetVp = extractVendorProductFromCpe(comp.cpe || "");
+        const kw = String(comp.name || "").toLowerCase().trim();
+        const matches = [];
+
+        for (const y of years) {
+            const yearMap = await getNvdSummaryYear(y);
+            if (!yearMap || typeof yearMap !== "object") continue;
+
+            for (const [cveId, item] of Object.entries(yearMap)) {
+                if (!item || typeof item !== "object") continue;
+                const score = typeof item.cvssScore === "number" ? item.cvssScore : 0.0;
+                if (score < threshold) continue;
+
+                let matched = false;
+                if (Array.isArray(item.cpes) && item.cpes.length) {
+                    if (targetVp) {
+                        matched = item.cpes.some((c) => {
+                            const vp = extractVendorProductFromCpe(c);
+                            if (!vp) return false;
+                            return (targetVp.vendor === "*" || vp.vendor === targetVp.vendor) &&
+                                   (targetVp.product === "*" || vp.product === targetVp.product);
+                        });
+                    } else if (kw) {
+                        matched = item.cpes.some((c) => String(c).toLowerCase().includes(kw));
+                    }
+                } else if (kw) {
+                    matched = `${item.desc || ""} ${cveId}`.toLowerCase().includes(kw);
+                }
+
+                if (matched) {
+                    matches.push({ ...item, id: item.id || cveId });
+                }
+            }
+        }
+        return matches;
+    }
+
     async function nvdLookup(queryObj, threshold) {
-        const apiKey = $("nvdApiKey")?.value?.trim() || "";
         const cacheKey = `${queryObj.cpe || queryObj.keyword}::${threshold}`;
         if (nvdCache[cacheKey]) return nvdCache[cacheKey];
 
+        // 1. Résumé annuel NVD (fkie-cad) prioritaire
+        const summaryMatches = await searchNvdSummaryByComponent(queryObj, threshold);
+        if (summaryMatches && summaryMatches.length > 0) {
+            nvdCache[cacheKey] = summaryMatches;
+            saveNvdCache();
+            return summaryMatches;
+        }
+
+        // 2. Repli API NVD v2.0 live uniquement si explicitement activé
+        if (!($("allowLiveNvdToggle")?.checked ?? false)) {
+            return [];
+        }
+
+        const apiKey = $("nvdApiKey")?.value?.trim() || "";
         const baseParam = queryObj.cpe
             ? `cpeName=${encodeURIComponent(queryObj.cpe)}`
             : `keywordSearch=${encodeURIComponent(queryObj.keyword)}`;
@@ -1060,7 +1182,6 @@
         let startIndex = 0;
         let totalResults = Infinity;
         const collected = [];
-        const delayMs = apiKey ? 650 : 6200;
 
         while (startIndex < totalResults) {
             const vulnFlag = useIsVulnerable ? "&isVulnerable" : "";
@@ -1087,9 +1208,8 @@
 
             if (pageItems.length === 0) break;
             startIndex += pageItems.length;
-            if (startIndex < totalResults) {
-                if ($("scanStatus")) $("scanStatus").textContent = `Pagination NVD (${queryObj.name}) : ${startIndex} / ${totalResults} CVEs…`;
-                await new Promise((r) => setTimeout(r, delayMs));
+            if (startIndex < totalResults && $("scanStatus")) {
+                $("scanStatus").textContent = `Pagination NVD (${queryObj.name}) : ${startIndex} / ${totalResults} CVEs…`;
             }
         }
 
@@ -1099,13 +1219,23 @@
     }
 
     async function nvdLookupByCve(cveId, cpe = "") {
+        const cleanId = String(cveId || "").trim().toUpperCase();
+        const match = /^CVE-(\d{4})-\d+$/.exec(cleanId);
+        if (match) {
+            const yearData = await getNvdSummaryYear(match[1]);
+            const hit = yearData?.[cleanId];
+            if (hit && typeof hit === "object") {
+                return { ...hit, id: hit.id || cleanId };
+            }
+        }
+
         const apiKey = $("nvdApiKey")?.value?.trim() || "";
-        const url = `${NVD_API_BASE}?cveId=${encodeURIComponent(cveId)}`;
+        const url = `${NVD_API_BASE}?cveId=${encodeURIComponent(cleanId)}`;
         const resp = await fetchWithRetry(url, apiKey);
-        if (!resp.ok) throw new Error(`CVE ${cveId} introuvable (HTTP ${resp.status})`);
+        if (!resp.ok) throw new Error(`CVE ${cleanId} introuvable (HTTP ${resp.status})`);
         const data = await resp.json();
         const cve = data?.vulnerabilities?.[0]?.cve;
-        if (!cve) throw new Error(`Aucune donnée NVD pour ${cveId}`);
+        if (!cve) throw new Error(`Aucune donnée NVD pour ${cleanId}`);
         return compactCveForStorage(cve, cpe);
     }
 
@@ -1187,12 +1317,15 @@
             if (!sbomComponents.length) {
                 throw new Error("Chargez d'abord un fichier SBOM ou cliquez sur « Charger SBOM de démo ».");
             }
+            if (!nvdSummaryManifest) {
+                await loadNvdManifest();
+            }
             const threshold = parseFloat($("cvssThreshold")?.value || "0") || 0.0;
             const candidates = [];
 
             for (let i = 0; i < sbomComponents.length; i++) {
                 const comp = sbomComponents[i];
-                if (statusEl) statusEl.textContent = `Interrogation NVD (${i + 1}/${sbomComponents.length}) : ${comp.name} ${comp.version}…`;
+                if (statusEl) statusEl.textContent = `Corrélation (${i + 1}/${sbomComponents.length}) : ${comp.name} ${comp.version}…`;
                 const pct = Math.round(((i + 1) / sbomComponents.length) * 75);
                 if (barEl) barEl.style.width = `${pct}%`;
                 if (pctEl) pctEl.textContent = `${pct}%`;
@@ -1253,10 +1386,10 @@
             if (barEl) barEl.style.width = "100%";
             if (pctEl) pctEl.textContent = "100%";
             if ($("btnExportJSON")) $("btnExportJSON").classList.remove("hidden");
-            if (statusEl) statusEl.textContent = `Scan terminé : ${rawAuditResults.length} CVE(s) uniques retenues (filtrage strict CPE actif).`;
+            if (statusEl) statusEl.textContent = `Analyse terminée : ${rawAuditResults.length} CVE(s) uniques retenues.`;
         } catch (err) {
             console.error(err);
-            if (statusEl) statusEl.textContent = `❌ Erreur pendant le scan : ${err.message}`;
+            if (statusEl) statusEl.textContent = `❌ Erreur : ${err.message}`;
         }
     }
 
@@ -1539,11 +1672,12 @@
     }
 
     // =========================================================================
-    // INITIALISATION DES ÉVÉNEMENTS (100% NULL-SAFE)
+    // INITIALISATION DES ÉVÉNEMENTS
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
         if ($("rootServicesInput")) $("rootServicesInput").value = rootNetworkCpes.join("\n");
         loadCisaKev();
+        loadNvdManifest();
         updateVexIndicator();
         renderTaraGrid();
 
@@ -1621,8 +1755,9 @@
             $("btnClearCache").onclick = () => {
                 nvdCache = {};
                 vulnrichmentYearCache.clear();
+                nvdSummaryYearCache.clear();
                 localStorage.removeItem(NVD_CACHE_KEY);
-                if ($("scanStatus")) $("scanStatus").textContent = "Cache NVD & Vulnrichment vidé.";
+                if ($("scanStatus")) $("scanStatus").textContent = "Caches NVD, Summary & Vulnrichment vidés.";
             };
         }
 
