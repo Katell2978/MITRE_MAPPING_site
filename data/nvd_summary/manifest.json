@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-12-22T11:17:33.726904+00:00",
+  "source": "fkie-cad/nvd-json-data-feeds",
+  "files": {
+    "2017": {
+      "file": "cve_2017.json",
+      "count": 0
+    },
+    "2018": {
+      "file": "cve_2018.json",
+      "count": 0
+    },
+    "2019": {
+      "file": "cve_2019.json",
+      "count": 0
+    },
+    "2020": {
+      "file": "cve_2020.json",
+      "count": 0
+    },
+    "2021": {
+      "file": "cve_2021.json",
+      "count": 0
+    },
+    "2022": {
+      "file": "cve_2022.json",
+      "count": 0
+    },
+    "2023": {
+      "file": "cve_2023.json",
+      "count": 0
+    },
+    "2024": {
+      "file": "cve_2024.json",
+      "count": 0
+    },
+    "2025": {
+      "file": "cve_2025.json",
+      "count": 0
+    },
+    "2026": {
+      "file": "cve_2026.json",
+      "count": 0
+    }
+  }
+}
