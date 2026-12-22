@@ -1,0 +1,46 @@
+name: Update CISA KEV Mirror
+
+on:
+  schedule:
+    # Tous les jours à 02:30 UTC (avant la mise à jour NVD)
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-kev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Update data/kev.json
+        run: |
+          SCRIPT_PATH="script/update_kev.py"
+          if [ ! -f "$SCRIPT_PATH" ] && [ -f "scripts/update_kev.py" ]; then
+            SCRIPT_PATH="scripts/update_kev.py"
+          fi
+          python "$SCRIPT_PATH"
+
+      - name: Commit and push data/kev.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/kev.json
+          if git diff --staged --quiet; then
+            echo "Aucun changement dans data/kev.json"
+            exit 0
+          fi
+          git commit -m "chore(kev): update nightly CISA KEV mirror"
+          git push
