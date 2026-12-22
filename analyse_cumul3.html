@@ -789,7 +789,7 @@
     function parseSbomText(text, filename) {
         const lower = (filename || "").toLowerCase();
         if (lower.endsWith(".csv") || (!text.trim().startsWith("{") && !text.trim().startsWith("[") && text.includes(","))) {
-            const lines = text.split(/?/).filter((l) => l.trim());
+            const lines = text.split(/\r?\n/).filter((l) => l.trim());
             const comps = [];
             lines.forEach((line, idx) => {
                 if (idx === 0 && /name|cpe|product/i.test(line)) return;
@@ -798,7 +798,7 @@
                     comps.push({
                         name: parts[0],
                         version: parts[1] || "",
-                        cpe: parts[2]?.startsWith("cpe:") ? parts[2] : "",
+                        cpe: parts[2]?.startsWith("cpe:") ? parts[2] : "", 
                         purl: ""
                     });
                 }
@@ -1493,7 +1493,7 @@
     // INITIALISATION DES ÉVÉNEMENTS (100% NULL-SAFE)
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
-        if ($("rootServicesInput")) $("rootServicesInput").value = rootNetworkCpes.join("");
+        if ($("rootServicesInput")) $("rootServicesInput").value = rootNetworkCpes.join("\n");
         loadCisaKev();
         updateVexIndicator();
         renderTaraGrid();
@@ -1504,7 +1504,7 @@
         if ($("btnResetRootServices")) {
             $("btnResetRootServices").onclick = () => {
                 rootNetworkCpes = [...DEFAULT_ROOT_CPES];
-                if ($("rootServicesInput")) $("rootServicesInput").value = rootNetworkCpes.join("");
+                if ($("rootServicesInput")) $("rootServicesInput").value = rootNetworkCpes.join("\n");
             };
         }
         if ($("btnSaveRootServices")) {
@@ -1717,10 +1717,10 @@
         if ($("btnExportCsv")) {
             $("btnExportCsv").onclick = () => {
                 const rows = getTableFilteredRows();
-                const header = "CVE,Composant,CPE,CVSS,Role,Basket,KEV,VEX,SSVC";
+                const header = "CVE,Composant,CPE,CVSS,Role,Basket,KEV,VEX,SSVC\n";
                 const csvBody = rows.map((r) =>
                     [r.id, `"${r.component.replace(/"/g, '""')}"`, `"${r.cpe.replace(/"/g, '""')}"`, r.cvssScore, `"${r.role}"`, r.basket, r.isKev, r.vexStatus, r.ssvc].join(",")
-                ).join("");
+                ).join("\n");
                 const blob = new Blob([header + csvBody], { type: "text/csv;charset=utf-8;" });
                 const a = document.createElement("a");
                 a.href = URL.createObjectURL(blob);
