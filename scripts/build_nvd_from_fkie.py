@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 import json
 import lzma
+import os
 from pathlib import Path
 import shutil
 import urllib.request
@@ -26,7 +27,13 @@ def download_xz(asset_name: str) -> Path:
     dest = TEMP_DIR / asset_name
     req = urllib.request.Request(url, headers={"User-Agent": "MITRE-MAPPING-site"})
     with urllib.request.urlopen(req, timeout=120) as resp, open(dest, "wb") as out:
+        status = getattr(resp, "status", 200)
+        if status and status >= 400:
+            raise RuntimeError(f"HTTP {status} sur {url}")
         shutil.copyfileobj(resp, out)
+    size = dest.stat().st_size if dest.exists() else 0
+    if size < 64:
+        raise RuntimeError(f"Archive trop petite ({size} octets) pour {asset_name}")
     return dest
 
 
@@ -119,21 +126,51 @@ def compact_cve(cve: dict) -> dict:
         "isAutomatable": is_auto,
         "role": role,
         "cwes": cwes,
-        "cpes": cpes[:40],  # borne pour garder des JSON raisonnables
+        "cpes": cpes[:40],
         "hasPocRef": has_poc_ref,
     }
+
+
+def _normalize_cve_entries(entries: list) -> list[dict]:
+    out = []
+    for item in entries:
+        if isinstance(item, dict):
+            cve = item.get("cve") if isinstance(item.get("cve"), dict) else item
+            if isinstance(cve, dict):
+                out.append(cve)
+    return out
 
 
 def load_feed_cves(asset_name: str) -> list[dict]:
     xz_path = download_xz(asset_name)
     with lzma.open(xz_path, "rt", encoding="utf-8") as f:
         payload = json.load(f)
+
+    if isinstance(payload, list):
+        return _normalize_cve_entries(payload)
+
     if isinstance(payload, dict):
-        if isinstance(payload.get("vulnerabilities"), list):
-            return [v.get("cve", v) for v in payload["vulnerabilities"] if isinstance(v, dict)]
-        if isinstance(payload.get("CVE_items"), list):
-            return payload["CVE_items"]
+        for key in ("vulnerabilities", "CVE_items", "cves", "items", "data"):
+            val = payload.get(key)
+            if isinstance(val, list):
+                return _normalize_cve_entries(val)
+        if payload and all(isinstance(v, dict) for v in payload.values()):
+            return _normalize_cve_entries(list(payload.values()))
+        print(f"[WARN] {asset_name}: clés inattendues -> {list(payload.keys())[:10]}")
+        return []
+
+    print(f"[WARN] {asset_name}: type JSON inattendu -> {type(payload).__name__}")
     return []
+
+
+def resolve_years_from_env() -> tuple[list[int], bool]:
+    mode = (os.environ.get("NVD_YEARS_MODE") or "full").strip().lower()
+    current_year = datetime.now(timezone.utc).year
+    if mode == "recent":
+        return [current_year - 1, current_year], True
+    if mode == "current":
+        return [current_year], True
+    return list(range(2017, current_year + 1)), True
 
 
 def build_summaries(years: list[int], include_recent_modified: bool = True):
@@ -191,9 +228,8 @@ def clean_up():
 
 
 if __name__ == "__main__":
-    # Exemple : années récentes + flux 8 jours ; élargissez la plage si besoin
-    target_years = list(range(2017, 2027))
+    target_years, include_rm = resolve_years_from_env()
     try:
-        build_summaries(target_years, include_recent_modified=True)
+        build_summaries(target_years, include_recent_modified=include_rm)
     finally:
         clean_up()
