@@ -5389,6 +5389,35 @@
     "problemTypes": [],
     "other": {}
   },
+  "CVE-2019-25788": {
+    "cveId": "CVE-2019-25788",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2019-25788",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "total"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-22T13:43:27.345557Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
   "CVE-2019-25705": {
     "cveId": "CVE-2019-25705",
     "metrics": [
@@ -5440,6 +5469,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2026-04-06T18:19:41.507201Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2019-25787": {
+    "cveId": "CVE-2019-25787",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2019-25787",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "total"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-22T19:15:10.067242Z"
           }
         }
       }
@@ -6484,6 +6542,35 @@
             ],
             "version": "2.0.3",
             "timestamp": "2026-03-23T15:36:53.763977Z"
+          }
+        }
+      }
+    ],
+    "problemTypes": [],
+    "other": {}
+  },
+  "CVE-2019-25789": {
+    "cveId": "CVE-2019-25789",
+    "metrics": [
+      {
+        "other": {
+          "type": "ssvc",
+          "content": {
+            "id": "CVE-2019-25789",
+            "role": "CISA Coordinator",
+            "options": [
+              {
+                "Exploitation": "none"
+              },
+              {
+                "Automatable": "yes"
+              },
+              {
+                "Technical Impact": "total"
+              }
+            ],
+            "version": "2.0.3",
+            "timestamp": "2026-12-22T19:15:11.216532Z"
           }
         }
       }
