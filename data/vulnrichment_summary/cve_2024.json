@@ -352649,7 +352649,7 @@
         "cvssV3_1": {
           "scope": "CHANGED",
           "version": "3.1",
-          "baseScore": 6.1,
+          "baseScore": 5.4,
           "attackVector": "NETWORK",
           "baseSeverity": "MEDIUM",
           "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N",
@@ -946847,22 +946847,6 @@
             "timestamp": "2024-11-12T14:16:20.945053Z"
           }
         }
-      },
-      {
-        "cvssV3_1": {
-          "scope": "UNCHANGED",
-          "version": "3.1",
-          "baseScore": 4.8,
-          "attackVector": "NETWORK",
-          "baseSeverity": "MEDIUM",
-          "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
-          "integrityImpact": "LOW",
-          "userInteraction": "NONE",
-          "attackComplexity": "HIGH",
-          "availabilityImpact": "NONE",
-          "privilegesRequired": "NONE",
-          "confidentialityImpact": "LOW"
-        }
       }
     ],
     "problemTypes": [],
@@ -1236697,25 +1236681,20 @@
             "timestamp": "2024-04-02T15:12:54.572040Z"
           }
         }
-      },
-      {
-        "cvssV3_1": {
-          "scope": "UNCHANGED",
-          "version": "3.1",
-          "baseScore": 5.1,
-          "attackVector": "LOCAL",
-          "baseSeverity": "MEDIUM",
-          "vectorString": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:L",
-          "integrityImpact": "LOW",
-          "userInteraction": "NONE",
-          "attackComplexity": "LOW",
-          "availabilityImpact": "LOW",
-          "privilegesRequired": "NONE",
-          "confidentialityImpact": "NONE"
-        }
       }
     ],
-    "problemTypes": [],
+    "problemTypes": [
+      {
+        "descriptions": [
+          {
+            "lang": "en",
+            "type": "CWE",
+            "cweId": "CWE-925",
+            "description": "CWE-925 Improper Verification of Intent by Broadcast Receiver"
+          }
+        ]
+      }
+    ],
     "other": {}
   },
   "CVE-2024-20065": {
