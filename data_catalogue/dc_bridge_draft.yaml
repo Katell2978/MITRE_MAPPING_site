@@ -60,8 +60,8 @@ data_components_bridge:
   d3fend_artifact: Credential
   d3fend_artifact_candidates:
   - Credential
-  - File
   - User Account
+  - File
   d3fend_detect: []
   ocsf_class:
     category_uid: 0
@@ -287,8 +287,8 @@ data_components_bridge:
   d3fend_artifact: Process Code Segment
   d3fend_artifact_candidates:
   - Process Code Segment
-  - Stack Frame
   - Process Segment
+  - Stack Frame
   d3fend_detect: []
   ocsf_class:
     category_uid: 0
@@ -389,7 +389,7 @@ data_components_bridge:
   d3fend_artifact_candidates:
   - File
   - Software
-  - Hardware Device
+  - Firmware
   d3fend_detect: []
   ocsf_class: &id003
     category_uid: 1
@@ -742,10 +742,10 @@ data_components_bridge:
   - Enterprise
   - ICS
   linked_techniques_count: 54
-  d3fend_artifact: User Account
+  d3fend_artifact: File
   d3fend_artifact_candidates:
-  - User Account
   - File
+  - User Account
   - Network Traffic
   d3fend_detect: []
   ocsf_class: &id004
@@ -784,8 +784,10 @@ data_components_bridge:
   attck_matrices:
   - Enterprise
   linked_techniques_count: 2
-  d3fend_artifact: TO_DEFINE_ICS_ARTIFACT
-  d3fend_artifact_candidates: []
+  d3fend_artifact: Network Traffic
+  d3fend_artifact_candidates:
+  - Network Traffic
+  - Network Resource
   d3fend_detect: []
   ocsf_class:
     category_uid: 0
@@ -823,10 +825,10 @@ data_components_bridge:
   - Enterprise
   - ICS
   linked_techniques_count: 9
-  d3fend_artifact: Network Resource
+  d3fend_artifact: Network Traffic
   d3fend_artifact_candidates:
-  - Network Resource
   - Network Traffic
+  - Network Resource
   - Network Node
   d3fend_detect: []
   ocsf_class: *id005
@@ -974,7 +976,7 @@ data_components_bridge:
   d3fend_artifact_candidates:
   - File
   - Network Traffic
-  - System Call
+  - Process Segment
   d3fend_detect: []
   ocsf_class: *id006
   needs_review: false
@@ -1192,8 +1194,8 @@ data_components_bridge:
   d3fend_artifact: Process
   d3fend_artifact_candidates:
   - Process
+  - Software
   - Digital Message
-  - Service Application Process
   d3fend_detect: []
   ocsf_class:
     category_uid: 0
