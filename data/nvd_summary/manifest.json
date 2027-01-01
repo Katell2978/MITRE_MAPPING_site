@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-31T10:11:59.750151+00:00",
+  "generatedAt": "2027-01-01T10:42:07.738846+00:00",
   "source": "fkie-cad/nvd-json-data-feeds",
   "files": {
-    "2025": {
-      "file": "cve_2025.json",
-      "count": 0
-    },
     "2026": {
       "file": "cve_2026.json",
+      "count": 0
+    },
+    "2027": {
+      "file": "cve_2027.json",
       "count": 0
     }
   }
