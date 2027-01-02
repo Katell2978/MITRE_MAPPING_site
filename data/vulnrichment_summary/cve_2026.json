@@ -2464,35 +2464,6 @@
     "problemTypes": [],
     "other": {}
   },
-  "CVE-2026-162054": {
-    "cveId": "CVE-2026-162054",
-    "metrics": [
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2026-162054",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "yes"
-              },
-              {
-                "Technical Impact": "partial"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2026-12-30T18:30:48.256602Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [],
-    "other": {}
-  },
   "CVE-2026-162608": {
     "cveId": "CVE-2026-162608",
     "metrics": [
@@ -3240,35 +3211,6 @@
             ],
             "version": "2.0.3",
             "timestamp": "2026-12-30T20:48:50.658667Z"
-          }
-        }
-      }
-    ],
-    "problemTypes": [],
-    "other": {}
-  },
-  "CVE-2026-162055": {
-    "cveId": "CVE-2026-162055",
-    "metrics": [
-      {
-        "other": {
-          "type": "ssvc",
-          "content": {
-            "id": "CVE-2026-162055",
-            "role": "CISA Coordinator",
-            "options": [
-              {
-                "Exploitation": "none"
-              },
-              {
-                "Automatable": "yes"
-              },
-              {
-                "Technical Impact": "partial"
-              }
-            ],
-            "version": "2.0.3",
-            "timestamp": "2026-12-29T22:19:59.231204Z"
           }
         }
       }
